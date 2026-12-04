@@ -1,0 +1,48 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import { readPublicHash } from "@/lib/koda-menu/publication"
+import type { PublishedMenu } from "@/lib/koda-menu/model"
+import { MenuSkeleton } from "./menu-skeleton"
+import { MenuView } from "./menu-view"
+
+export function PublicMenu({ example }: { example?: PublishedMenu }) {
+  const [state, setState] = useState<{ status: "loading" | "error" } | { status: "ready"; menu: PublishedMenu }>(example ? { status: "ready", menu: example } : { status: "loading" })
+
+  useEffect(() => {
+    let sequence = 0
+    let isMounted = true
+    function load() {
+      const request = ++sequence
+      const hash = window.location.hash
+      const revision = !hash && example ? Promise.resolve(example) : readPublicHash(hash)
+      void revision.then(
+        menu => { if (isMounted && request === sequence) setState({ status: "ready", menu }) },
+        () => { if (isMounted && request === sequence) setState({ status: "error" }) },
+      )
+    }
+    function refresh() {
+      setState({ status: "loading" })
+      load()
+    }
+    load()
+    window.addEventListener("hashchange", refresh)
+    return () => {
+      isMounted = false
+      window.removeEventListener("hashchange", refresh)
+    }
+  }, [example])
+
+  return (
+    <main className="forced-light min-h-screen bg-background px-3 py-4 sm:px-6 sm:py-8">
+      <div className="mx-auto max-w-4xl">
+        {state.status === "ready" ? <MenuView menu={state.menu} /> : state.status === "loading"
+          ? <MenuSkeleton />
+          : <div className="rounded-xl border bg-card p-6" role="alert">
+            <h1 className="text-2xl font-semibold">Carta no disponible</h1>
+            <p className="mt-2 text-muted-foreground">Comprueba que el enlace esté completo o solicita uno nuevo al restaurante.</p>
+          </div>}
+      </div>
+    </main>
+  )
+}

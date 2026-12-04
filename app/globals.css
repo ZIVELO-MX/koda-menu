@@ -1,0 +1,577 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root, .koda-admin-light {
+  --background: #FAFAF7;
+  --foreground: #1C1B17;
+  --card: #FFFFFF;
+  --card-foreground: #1C1B17;
+  --popover: #FFFFFF;
+  --popover-foreground: #1C1B17;
+  --primary: #FF6B35;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F5F4EE;
+  --secondary-foreground: #1C1B17;
+  --muted: #F7F6F1;
+  --muted-foreground: #5E5A51;
+  --accent: #FFF1E9;
+  --accent-foreground: #5A1F08;
+  --destructive: #B91C1C;
+  --destructive-foreground: #FFFFFF;
+  --border: #EBE9E0;
+  --input: #D9D6C9;
+  --ring: #FF6B35;
+  --chart-1: oklch(0.705 0.191 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --radius: 0.875rem;
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #1C1B17;
+  --sidebar-primary: #FF6B35;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #FFF1E9;
+  --sidebar-accent-foreground: #5A1F08;
+  --sidebar-border: #EBE9E0;
+  --sidebar-ring: #FF6B35;
+  --marquee-bg: #111;
+  --marquee-text: oklch(0.6 0 0);
+  --marquee-border: rgba(255, 255, 255, 0.08);
+  --marquee-fade: #111;
+}
+
+.koda-admin-light {
+  color: var(--foreground);
+  color-scheme: light;
+  --primary-foreground: #1C1B17;
+}
+
+.dark {
+  --background: #0D0C0A;
+  --foreground: #FAFAF7;
+  --card: #1A1814;
+  --card-foreground: #FAFAF7;
+  --popover: #1A1814;
+  --popover-foreground: #FAFAF7;
+  --primary: #FF7A47;
+  --primary-foreground: #0D0C0A;
+  --secondary: #221F1A;
+  --secondary-foreground: #FAFAF7;
+  --muted: #221F1A;
+  --muted-foreground: #CBC6B9;
+  --accent: #2A1810;
+  --accent-foreground: #FFE1CF;
+  --destructive: #F87171;
+  --destructive-foreground: #0D0C0A;
+  --border: #2F2B25;
+  --input: #3D3830;
+  --ring: #FF7A47;
+  --chart-1: oklch(0.705 0.191 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: #1A1814;
+  --sidebar-foreground: #FAFAF7;
+  --sidebar-primary: #FF7A47;
+  --sidebar-primary-foreground: #0D0C0A;
+  --sidebar-accent: #2A1810;
+  --sidebar-accent-foreground: #FFE1CF;
+  --sidebar-border: #2F2B25;
+  --sidebar-ring: #FF7A47;
+  --marquee-bg: oklch(0.2 0 0);
+  --marquee-text: oklch(0.6 0 0);
+  --marquee-border: rgba(255, 255, 255, 0.06);
+  --marquee-fade: oklch(0.2 0 0);
+}
+
+.forced-light {
+  color: var(--foreground);
+  --background: oklch(0.985 0 0);
+  --foreground: oklch(0.25 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.25 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.25 0 0);
+  --primary: oklch(0.705 0.191 41.116);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.25 0 0);
+  --muted: oklch(0.96 0 0);
+  --muted-foreground: oklch(0.5 0 0);
+  --accent: oklch(0.97 0.01 60);
+  --accent-foreground: oklch(0.25 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.92 0 0);
+  --input: oklch(0.92 0 0);
+  --ring: oklch(0.705 0.191 41.116);
+  --chart-1: oklch(0.705 0.191 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.25 0 0);
+  --sidebar-primary: oklch(0.705 0.191 41.116);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.97 0.01 60);
+  --sidebar-accent-foreground: oklch(0.25 0 0);
+  --sidebar-border: oklch(0.94 0 0);
+  --sidebar-ring: oklch(0.705 0.191 41.116);
+  --marquee-bg: #111;
+  --marquee-text: oklch(0.6 0 0);
+  --marquee-border: rgba(255, 255, 255, 0.08);
+  --marquee-fade: #111;
+}
+
+/* La landing tiene su propia piel, la del diseño aprobado: crema cálido, tinta
+   casi negra y el naranja de marca. El panel no la usa. Se aplica encima de
+   .forced-light, que fija el esquema claro. */
+.landing {
+  /* La franja de giros va naranja y con el texto en blanco, como el diseño
+     aprobado. En el resto de la aplicación sigue siendo oscura. */
+  --marquee-bg: #ff6b35;
+  --marquee-text: rgba(255, 255, 255, 0.92);
+  --marquee-border: rgba(255, 255, 255, 0.18);
+  --marquee-fade: #ff6b35;
+  --background: #f7f2ea;
+  --foreground: #17130f;
+  --card: #fffdf9;
+  --card-foreground: #17130f;
+  --popover: #fffdf9;
+  --popover-foreground: #17130f;
+  --muted: #f0e9dc;
+  --muted-foreground: #736a5d;
+  --border: #e7ddcd;
+  --input: #e7ddcd;
+  --secondary: #f0e9dc;
+  --secondary-foreground: #17130f;
+  --accent: #f0e9dc;
+  --accent-foreground: #17130f;
+}
+
+/* Tinta del diseño para los bloques oscuros: nav, hero, comparación y
+   formulario. */
+.landing-oscuro {
+  --lp-ink: #17130f;
+  --lp-ink-suave: rgba(255, 255, 255, 0.72);
+}
+
+.landing-acento {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+}
+
+
+@theme inline {
+  --font-sans: var(--font-switzer), 'Söhne', -apple-system, BlinkMacSystemFont, 'Segoe UI', ui-sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  .skip-link {
+    position: absolute;
+    top: -100%;
+    left: 1rem;
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+    /* 44px: es un destino de navegación y medía 37. */
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .skip-link:focus {
+    top: 0.5rem;
+  }
+}
+
+/* Custom easing curves — Emil Kowalski */
+:root {
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Scroll-reveal stagger grid */
+.stagger-grid > * {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.45s var(--ease-out-strong),
+              transform 0.45s var(--ease-out-strong);
+}
+
+.stagger-grid.is-visible > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.stagger-grid.is-visible > *:nth-child(1) { transition-delay: 0ms; }
+.stagger-grid.is-visible > *:nth-child(2) { transition-delay: 70ms; }
+.stagger-grid.is-visible > *:nth-child(3) { transition-delay: 140ms; }
+.stagger-grid.is-visible > *:nth-child(4) { transition-delay: 210ms; }
+.stagger-grid.is-visible > *:nth-child(5) { transition-delay: 280ms; }
+.stagger-grid.is-visible > *:nth-child(6) { transition-delay: 350ms; }
+.stagger-grid.is-visible > *:nth-child(n+7) { transition-delay: 420ms; }
+
+/* Loyalty card stamp entry animation */
+.stamp-filled {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.25s var(--ease-out-strong),
+              transform 0.25s var(--ease-out-strong);
+}
+
+@starting-style {
+  .stamp-filled {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger-grid > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .stamp-filled {
+    transition: none !important;
+  }
+  [data-mobile-menu] {
+    animation: none !important;
+    transition: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Loyalty card float animation (auth sidebar) */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-8px); }
+}
+
+.card-float {
+  animation: float 3.6s ease-in-out infinite;
+}
+
+@keyframes onboarding-logo-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-6px) rotate(2deg); }
+}
+
+@keyframes onboarding-slide-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.onboarding-mascota {
+  animation: onboarding-logo-float 3.8s ease-in-out infinite;
+}
+
+.onboarding-intro-slide {
+  animation: onboarding-slide-in 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.onboarding-card-float {
+  animation: float 3.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-float,
+  .onboarding-mascota,
+  .onboarding-intro-slide,
+  .onboarding-card-float {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Mail icon bounce-in (sent / success states) */
+@keyframes bounce-in {
+  0%   { transform: scale(0.4); opacity: 0; }
+  55%  { transform: scale(1.12); opacity: 1; }
+  75%  { transform: scale(0.94); }
+  100% { transform: scale(1); }
+}
+
+.mail-bounce {
+  animation: bounce-in 0.5s var(--ease-out-strong) forwards;
+}
+
+/* Password requirements — smooth height expand (no layout shift) */
+.pw-req-container {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s var(--ease-out-strong);
+}
+
+.pw-req-container.is-open {
+  grid-template-rows: 1fr;
+}
+
+.pw-req-inner {
+  overflow: hidden;
+}
+
+/* Auth page — card entry animation */
+.auth-card-enter {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.4s var(--ease-out-strong),
+              transform 0.4s var(--ease-out-strong);
+}
+
+@starting-style {
+  .auth-card-enter {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Auth page — step transition (email → password → sent) */
+.auth-step-enter {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.22s var(--ease-out-strong),
+              transform 0.22s var(--ease-out-strong);
+}
+
+@starting-style {
+  .auth-step-enter {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Password requirement row */
+.pw-req {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.25s var(--ease-out-strong),
+              transform 0.25s var(--ease-out-strong);
+}
+
+@starting-style {
+  .pw-req {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-card-enter,
+  .auth-step-enter,
+  .pw-req {
+    transition: none !important;
+  }
+}
+
+/* Mobile nav — staggered item entrance */
+@keyframes nav-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Marquee band — businesses separator */
+@keyframes marquee-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+.marquee-band {
+  background: var(--marquee-bg);
+  border-color: var(--marquee-border);
+  padding-block: 18px;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 28s linear infinite;
+}
+
+.marquee-text {
+  color: var(--marquee-text);
+  font-weight: 700;
+  font-size: 1.3rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.marquee-sep {
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 1.3rem;
+}
+
+.marquee-label {
+  display: flex;
+  align-items: center;
+}
+
+.marquee-label-pre {
+  color: var(--marquee-text);
+  font-weight: 500;
+  font-size: 0.85rem;
+  letter-spacing: 0.01em;
+}
+
+/* Sobre la franja naranja el acento no puede ser naranja. */
+.landing .marquee-label-brand {
+  color: #fff;
+}
+
+.marquee-label-brand {
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.marquee-fade-left {
+  background: linear-gradient(to right, var(--marquee-fade) 0%, transparent 100%);
+}
+
+.marquee-fade-right {
+  background: linear-gradient(to left, var(--marquee-fade) 0%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
+
+/* Print — hide sidebar, navbar, and chrome when printing the web page directly */
+@media print {
+  body > header,
+  body > nav,
+  [data-sidebar],
+  [data-mobile-nav],
+  .sidebar-wrapper,
+  .print-hidden {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+  }
+}
+
+/* El acento sobre superficie clara se queda en 2.84 de contraste, por debajo del
+   mínimo de 3 para elementos de interfaz. Medido en
+   docs/design/verificadores/tokens-resultado.md. El contorno interior lo sostiene. */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 1px rgba(28, 27, 23, 0.55);
+}
+
+/* Cifras que se alinean en columna. */
+.num, .tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Anuncio que aparece en la propia pantalla, sin bloquear. */
+@keyframes anuncio-entra {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+.anuncio-entra {
+  animation: anuncio-entra 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .anuncio-entra { animation: none; }
+}
+
+/* Diálogos, menús y hojas entran con tw-animate-css, que no atiende el
+   movimiento reducido: se quitan el desplazamiento, el zoom y el giro, y queda
+   solo el fundido. Los esqueletos de carga dejan de parpadear. */
+@media (prefers-reduced-motion: reduce) {
+  [class*="animate-in"],
+  [class*="animate-out"] {
+    --tw-enter-translate-x: 0;
+    --tw-enter-translate-y: 0;
+    --tw-enter-scale: 1;
+    --tw-enter-rotate: 0;
+    --tw-exit-translate-x: 0;
+    --tw-exit-translate-y: 0;
+    --tw-exit-scale: 1;
+    --tw-exit-rotate: 0;
+  }
+  .animate-pulse { animation: none; }
+}
+
+/* Con transparencia reducida, las superficies translúcidas pasan a sólidas. */
+@media (prefers-reduced-transparency: reduce) {
+  .material-translucido {
+    background-color: var(--background);
+    backdrop-filter: none;
+  }
+}
