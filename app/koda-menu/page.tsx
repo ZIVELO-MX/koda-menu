@@ -9,6 +9,7 @@ export const metadata: Metadata = { title: { absolute: "Koda Menu" }, icons: { i
 export default async function KodaMenuPage({ searchParams }: { searchParams: Promise<{ onboarding?: string }> }) {
   const development = process.env.NODE_ENV === "development"
   const [examples, query] = await Promise.all([loadMenuExamples(), searchParams])
-  const onboarding = process.env.KODA_MENU_ONBOARDING === "1" || (development && query.onboarding === "1")
-  return <MenuWorkspace inventory={exampleInventory} examples={examples} development={development} onboarding={onboarding} />
+  const demoOnboarding = process.env.KODA_MENU_ONBOARDING === "1"
+  const onboarding = demoOnboarding || (development && query.onboarding === "1")
+  return <MenuWorkspace inventory={exampleInventory} examples={examples} development={development || demoOnboarding} onboarding={onboarding} />
 }
