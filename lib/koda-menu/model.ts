@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { CARD_ICONS } from "./card-icons"
 
 export const MAX_PDF_PAGES = 40
 export const MAX_PDF_SIZE = 10 * 1024 * 1024
@@ -62,12 +63,16 @@ export type MenuBusiness = {
   logoUrl: string | null
 }
 
+const coverIconNames = CARD_ICONS.map(({ name }) => name)
+
 const menuFields = z.object({
   name: z.string().max(80),
   intro: z.string().max(200),
   accent: z.string().regex(/^#[\da-f]{6}$/i),
   gallery: z.array(image).max(5),
   logoUrl: image.nullable().optional(),
+  coverMark: z.union([z.enum(["none", "logo"]), z.enum(coverIconNames)]).optional(),
+  coverMarkShape: z.enum(["square", "rectangle"]).optional(),
   announcement: announcementSchema.optional(),
 })
 const pdfDocument = z.object({
@@ -81,6 +86,9 @@ export const publishedMenuSchema = z.discriminatedUnion("format", [
     format: z.enum(["continuous", "book", "horizontal"]),
     pdf: pdfDocument,
     gap: z.number().int().min(0).max(48),
+    pageBorder: z.number().int().min(0).max(4).optional(),
+    pageRadius: z.number().int().min(0).max(24).optional(),
+    pageWidth: z.number().int().min(60).max(100).optional(),
   }),
 ])
 
@@ -93,6 +101,9 @@ export type MenuDraft = z.infer<typeof menuFields> & {
   announcements?: MenuAnnouncement[]
   showAnnouncements?: boolean
   gap: number
+  pageBorder?: number
+  pageRadius?: number
+  pageWidth?: number
   colorMode?: "brand" | "custom"
 }
 

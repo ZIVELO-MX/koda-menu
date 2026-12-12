@@ -30,7 +30,7 @@ export async function loadMenuExamples() {
   const [data, info] = await Promise.all([readFile(file, "base64"), stat(file)])
   return menuExamples.map(({ format, ...example }) => {
     const draft: MenuDraft = format === "digital" ? digital : {
-      ...digital, format, products: [], gallery: [], gap: 12, colorMode: "brand",
+      ...digital, format, products: [], gallery: [], gap: 20, colorMode: "brand",
       announcements: [
         {
           id: "demo-el-patio-promo", enabled: true, title: "Tacos de la casa",

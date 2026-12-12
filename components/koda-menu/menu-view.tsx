@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { mxn, type Product, type PublishedMenu } from "@/lib/koda-menu/model"
 
 import { PublicAnnouncement } from "./menu-announcement"
+import { getCardIcon } from "@/lib/koda-menu/card-icons"
 import { MenuSkeleton } from "./menu-skeleton"
 
 const PdfMenu = dynamic(() => import("./pdf-menu"), {
@@ -98,19 +99,33 @@ function DigitalMenu({ products, accent }: { products: Product[]; accent: string
   )
 }
 
-export function MenuCover({ menu, preview = false }: {
-  menu: Pick<PublishedMenu, "name" | "intro" | "accent" | "gallery" | "logoUrl">
+export function MenuCover({ menu, preview = false, compact = false }: {
+  menu: Pick<PublishedMenu, "name" | "intro" | "accent" | "gallery" | "logoUrl" | "coverMark" | "coverMarkShape">
   preview?: boolean
+  compact?: boolean
 }) {
   const Heading = preview ? "h2" : "h1"
+  const mark = menu.coverMark ?? (menu.logoUrl ? "logo" : "none")
+  const Icon = mark !== "none" && mark !== "logo" ? getCardIcon(mark)?.Icon : undefined
+  const logo = mark === "logo" ? menu.logoUrl : undefined
+  const rectangular = menu.coverMarkShape === "rectangle"
+
   return (
-    <header className="space-y-4 rounded-t-2xl border-t-4 px-4 py-6 sm:px-8" style={{ borderColor: menu.accent }}>
-      {menu.logoUrl ? <Image src={menu.logoUrl} alt="" unoptimized width={72} height={72} className="size-18 rounded-xl object-contain" /> : null}
-      <div>
-        <Heading className={preview ? "text-2xl font-semibold tracking-tight" : "text-3xl font-semibold tracking-tight sm:text-4xl"}>{menu.name || "Tu restaurante"}</Heading>
-        {menu.intro ? <p className="mt-1 text-muted-foreground">{menu.intro}</p> : null}
+    <header className={compact ? "space-y-4 rounded-t-2xl border-t-2 px-3 py-2 @min-[560px]:border-t-4 @min-[560px]:px-8 @min-[560px]:py-6" : "space-y-4 rounded-t-2xl border-t-4 px-4 py-6 sm:px-8"} style={{ borderColor: menu.accent }}>
+      <div className="flex items-stretch gap-3">
+        {Icon || logo ? (
+          <div data-menu-cover-mark className={`relative shrink-0 overflow-hidden rounded-lg ${rectangular ? (compact ? "w-14 @min-[560px]:w-24" : "w-24") : (compact ? "w-9 @min-[560px]:w-14" : "w-14")}`}
+            style={Icon ? { color: menu.accent, backgroundColor: `${menu.accent}19` } : undefined}>
+            {logo ? <Image src={logo} alt="" unoptimized fill sizes={rectangular ? "96px" : "56px"} className="object-contain" /> : null}
+            {Icon ? <div className="absolute inset-0 grid place-items-center"><Icon className="size-1/2 max-h-8 max-w-8" aria-hidden /></div> : null}
+          </div>
+        ) : null}
+        <div className="min-w-0 break-words">
+          <Heading className={compact ? "truncate text-base font-semibold tracking-tight @min-[560px]:text-4xl" : preview ? "text-2xl font-semibold tracking-tight" : "text-3xl font-semibold tracking-tight sm:text-4xl"}>{menu.name || "Tu restaurante"}</Heading>
+          {menu.intro ? <p className={compact ? "truncate text-xs text-muted-foreground @min-[560px]:mt-1 @min-[560px]:text-base" : "mt-1 text-muted-foreground"}>{menu.intro}</p> : null}
+        </div>
       </div>
-      <PhotoCarousel photos={menu.gallery} name={menu.name} />
+      {menu.gallery.length ? <div className={compact ? "hidden @min-[560px]:block" : undefined}><PhotoCarousel photos={menu.gallery} name={menu.name} /></div> : null}
     </header>
   )
 }
@@ -118,12 +133,12 @@ export function MenuCover({ menu, preview = false }: {
 export function MenuView({ menu, publicView = false }: { menu: PublishedMenu; publicView?: boolean }) {
   return (
     <div data-menu-view className="@container min-w-0 rounded-2xl border bg-background text-foreground shadow-sm">
-      <MenuCover menu={menu} />
+      <MenuCover menu={menu} compact={menu.format !== "digital"} />
       {publicView && menu.announcement?.enabled ? <PublicAnnouncement key={menu.announcement.id} announcement={menu.announcement} /> : null}
       {menu.format === "digital"
         ? <DigitalMenu products={menu.products} accent={menu.accent} />
-        : <div className="border-t p-4 sm:p-8">
-          <PdfMenu key={menu.pdf.data} data={menu.pdf.data} name={menu.pdf.name} gap={menu.gap} format={menu.format} />
+        : <div className="border-t px-1.5 py-3 @min-[560px]:p-8">
+          <PdfMenu key={menu.pdf.data} data={menu.pdf.data} gap={menu.gap} pageBorder={menu.pageBorder} pageRadius={menu.pageRadius} pageWidth={menu.pageWidth} format={menu.format} />
         </div>}
       {publicView ? <footer className="border-t px-4 py-4 text-center text-xs text-muted-foreground">Publicado con Koda Menú</footer> : null}
     </div>

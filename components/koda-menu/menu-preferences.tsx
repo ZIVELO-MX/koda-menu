@@ -1,13 +1,14 @@
 "use client"
 
-import { Monitor, Smartphone } from "lucide-react"
+import { BookOpen, Monitor, PanelsLeftRight, Rows3, Smartphone } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import type { MenuAnnouncement, MenuDraft, PublishedMenu } from "@/lib/koda-menu/model"
 import { AnnouncementThumbnail } from "./menu-announcement"
-import { MenuDesign } from "./menu-editor"
+import { MenuCoverSettings, MenuDesign } from "./menu-editor"
 import { MenuField } from "./menu-fields"
 import { MenuView } from "./menu-view"
 import { useState } from "react"
@@ -45,34 +46,55 @@ export function MenuAnnouncementPreference({ checked, onChange, onManage, summar
   )
 }
 
-export function MenuAppearance({ draft, preview, update, brandColor }: {
+export function MenuAppearance({ draft, preview, update, brandColor, onLogoChange }: {
   draft: MenuDraft
   preview?: PublishedMenu
   update: (patch: Partial<MenuDraft>) => void
   brandColor: string
+  onLogoChange: (logoUrl: string | null) => void
 }) {
   const [device, setDevice] = useState("mobile")
 
   return (
     <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(19rem,2fr)_minmax(0,3fr)]">
-      <MenuDesign draft={draft} update={update} brandColor={brandColor} controls={(
-        <Card className="shadow-none">
-          <CardHeader><CardTitle>Visualización del PDF</CardTitle></CardHeader>
-          <CardContent className="space-y-4">
-            <Tabs value={draft.format} onValueChange={format => { if (format === "continuous" || format === "horizontal" || format === "book") update({ format }) }}>
-              <TabsList aria-label="Formato del PDF" className="w-full">
-                <TabsTrigger value="continuous">Vertical</TabsTrigger>
-                <TabsTrigger value="horizontal">Horizontal</TabsTrigger>
-                <TabsTrigger value="book">Libro</TabsTrigger>
-              </TabsList>
-            </Tabs>
-            {draft.format === "continuous" ? <MenuField label={`Separación entre páginas · ${draft.gap} px`}>
-              {id => <input id={id} type="range" min={0} max={48} step={4} value={draft.gap} className="w-full accent-primary"
-                onChange={event => update({ gap: event.currentTarget.valueAsNumber })} />}
-            </MenuField> : null}
-          </CardContent>
-        </Card>
-      )} />
+      <div className="min-w-0 space-y-4">
+        <MenuDesign draft={draft} update={update} brandColor={brandColor} controls={(
+          <Card className="shadow-none">
+            <CardHeader><CardTitle>Visualización del PDF</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+              <MenuField label="Formato del PDF">
+                {id => <Select value={draft.format} onValueChange={format => {
+                  if (format === "continuous" || format === "horizontal" || format === "book") update({ format })
+                }}>
+                  <SelectTrigger id={id} className="w-full"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="continuous"><Rows3 aria-hidden /> Vertical</SelectItem>
+                    <SelectItem value="horizontal"><PanelsLeftRight aria-hidden /> Horizontal</SelectItem>
+                    <SelectItem value="book"><BookOpen aria-hidden /> Libro</SelectItem>
+                  </SelectContent>
+                </Select>}
+              </MenuField>
+              <MenuField label={`Tamaño de la carta · ${draft.pageWidth ?? 100}%`}>
+                {id => <input id={id} type="range" min={60} max={100} step={5} value={draft.pageWidth ?? 100} className="w-full accent-primary"
+                  onChange={event => update({ pageWidth: event.currentTarget.valueAsNumber })} />}
+              </MenuField>
+              {draft.format !== "book" && draft.format !== "digital" ? (
+                <>
+                  <MenuField label={`Separación entre páginas · ${draft.gap} px`}>
+                    {id => <input id={id} type="range" min={0} max={48} step={4} value={draft.gap} className="w-full accent-primary"
+                      onChange={event => update({ gap: event.currentTarget.valueAsNumber })} />}
+                  </MenuField>
+                  <MenuField label={`Redondeo de página · ${draft.pageRadius ?? 4} px`}>
+                    {id => <input id={id} type="range" min={0} max={24} value={draft.pageRadius ?? 4} className="w-full accent-primary"
+                      onChange={event => update({ pageRadius: event.currentTarget.valueAsNumber })} />}
+                  </MenuField>
+                </>
+              ) : null}
+            </CardContent>
+          </Card>
+        )} />
+        <MenuCoverSettings draft={draft} update={update} onLogoChange={onLogoChange} />
+      </div>
       <Card className="min-w-0 gap-4 bg-muted/30 shadow-none">
         <CardHeader className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle>Vista previa</CardTitle>

@@ -30,6 +30,10 @@ Al integrar Core, la primera activación muestra **Continuar con mi cuenta Koda*
 
 Fuente de campos: `prisma/schema.prisma` y `app/api/onboarding/route.ts` de Koda Fidelity. El hilo define el comportamiento esperado. Los campos obligatorios de Core y el mapeo de identificadores entre sistemas siguen pendientes.
 
+## Botón principal
+
+Usar la variante `default` del componente compartido `Button` para acciones principales como **Publicar carta**, **Nuevo anuncio**, **Guardar cambios** y **Ver carta**. El fondo usa el naranja Koda original del tema (`#FF6B35` en el panel claro) y el texto y los iconos son blancos. Al pasar el cursor, el fondo conserva el mismo color al 90 % de opacidad. La variante conserva un anillo de foco visible y reduce su opacidad cuando está deshabilitada. Usar variantes de contorno, secundarias o de enlace para las acciones complementarias.
+
 ## Estado de la demo local
 
 Con `pnpm dev`, `/koda-menu` abre el Panel. En desarrollo, `/koda-menu?onboarding=1` permite probar la carga inicial desde cero.
@@ -38,19 +42,21 @@ Con `pnpm dev`, `/koda-menu` abre el Panel. En desarrollo, `/koda-menu?onboardin
 | --- | --- |
 | Panel | Resumen de la carta, anuncio activo, estado de publicación y accesos a vista previa, edición y copia del enlace. Visitas, escaneos de QR y clientes nuevos son métricas de ejemplo. |
 | Contenido | Miniatura de la primera página, nombre, peso, número de páginas y fecha de actualización. Carga por archivo o arrastre. Reemplazo, descarga y eliminación desde el menú contextual. |
-| Diseño | Vistas Vertical, Horizontal y Libro sobre el mismo PDF, separación ajustable en Vertical y previsualización interactiva de los cambios en formato móvil o de escritorio. Se puede seguir el color de marca o usar un color propio. |
-| Configuración | «Mostrar anuncios» comparte estado con el Panel y Contenido. Al apagarlo se oculta el anuncio de la carta. La configuración de cada anuncio se conserva. |
+| Diseño | Selector con iconos para Vertical, Horizontal y Libro. La tarjeta Visualización del PDF reúne el ancho de la carta y los ajustes de cada formato. La sección de portada incluye carga de logo, selector de Fidelity, forma cuadrada o rectangular y vista previa del encabezado. La vista móvil usa una portada compacta y aprovecha el ancho disponible para el PDF. Hay previsualización interactiva de los cambios en formato móvil o de escritorio. Se puede seguir el color de marca o usar un color propio. |
+| Configuración | «Mostrar anuncios» comparte estado con el Panel y Contenido. Al apagar el interruptor se oculta el anuncio de la carta. La configuración de cada anuncio se conserva. |
 | Anuncios | Lista con filtros Todos, Activos e Inactivos, miniaturas, vigencia y acciones por fila. Alta y edición mediante panel lateral con imagen, texto, precios opcionales, enlace HTTPS y fechas. El ejemplo de Café El Patio incluye tres anuncios, uno activo. |
 | Publicación | Vista previa del borrador y de la revisión publicada. Enlace autocontenido con acciones para abrir y copiar. La pausa y la reactivación se prueban en el mismo navegador. |
 | Perfil | Nombre, logotipo, color e ID de negocio con la estructura de Fidelity. Los datos del negocio y los cambios de la administración viven en memoria. |
 
 ## Vistas PDF
 
-| Vista | Comportamiento | Qué probar |
+El tamaño de la carta controla el ancho del visor como porcentaje del espacio disponible. Su valor predeterminado es 100 %. Los cambios se muestran en la vista previa y se guardan con la revisión publicada. La descarga del archivo está disponible en el menú de acciones de **Contenido**.
+
+| Formato | Ajustes disponibles | Comportamiento |
 | --- | --- | --- |
-| Vertical | Páginas apiladas, con renderizado al acercarse al área visible. | Lectura en móvil, orden de páginas y separación. |
-| Libro | Vuelta de página con el visor existente. Hoy prepara todas las páginas antes de abrir el libro. | Tiempo hasta la primera página, memoria y movimiento reducido. |
-| Horizontal | Para cartas en diapositivas. Una página por posición, deslizamiento lateral, controles anterior y siguiente y contador. Reutiliza el renderizador PDF y respeta la relación de aspecto de cada página. | Gestos, teclado, tamaños mixtos y carga de la página visible y sus vecinas. |
+| Vertical | Tamaño 60–100 %, separación 0–48 px y redondeo 0–24 px. | Apila las páginas y las renderiza conforme se acercan al área visible. |
+| Horizontal | Tamaño 60–100 %, separación 0–48 px y redondeo 0–24 px. | Muestra una página por posición con deslizamiento lateral y navegación por teclado. |
+| Libro | Tamaño 60–100 %, sujeto al ancho máximo del visor de libro. | Prepara las páginas antes de abrir el libro y las muestra con vuelta de página. |
 
 ## Publicación de PDFs para el lanzamiento
 

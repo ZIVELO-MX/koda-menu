@@ -47,11 +47,11 @@ export function PublicMenu({ example }: { example?: PublishedMenu }) {
   }, [example])
 
   return (
-    <main className="forced-light min-h-screen bg-background px-3 py-4 sm:px-6 sm:py-8">
+    <main className="forced-light min-h-screen bg-background px-0.5 py-1 sm:px-6 sm:py-8">
       <div className="mx-auto max-w-4xl">
         {state.status === "ready" ? <MenuView menu={state.menu} publicView /> : state.status === "loading"
           ? <MenuSkeleton />
-          : <div className="rounded-xl border bg-card p-6" role="alert">
+          : <div className="mx-3 rounded-xl border bg-card p-6 sm:mx-0" role="alert">
             <h1 className="text-2xl font-semibold">Carta no disponible</h1>
             <p className="mt-2 text-muted-foreground">{state.status === "paused" ? "La publicación está pausada en este navegador." : "Comprueba que el enlace esté completo o solicita uno nuevo al restaurante."}</p>
           </div>}

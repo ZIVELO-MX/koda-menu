@@ -292,9 +292,9 @@ function MenuWorkspaceEditor({ initialDraft, initialEmail, initialTab, demoPath 
                 onChange={showAnnouncements => update({ showAnnouncements })} onManage={() => navigate("announcements")} />
             </TabsContent>
             <TabsContent value="design" className="menu-section-enter">
-              <MenuAppearance draft={draft} preview={preview} update={update} brandColor={business.brandColor} />
+              <MenuAppearance draft={draft} preview={preview} update={update} brandColor={business.brandColor} onLogoChange={logoUrl => updateBusiness({ logoUrl })} />
             </TabsContent>
-            <TabsContent value="settings" className="menu-section-enter max-w-2xl">
+            <TabsContent value="settings" className="menu-section-enter max-w-2xl space-y-4">
               <MenuAnnouncementPreference checked={draft.showAnnouncements !== false}
                 onChange={showAnnouncements => update({ showAnnouncements })} onManage={() => navigate("announcements")} />
             </TabsContent>
