@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { BookOpen, Check, ChevronDown, Code2, Copy, ExternalLink, Eye, FileText, Pencil, Globe, Settings, Palette, PanelsLeftRight, Users } from "lucide-react"
+import { Check, ChevronDown, Code2, Copy, ExternalLink, Eye, FileText, Pencil, Globe, Settings, Palette, Store, Users } from "lucide-react"
 import { DashboardShell } from "@/components/dashboard/dashboard-shell"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -32,14 +32,6 @@ const tabs = [
   { value: "publish", label: "Publicación", icon: Globe },
 ]
 
-const demoFormats = {
-  continuous: { icon: FileText, description: "Recorre el PDF de arriba a abajo" },
-  horizontal: { icon: PanelsLeftRight, description: "Desliza de lado entre páginas" },
-  book: { icon: BookOpen, description: "Pasa las páginas como en un libro" },
-}
-
-type PdfFormat = Exclude<MenuDraft["format"], "digital">
-
 export function MenuWorkspace({ examples, development, onboarding }: {
   examples: MenuExample[]
   development: boolean
@@ -58,7 +50,7 @@ export function MenuWorkspace({ examples, development, onboarding }: {
   return (
     <>
       <MenuWorkspaceEditor key={newDraft ? "onboarding" : example.id} initialDraft={newDraft ?? example.draft}
-        initialEmail={example.email} initialTab={newDraft ? "design" : "content"} demoPath={newDraft ? undefined : `/menu/${example.id}`} />
+        businessId={example.id} initialEmail={example.email} initialTab={newDraft ? "design" : "content"} demoPath={newDraft ? undefined : `/menu/${example.id}`} />
       {development ? (
         <div className="koda-admin-light fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 lg:bottom-4">
           <DropdownMenu>
@@ -72,30 +64,24 @@ export function MenuWorkspace({ examples, development, onboarding }: {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" sideOffset={8} collisionPadding={16}
               className="koda-admin-light w-72 max-w-[calc(100vw-2rem)] rounded-2xl border-border p-1.5 shadow-lg motion-reduce:animate-none">
-              <DropdownMenuLabel className="px-2.5 py-2">Menús de prueba</DropdownMenuLabel>
+              <DropdownMenuLabel className="px-2.5 py-2">Negocios de prueba</DropdownMenuLabel>
               <DropdownMenuSeparator className="mx-1.5 mt-0 mb-1" />
-              <DropdownMenuRadioGroup aria-label="Formato de prueba" value={newDraft ? "" : example.id} onValueChange={id => {
+              <DropdownMenuRadioGroup aria-label="Negocio de prueba" value={newDraft ? "" : example.id} onValueChange={id => {
                 const index = examples.findIndex(item => item.id === id)
                 if (index < 0) return
                 setNewDraft(undefined)
                 setProfileIndex(index)
               }}>
-                {examples.map(item => {
-                  const { icon: Icon, description } = demoFormats[item.draft.format as PdfFormat]
-                  return (
-                    <DropdownMenuRadioItem key={item.id} value={item.id}
-                      className="group min-h-14 cursor-pointer gap-3 rounded-xl p-2.5 [&>span:first-child]:hidden">
-                      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-[#a13b16]">
-                        <Icon aria-hidden="true" className="size-4" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-medium">{item.label}</span>
-                        <span className="block text-xs text-muted-foreground">{description}</span>
-                      </span>
-                      <Check aria-hidden="true" className="size-4 text-[#a13b16] opacity-0 group-data-[state=checked]:opacity-100" />
-                    </DropdownMenuRadioItem>
-                  )
-                })}
+                {examples.map(item => (
+                  <DropdownMenuRadioItem key={item.id} value={item.id}
+                    className="group min-h-14 cursor-pointer gap-3 rounded-xl p-2.5 [&>span:first-child]:hidden">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg" style={{ color: item.draft.accent, backgroundColor: `${item.draft.accent}1a` }}>
+                      <Store aria-hidden="true" className="size-4" />
+                    </span>
+                    <span className="min-w-0 flex-1 font-medium">{item.draft.name}</span>
+                    <Check aria-hidden="true" className="size-4 opacity-0 group-data-[state=checked]:opacity-100" style={{ color: item.draft.accent }} />
+                  </DropdownMenuRadioItem>
+                ))}
               </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -107,15 +93,16 @@ export function MenuWorkspace({ examples, development, onboarding }: {
 
 const formatNames = { digital: "Menú digital", continuous: "Vertical", horizontal: "Horizontal", book: "Libro" }
 
-function MenuWorkspaceEditor({ initialDraft, initialEmail, initialTab, demoPath }: {
+function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTab, demoPath }: {
   initialDraft: MenuDraft
+  businessId: string
   initialEmail: string
   initialTab: string
   demoPath?: string
 }) {
   const [draft, setDraft] = useState(initialDraft)
   const [business, setBusiness] = useState<MenuBusiness>({
-    id: "demo-cafe-el-patio",
+    id: businessId,
     name: initialDraft.name,
     brandColor: initialDraft.accent,
     logoUrl: initialDraft.logoUrl ?? null,

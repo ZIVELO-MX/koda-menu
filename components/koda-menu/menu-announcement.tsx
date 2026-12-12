@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
-import { CalendarDays, Ellipsis, Eye, ImageIcon, Pencil, Plus, Trash2, X } from "lucide-react"
+import { CalendarDays, Ellipsis, Eye, ImageIcon, Megaphone, Pencil, Plus, Trash2, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Switch } from "@/components/ui/switch"
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -164,7 +164,7 @@ export function MenuAnnouncementSettings({ announcements, onChange }: {
           </TabsList>
           <Button ref={newButton} className="mb-2" onClick={() => edit()}><Plus aria-hidden /> Nuevo anuncio</Button>
         </div>
-        <TabsContent value={filter} className="space-y-3 pt-2">
+        <TabsContent key={filter} value={filter} className="menu-section-enter space-y-3 pt-2">
           {error && !editing ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
           {visible.length ? (
             <div className="overflow-hidden rounded-xl border bg-card">
@@ -201,9 +201,15 @@ export function MenuAnnouncementSettings({ announcements, onChange }: {
               </ul>
             </div>
           ) : (
-            <Card className="shadow-none"><CardHeader><CardTitle>
-              {filter === "all" ? "Aún no hay anuncios" : filter === "active" ? "No hay anuncios activos" : "No hay anuncios inactivos"}
-            </CardTitle></CardHeader></Card>
+            <Empty className="border bg-card">
+              <EmptyHeader>
+                <EmptyMedia variant="icon"><Megaphone aria-hidden /></EmptyMedia>
+                <EmptyTitle>
+                  {filter === "all" ? "Aún no hay anuncios" : filter === "active" ? "No hay anuncios activos" : "No hay anuncios inactivos"}
+                </EmptyTitle>
+                {filter === "all" ? <EmptyDescription>Crea un anuncio para mostrar una promoción o un mensaje en tu menú.</EmptyDescription> : null}
+              </EmptyHeader>
+            </Empty>
           )}
         </TabsContent>
       </Tabs>

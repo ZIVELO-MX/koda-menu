@@ -6,13 +6,6 @@ const demoName = "Café El Patio"
 const demoEmail = "cafe.el.patio@example.com"
 const demoPdf = "cafe-el-patio.pdf"
 
-export const menuExamples = [
-  { id: "demo-digital", label: "Menú digital", format: "digital" },
-  { id: "demo-pdf-continuo", label: "PDF continuo", format: "continuous" },
-  { id: "demo-pdf-horizontal", label: "PDF horizontal", format: "horizontal" },
-  { id: "demo-pdf-libro", label: "PDF libro", format: "book" },
-] as const
-
 const digital: MenuDraft = {
   format: "digital", name: demoName, intro: "Café, pan dulce y cocina de temporada.", accent: "#a44a29",
   pdf: null, gap: 16, gallery: ["/koda-menu/tacos.webp", "/koda-menu/ensalada.webp"],
@@ -25,40 +18,72 @@ const digital: MenuDraft = {
   ],
 }
 
-export async function loadMenuExamples() {
-  const file = path.join(process.cwd(), "public", "koda-menu", demoPdf)
+async function loadDemoPdf(name: string) {
+  const file = path.join(process.cwd(), "public", "koda-menu", name)
   const [data, info] = await Promise.all([readFile(file, "base64"), stat(file)])
-  return menuExamples.map(({ format, ...example }) => {
-    const draft: MenuDraft = format === "digital" ? digital : {
-      ...digital, format, products: [], gallery: [], gap: 20, colorMode: "brand",
-      announcements: [
-        {
-          id: "demo-el-patio-promo", enabled: true, title: "Tacos de la casa",
-          description: "Prueba los tacos de El Patio con salsa tatemada.",
-          photo: "/koda-menu/tacos.webp", link: "", price: 109, originalPrice: 129,
-          startsOn: "2026-12-01", endsOn: "2026-12-31",
-        },
-        {
-          id: "demo-el-patio-ensalada", enabled: false, title: "Ensalada de temporada",
-          description: "Verduras de temporada con vinagreta de la casa.",
-          photo: "/koda-menu/ensalada.webp", link: "", startsOn: "2026-12-01", endsOn: "2026-12-15",
-        },
-        {
-          id: "demo-el-patio-pan", enabled: false, title: "Pan del día",
-          description: "Pregunta por el pan artesanal recién horneado.",
-          photo: null, link: "",
-        },
-      ],
-      pdf: { name: demoPdf, data, updatedAt: info.mtime.toISOString() },
-    }
-    return { ...example, email: demoEmail, draft }
-  })
+  return { name, data, updatedAt: info.mtime.toISOString() }
+}
+
+async function loadPatioExample() {
+  const pdf = await loadDemoPdf(demoPdf)
+  const draft: MenuDraft = {
+    ...digital, format: "continuous", products: [], gallery: [], gap: 20, colorMode: "brand",
+    announcements: [
+      {
+        id: "demo-el-patio-promo", enabled: true, title: "Tacos de la casa",
+        description: "Prueba los tacos de El Patio con salsa tatemada.",
+        photo: "/koda-menu/tacos.webp", link: "", price: 109, originalPrice: 129,
+        startsOn: "2026-12-01", endsOn: "2026-12-31",
+      },
+      {
+        id: "demo-el-patio-ensalada", enabled: false, title: "Ensalada de temporada",
+        description: "Verduras de temporada con vinagreta de la casa.",
+        photo: "/koda-menu/ensalada.webp", link: "", startsOn: "2026-12-01", endsOn: "2026-12-15",
+      },
+      {
+        id: "demo-el-patio-pan", enabled: false, title: "Pan del día",
+        description: "Pregunta por el pan artesanal recién horneado.",
+        photo: null, link: "",
+      },
+    ],
+    pdf,
+  }
+  return { id: "demo-cafe-el-patio", email: demoEmail, draft }
+}
+
+async function loadMagueyExample() {
+  const pdf = await loadDemoPdf("casa-maguey.pdf")
+  const draft: MenuDraft = {
+    ...digital,
+    name: "Casa Maguey",
+    intro: "Cocina mexicana de temporada.",
+    format: "continuous",
+    products: [],
+    gap: 20,
+    colorMode: "brand",
+    pdf,
+  }
+  return { id: "demo-casa-maguey", email: "casa.maguey@example.com", draft }
+}
+
+export function loadMenuExamples() {
+  return Promise.all([loadPatioExample(), loadMagueyExample()])
 }
 
 export async function loadExamplePublication(slug: string) {
-  if (!menuExamples.some(example => example.id === slug)) return undefined
-  const example = (await loadMenuExamples()).find(example => example.id === slug)
-  return example ? getPublication(example.draft) : undefined
+  if (slug === "demo-digital") return getPublication(digital)
+  if (slug === "demo-casa-maguey") return getPublication((await loadMagueyExample()).draft)
+
+  const format = {
+    "demo-cafe-el-patio": "continuous",
+    "demo-pdf-continuo": "continuous",
+    "demo-pdf-horizontal": "horizontal",
+    "demo-pdf-libro": "book",
+  } as const
+  if (!Object.hasOwn(format, slug)) return undefined
+
+  const { draft } = await loadPatioExample()
+  return getPublication({ ...draft, format: format[slug as keyof typeof format] })
 }
 
 export type MenuExample = Awaited<ReturnType<typeof loadMenuExamples>>[number]

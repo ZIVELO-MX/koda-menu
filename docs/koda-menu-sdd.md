@@ -36,7 +36,7 @@ Usar la variante `default` del componente compartido `Button` para acciones prin
 
 ## Estado de la demo local
 
-Con `pnpm dev`, `/koda-menu` abre el Panel. En desarrollo, `/koda-menu?onboarding=1` permite probar la carga inicial desde cero.
+Con `pnpm dev`, `/koda-menu` abre el Panel. **Demos** cambia entre Café El Patio y Casa Maguey. Cada negocio tiene su propio perfil mock y su propia carta PDF. Los dos perfiles y sus portadas usan el terracota de las cartas de ejemplo (`#A44A29`). Café El Patio incluye anuncios de prueba y Casa Maguey recupera su carta con fotografías y comienza sin anuncios. En desarrollo, `/koda-menu?onboarding=1` permite probar la carga inicial desde cero.
 
 | Área | Implementado en la demo |
 | --- | --- |
@@ -44,7 +44,7 @@ Con `pnpm dev`, `/koda-menu` abre el Panel. En desarrollo, `/koda-menu?onboardin
 | Contenido | Miniatura de la primera página, nombre, peso, número de páginas y fecha de actualización. Carga por archivo o arrastre. Reemplazo, descarga y eliminación desde el menú contextual. |
 | Diseño | Selector con iconos para Vertical, Horizontal y Libro. La tarjeta Visualización del PDF reúne el ancho de la carta y los ajustes de cada formato. La sección de portada incluye carga de logo, selector de Fidelity, forma cuadrada o rectangular y vista previa del encabezado. La vista móvil usa una portada compacta y aprovecha el ancho disponible para el PDF. Hay previsualización interactiva de los cambios en formato móvil o de escritorio. Se puede seguir el color de marca o usar un color propio. |
 | Configuración | «Mostrar anuncios» comparte estado con el Panel y Contenido. Al apagar el interruptor se oculta el anuncio de la carta. La configuración de cada anuncio se conserva. |
-| Anuncios | Lista con filtros Todos, Activos e Inactivos, miniaturas, vigencia y acciones por fila. Alta y edición mediante panel lateral con imagen, texto, precios opcionales, enlace HTTPS y fechas. El ejemplo de Café El Patio incluye tres anuncios, uno activo. |
+| Anuncios | Lista con filtros Todos, Activos e Inactivos, miniaturas, vigencia y acciones por fila. Alta y edición mediante panel lateral con imagen, texto, precios opcionales, enlace HTTPS y fechas. Café El Patio incluye tres anuncios, uno activo. Casa Maguey permite probar el estado vacío de shadcn **Empty**, con icono y mensaje para cada filtro sin resultados. El estado inicial invita a crear el primero desde **Nuevo anuncio**. |
 | Publicación | Vista previa del borrador y de la revisión publicada. Enlace autocontenido con acciones para abrir y copiar. La pausa y la reactivación se prueban en el mismo navegador. |
 | Perfil | Nombre, logotipo, color e ID de negocio con la estructura de Fidelity. Los datos del negocio y los cambios de la administración viven en memoria. |
 

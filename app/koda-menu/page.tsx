@@ -10,6 +10,5 @@ export default async function KodaMenuPage({ searchParams }: { searchParams: Pro
   const [examples, query] = await Promise.all([loadMenuExamples(), searchParams])
   const demoOnboarding = process.env.KODA_MENU_ONBOARDING === "1"
   const onboarding = demoOnboarding || (development && query.onboarding === "1")
-  const pdfExamples = examples.filter(example => example.draft.format !== "digital")
-  return <MenuWorkspace examples={pdfExamples} development={development || demoOnboarding} onboarding={onboarding} />
+  return <MenuWorkspace examples={examples} development={development || demoOnboarding} onboarding={onboarding} />
 }
