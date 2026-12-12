@@ -1,18 +1,19 @@
 "use client"
 
 import { useState } from "react"
+import { BrandColorField } from "@/components/ui/brand-color-field"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { resizePhoto } from "@/lib/koda-menu/files"
-import type { MenuDraft } from "@/lib/koda-menu/model"
-import { MenuField } from "./menu-fields"
+import type { MenuBusiness } from "@/lib/koda-menu/model"
+import { MenuField, PhotoFields } from "./menu-fields"
 import type { MenuProfile } from "./menu-navigation"
 
-export function MenuSettings({ name, profile, onName, onProfile }: {
-  name: string
+export function MenuSettings({ business, profile, onBusiness, onProfile }: {
+  business: MenuBusiness
   profile: MenuProfile
-  onName: (name: MenuDraft["name"]) => void
+  onBusiness: (patch: Partial<Omit<MenuBusiness, "id">>) => void
   onProfile: (patch: Partial<MenuProfile>) => void
 }) {
   const [busy, setBusy] = useState(false)
@@ -20,10 +21,16 @@ export function MenuSettings({ name, profile, onName, onProfile }: {
   return (
     <div className="grid gap-4 xl:grid-cols-2">
       <Card>
-        <CardHeader><CardTitle>Datos del negocio</CardTitle><CardDescription>El nombre aparece en la carta pública.</CardDescription></CardHeader>
-        <CardContent>
-          <MenuField label="Nombre del restaurante">
-            {id => <Input id={id} maxLength={80} placeholder="Ej. Casa Maguey" value={name} onChange={event => onName(event.currentTarget.value)} />}
+        <CardHeader><CardTitle>Datos del negocio</CardTitle><CardDescription>Perfil local compatible con Koda Fidelity.</CardDescription></CardHeader>
+        <CardContent className="space-y-4">
+          <MenuField label="Nombre del negocio">
+            {id => <Input id={id} maxLength={80} placeholder="Ej. Café El Patio" value={business.name} onChange={event => onBusiness({ name: event.currentTarget.value })} />}
+          </MenuField>
+          <BrandColorField value={business.brandColor} onChange={brandColor => onBusiness({ brandColor })} />
+          <PhotoFields label="Logotipo del negocio" limit={1} photos={business.logoUrl ? [business.logoUrl] : []}
+            onChange={photos => onBusiness({ logoUrl: photos[0] ?? null })} />
+          <MenuField label="ID del negocio">
+            {id => <Input id={id} readOnly value={business.id} />}
           </MenuField>
         </CardContent>
       </Card>

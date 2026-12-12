@@ -41,3 +41,7 @@ export async function readPublicHash(hash: string) {
     await reader.cancel()
   }
 }
+
+export function publicationPauseKey(path: string) {
+  return `koda-menu:paused:${path}`
+}

@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import { ArrowLeft, BookOpen, Menu, PanelLeftClose, PanelLeftOpen, Settings, Users } from "lucide-react"
+import { ArrowLeft, BookOpen, House, Megaphone, Menu, PanelLeftClose, PanelLeftOpen, Settings, Users } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { SidebarProfile } from "@/components/dashboard/sidebar-profile"
 import { Button } from "@/components/ui/button"
@@ -11,7 +11,7 @@ import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTri
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
-export type MenuSection = "menu" | "settings" | "team"
+export type MenuSection = "dashboard" | "menu" | "announcements" | "settings" | "team"
 export type MenuProfile = { name: string; email: string; photo: string | null }
 
 type NavigationProps = {
@@ -22,7 +22,9 @@ type NavigationProps = {
 }
 
 const sections = [
+  { value: "dashboard", label: "Panel", icon: House },
   { value: "menu", label: "Menú", icon: BookOpen },
+  { value: "announcements", label: "Anuncios", icon: Megaphone },
   { value: "settings", label: "Configuración", icon: Settings },
   { value: "team", label: "Equipo", icon: Users },
 ] as const
@@ -48,7 +50,7 @@ function NavigationLinks({ section, onNavigate, collapsed }: Pick<NavigationProp
           </Tooltip>
         ) : (
           <div key={value}>
-            {value === "menu" || value === "settings" ? <p className="px-3 py-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{value === "menu" ? "Operación" : "Negocio"}</p> : null}
+            {value === "dashboard" || value === "settings" ? <p className="px-3 py-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{value === "dashboard" ? "Operación" : "Negocio"}</p> : null}
             {control}
           </div>
         )
@@ -81,7 +83,7 @@ export function MenuSidebar({ collapsed, onToggle, ...props }: NavigationProps &
             <Image src="/koda-menu/logo.svg" width={36} height={36} alt="" className="size-9 shrink-0" />
             <div className="flex min-w-0 flex-1 flex-col">
               <p className="truncate font-semibold">Koda Menu</p>
-              <p className="truncate text-xs text-muted-foreground">Carta digital</p>
+              <p className="truncate text-xs text-muted-foreground">Carta en PDF</p>
             </div>
           </>
         ) : null}
@@ -130,12 +132,12 @@ function MobileNavigation({ section, business, profile, onNavigate }: Navigation
   return (
     <nav aria-label="Navegación móvil" className="fixed inset-x-0 bottom-0 z-50 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
       <div className="flex h-16 items-center justify-around px-2">
+        {shortcut("dashboard", "Panel", House)}
         {shortcut("menu", "Carta", BookOpen)}
-        {shortcut("settings", "Configuración", Settings)}
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <button type="button" aria-label="Abrir menú" className={cn("flex min-h-11 flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-medium",
-              section === "team" ? "text-[#a13b16]" : "text-muted-foreground")}>
+              section === "team" || section === "announcements" ? "text-[#a13b16]" : "text-muted-foreground")}>
               <Menu className="size-5" aria-hidden /> Menú
             </button>
           </SheetTrigger>
@@ -157,7 +159,7 @@ function MobileNavigation({ section, business, profile, onNavigate }: Navigation
                 </div>
               </div>
               <div className="space-y-5 p-4">
-                {[{ label: "Operación", items: sections.slice(0, 1) }, { label: "Negocio", items: sections.slice(1) }].map(group => (
+                {[{ label: "Operación", items: sections.slice(0, 3) }, { label: "Negocio", items: sections.slice(3) }].map(group => (
                   <div key={group.label} className="space-y-2">
                     <p className="px-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{group.label}</p>
                     <div className="grid grid-cols-2 gap-2">

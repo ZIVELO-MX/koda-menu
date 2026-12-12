@@ -18,3 +18,14 @@
   from { opacity: 0; transform: translateY(6px) scale(.99); }
   to { opacity: 1; transform: none; }
 }
+
+@keyframes menu-announcement-pop {
+  from { opacity: 0; scale: 0.88; }
+  70% { opacity: 1; scale: 1.025; }
+  to { opacity: 1; scale: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu-announcement-dialog[data-state="open"] {
+    animation: menu-announcement-pop 280ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
+  }
+}

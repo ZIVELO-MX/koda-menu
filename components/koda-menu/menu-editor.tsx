@@ -8,13 +8,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { readDataUrl } from "@/lib/koda-menu/files"
+import { readMenuPdf } from "@/lib/koda-menu/pdf-upload"
 import { type InventoryExport } from "@/lib/koda-menu/import"
-import { MAX_PDF_PAGES, MAX_PDF_SIZE, mxn, newProduct, type MenuDraft, type Product } from "@/lib/koda-menu/model"
+import { MAX_PDF_PAGES, mxn, newProduct, type MenuDraft, type Product } from "@/lib/koda-menu/model"
 import { cn } from "@/lib/utils"
 import { MenuField, PhotoFields } from "./menu-fields"
 import { MenuImport } from "./menu-import"
-import { MenuCover } from "./menu-view"
+import type { ReactNode } from "react"
 
 type EditorProps = {
   inventory: InventoryExport
@@ -25,12 +25,16 @@ type EditorProps = {
   importInventory: (payload: InventoryExport, selected: ReadonlySet<string>) => boolean
 }
 
-function PdfFields({ draft, update }: Pick<EditorProps, "draft" | "update">) {
+export function PdfFields({ draft, update, onboarding = false }: {
+  draft: Pick<MenuDraft, "pdf" | "format" | "gap">
+  update: (patch: Partial<MenuDraft>) => void
+  onboarding?: boolean
+}) {
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
   return (
     <Card>
-      <CardHeader><CardTitle>Archivo de la carta</CardTitle><CardDescription>Usa el mismo PDF para cualquiera de los dos formatos.</CardDescription></CardHeader>
+      <CardHeader><CardTitle>{onboarding ? "Subir PDF" : "Archivo de la carta"}</CardTitle><CardDescription>Usa el mismo archivo en vista vertical, horizontal o de libro.</CardDescription></CardHeader>
       <CardContent className="space-y-4">
         <MenuField label="Archivo PDF" hint={`Hasta 10 MB y ${MAX_PDF_PAGES} páginas.`}>
           {(id, descriptionId) => <Input id={id} aria-describedby={descriptionId} accept="application/pdf,.pdf" type="file" disabled={busy}
@@ -41,19 +45,7 @@ function PdfFields({ draft, update }: Pick<EditorProps, "draft" | "update">) {
               setError("")
               setBusy(true)
               try {
-                if (file.size > MAX_PDF_SIZE || !(await file.slice(0, 5).text()).startsWith("%PDF-")) {
-                  throw new Error("Selecciona un PDF válido de hasta 10 MB.")
-                }
-                const data = (await readDataUrl(file)).split(",")[1]
-                const { openMenuPdf } = await import("@/lib/koda-menu/pdf")
-                const request = openMenuPdf(data)
-                try {
-                  const document = await request.promise
-                  if (document.numPages > MAX_PDF_PAGES) throw new Error(`El PDF debe tener ${MAX_PDF_PAGES} páginas o menos.`)
-                } finally {
-                  await request.destroy()
-                }
-                update({ pdf: { name: file.name.slice(0, 255), data } })
+                update({ pdf: await readMenuPdf(file) })
               } catch (error) {
                 setError(error instanceof Error && !["InvalidPDFException", "PasswordException", "UnknownErrorException"].includes(error.name)
                   ? error.message : "No se pudo abrir el PDF. Prueba con un archivo sin contraseña.")
@@ -68,7 +60,7 @@ function PdfFields({ draft, update }: Pick<EditorProps, "draft" | "update">) {
           <p className="min-w-0 break-all text-sm font-medium">{draft.pdf.name}</p>
           <Button variant="outline" disabled={busy} onClick={() => update({ pdf: null })}>Quitar PDF</Button>
         </div> : null}
-        {draft.format === "continuous" ? (
+        {!onboarding && draft.format === "continuous" ? (
           <MenuField label={`Separación entre páginas · ${draft.gap} px`}>
             {id => <Input id={id} type="range" min={0} max={48} step={4} value={draft.gap}
               className="max-w-xs accent-primary" onChange={event => update({ gap: event.currentTarget.valueAsNumber })} />}
@@ -177,23 +169,30 @@ export function MenuEditor({ inventory, draft, update, changeProduct, addCsv, im
   )
 }
 
-export function MenuDesign({ draft, update }: Pick<EditorProps, "draft" | "update">) {
+export function MenuDesign({ draft, update, brandColor, controls }: Pick<EditorProps, "draft" | "update"> & { brandColor?: string; controls?: ReactNode }) {
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-2">
-      <Card>
+    <div className="space-y-4">
+      {controls}
+      <Card className="shadow-none">
         <CardHeader><CardTitle>Identidad de la carta</CardTitle><CardDescription>Estos datos aparecen en la página pública de tu restaurante.</CardDescription></CardHeader>
         <CardContent className="space-y-5">
           <MenuField label="Texto de portada">
             {id => <Input id={id} maxLength={200} placeholder="Ej. Cocina mexicana de temporada" value={draft.intro} onChange={event => update({ intro: event.currentTarget.value })} />}
           </MenuField>
-          <BrandColorField value={draft.accent} onChange={accent => update({ accent })} />
+          {brandColor ? <MenuField label="Color de la carta">
+            {id => <Select value={draft.colorMode ?? "brand"} onValueChange={(value: "brand" | "custom") => update({
+              colorMode: value,
+              ...(value === "brand" ? { accent: brandColor } : {}),
+            })}>
+              <SelectTrigger id={id}><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="brand">Color de marca</SelectItem><SelectItem value="custom">Color personalizado</SelectItem></SelectContent>
+            </Select>}
+          </MenuField> : null}
+          {!brandColor || draft.colorMode === "custom" ? <BrandColorField value={draft.accent} onChange={accent => update({ accent })} /> : null}
           <PhotoFields label="Carrusel de portada" photos={draft.gallery} onChange={gallery => update({ gallery })} />
         </CardContent>
       </Card>
-      <section aria-label="Vista previa de la portada" className="min-w-0 space-y-4 rounded-2xl border bg-background p-4 sm:p-6 lg:sticky lg:top-24">
-        <p className="text-sm font-medium text-muted-foreground">Así queda</p>
-        <div className="overflow-hidden rounded-2xl border bg-card shadow-sm"><MenuCover menu={draft} preview /></div>
-      </section>
+
     </div>
   )
 }

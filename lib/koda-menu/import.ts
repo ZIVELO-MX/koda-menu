@@ -29,9 +29,9 @@ export function mergeInventory(products: Product[], payload: InventoryExport, se
 export const exampleInventory: InventoryExport = {
   version: 1,
   items: [
-    { id: "pos-001", name: "Sopes de hongos", category: "De la cocina", price: 135 },
-    { id: "pos-002", name: "Agua de horchata", category: "Bebidas", price: 60 },
-    { id: "pos-003", name: "Flan de vainilla", category: "Postres", price: 85 },
+    { id: "pos-001", name: "Chilaquiles verdes", category: "De la cocina", price: 125 },
+    { id: "pos-002", name: "Cappuccino", category: "Café y pan dulce", price: 62 },
+    { id: "pos-003", name: "Panqué de plátano", category: "Café y pan dulce", price: 55 },
   ],
 }
 

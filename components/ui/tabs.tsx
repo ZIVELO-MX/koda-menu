@@ -63,4 +63,7 @@ function TabsContent({
   )
 }
 
-export { Tabs, TabsList, TabsTrigger, TabsContent }
+const lineTabsClass = 'h-auto w-full justify-start gap-4 overflow-x-auto rounded-none border-b bg-transparent p-0'
+const lineTabClass = 'h-11 flex-none rounded-none border-0 border-b-2 border-transparent px-1 text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none'
+
+export { Tabs, TabsList, TabsTrigger, TabsContent, lineTabsClass, lineTabClass }

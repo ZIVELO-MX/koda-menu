@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { mxn, type Product, type PublishedMenu } from "@/lib/koda-menu/model"
 
+import { PublicAnnouncement } from "./menu-announcement"
 import { MenuSkeleton } from "./menu-skeleton"
 
 const PdfMenu = dynamic(() => import("./pdf-menu"), {
@@ -98,12 +99,13 @@ function DigitalMenu({ products, accent }: { products: Product[]; accent: string
 }
 
 export function MenuCover({ menu, preview = false }: {
-  menu: Pick<PublishedMenu, "name" | "intro" | "accent" | "gallery">
+  menu: Pick<PublishedMenu, "name" | "intro" | "accent" | "gallery" | "logoUrl">
   preview?: boolean
 }) {
   const Heading = preview ? "h2" : "h1"
   return (
     <header className="space-y-4 rounded-t-2xl border-t-4 px-4 py-6 sm:px-8" style={{ borderColor: menu.accent }}>
+      {menu.logoUrl ? <Image src={menu.logoUrl} alt="" unoptimized width={72} height={72} className="size-18 rounded-xl object-contain" /> : null}
       <div>
         <Heading className={preview ? "text-2xl font-semibold tracking-tight" : "text-3xl font-semibold tracking-tight sm:text-4xl"}>{menu.name || "Tu restaurante"}</Heading>
         {menu.intro ? <p className="mt-1 text-muted-foreground">{menu.intro}</p> : null}
@@ -113,15 +115,17 @@ export function MenuCover({ menu, preview = false }: {
   )
 }
 
-export function MenuView({ menu }: { menu: PublishedMenu }) {
+export function MenuView({ menu, publicView = false }: { menu: PublishedMenu; publicView?: boolean }) {
   return (
     <div data-menu-view className="@container min-w-0 rounded-2xl border bg-background text-foreground shadow-sm">
       <MenuCover menu={menu} />
+      {publicView && menu.announcement?.enabled ? <PublicAnnouncement key={menu.announcement.id} announcement={menu.announcement} /> : null}
       {menu.format === "digital"
         ? <DigitalMenu products={menu.products} accent={menu.accent} />
         : <div className="border-t p-4 sm:p-8">
-          <PdfMenu data={menu.pdf.data} name={menu.pdf.name} gap={menu.gap} book={menu.format === "book"} />
+          <PdfMenu key={menu.pdf.data} data={menu.pdf.data} name={menu.pdf.name} gap={menu.gap} format={menu.format} />
         </div>}
+      {publicView ? <footer className="border-t px-4 py-4 text-center text-xs text-muted-foreground">Publicado con Koda Menú</footer> : null}
     </div>
   )
 }

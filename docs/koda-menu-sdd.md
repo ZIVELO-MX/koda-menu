@@ -1,24 +1,72 @@
 # Koda Menu · SDD del MVP
 
-## Inicio y carta activa
+**Estado: prototipo funcional con datos de ejemplo. El MVP sigue en desarrollo.**
 
-El onboarding está desactivado por defecto. Se puede previsualizar en desarrollo con `/koda-menu?onboarding=1` o activar con `KODA_MENU_ONBOARDING=1`. El flujo reutiliza los pasos de Fidelity, muestra a la derecha una vista previa del formato y pide el nombre del negocio antes de abrir Editar. Cada negocio configura un formato en el onboarding. Las opciones son Menú digital, PDF continuo y PDF libro. Continuar abre **Editar** con un borrador vacío en ese formato. Editar permite crear la carta digital desde cero, agregar categorías y fotos, o importar productos mediante CSV o una exportación de Koda POS. En los formatos PDF, Editar permite cargar el archivo y, en vista continua, configurar el espacio entre páginas.
+El MVP gratuito permite que un negocio publique su carta PDF con su identidad y la comparta mediante un enlace y un QR permanentes. El plan gratuito permite activar Menu para un establecimiento por cuenta y publicar un PDF activo en ese establecimiento. Las visitas quedan sujetas a capacidad global y uso razonable, sin cuota comercial por establecimiento.
 
-El borrador activo tiene un solo formato durante esta sesión. La revisión publicada conserva el contenido y el formato que tenía al publicarse. La sesión de prueba vive en memoria y carga el perfil digital de ejemplo al recargar el panel con el onboarding desactivado.
+## Experiencia de lanzamiento
 
-## Navegación y administración
+- **Onboarding.** Con el perfil del establecimiento resuelto, la acción principal es «Subir PDF». El negocio valida y previsualiza el archivo, publica la carta, copia el enlace y descarga el QR en PNG. Puede reemplazar el archivo conservando el enlace y despublicarlo temporalmente. El editor digital, CSV y POS quedan fuera del flujo de lanzamiento. «Crea tu menú aquí · Próximamente» queda como propuesta de estado vacío.
+- **Personalización.** Probar nombre, logotipo opcional y color básico. La vista previa muestra la identidad, el modo de lectura y el anuncio configurado. La carta pública lleva un sello discreto de Koda al pie. El texto de bienvenida y la galería existen en la demo y su inclusión sigue abierta.
+- **Anuncios.** Un pop-up opcional del establecimiento, con imagen o texto y enlace HTTPS opcional. En Operación → Anuncios se puede filtrar por Todos, Activos e Inactivos. La creación y edición se realizan desde un panel lateral. El dueño puede previsualizarlo, reemplazarlo y desactivarlo. El plan gratuito admite un solo anuncio activo por establecimiento. La carta evalúa la vigencia al abrirse. El inicio y el fin son inclusivos en la zona horaria de Ciudad de México y cada fecha omitida deja abierto ese extremo. Si el anuncio está activo, vigente y habilitado por el interruptor global del menú, se muestra como máximo una vez por campaña y sesión. El diálogo entra con una animación que respeta la preferencia de movimiento reducido, ofrece un cierre independiente y centra «Ver carta». Los pilotos pueden explorar excepciones temporales por establecimiento y mostrar como máximo un pop-up por visita. La rotación, la biblioteca y la programación avanzada quedan pendientes de validación.
+- **Acciones futuras para anuncios.** Permitir al negocio configurar el botón principal del pop-up en lugar de «Ver carta», por ejemplo «Agendar evento» con un enlace de calendario o «Reservar» con un enlace de reserva. Previsualizar la acción en el editor y conservar el cierre independiente para seguir consultando la carta.
+- **Pro futuro.** Se desbloquearía con una suscripción activa de Fidelity para el mismo establecimiento. Quedan por definir los niveles elegibles y sus derechos. El QR y una carta principal seguirían disponibles bajo Free.
 
-**Decisión pendiente · Menú digital.** Las pestañas del editor se mantienen centradas como solución provisional. Queda por definir la navegación de Menú digital y la ubicación final de sus acciones de vista previa y publicación.
+## Perfil de empresa y compatibilidad con Fidelity
 
-- **Menú** abre el espacio de trabajo. Las pestañas **Editar**, **Diseño**, **Vista previa** y **Publicación** se mantienen en el encabezado del contenido como acciones de una misma carta.
-- **Configuración** reúne el nombre del restaurante y el perfil de administración. La foto de perfil pertenece al panel. Las fotos de portada se gestionan en Diseño y las de platillos en Editar.
-- **Equipo** tiene un destino propio que comunica su disponibilidad futura. Las invitaciones y los permisos se implementarán en otra etapa.
-- En escritorio, la barra lateral sigue el patrón de Fidelity. El botón junto al logo pliega la barra. Cuando está plegada, el logo ocupa el control para desplegarla. La barra conserva la transición de ancho, los nombres accesibles y los tooltips. En móvil, la barra inferior reúne Carta, Configuración y Menú. Menú abre un panel de pantalla completa con el perfil y las secciones agrupadas, y se cierra al elegir un destino. El menú de perfil reutiliza el componente de Fidelity y muestra el correo y el acceso a Configuración. Las transiciones respetan la preferencia de movimiento reducido.
+El [plan previo al SSD de Koda Core](https://zivelo-thread.vercel.app/) plantea compartir sesión, perfil de negocio y marca entre Fidelity y Menu. Para el MVP, el perfil local debe seguir la forma del modelo de Fidelity. La sesión compartida y la migración a Core quedan como integración posterior.
 
-## Publicación e integración
+| Campo de Fidelity | Uso en Menu |
+| --- | --- |
+| `Business.id` · cadena | Identificador estable del establecimiento. La demo usa un ID local estable. El slug es parte de la URL pública. |
+| `Business.name` · cadena | Nombre del establecimiento que se reutiliza en el onboarding y la carta pública. |
+| `Business.brandColor` · cadena hexadecimal `#RRGGBB` | Valor compartido para la opción **Color de marca**. |
+| `Business.logoUrl` · cadena o nulo | Logotipo opcional del establecimiento. |
+| `iconName`, `website`, `instagram` · cadenas o nulo | Campos que Fidelity expone en su contexto de onboarding. Su uso en la carta queda pendiente de alcance. |
 
-Koda POS puede exportar productos al borrador del menú digital mediante el contrato de inventario versionado. El negocio revisa el borrador y decide cuándo publicarlo. Menu sirve la carta en una URL pública. El MVP usa enlaces por revisión que contienen el contenido comprimido y muestra revisiones grandes en la sesión de prueba. La misma vista pública admite una fuente de revisiones persistente en una fase posterior.
+El borrador actual usa `accent` para el color visual de la carta. La demo permite elegir si la carta sigue **Color de marca** o usa un color personalizado. Cuando ambos productos lean el valor compartido de Core, los cambios de marca llegarán a las cartas que lo siguen y los colores personalizados seguirán vigentes. El PDF, el modo de vista, el anuncio y el slug son datos propios de Menu.
 
-## Demos
+Al integrar Core, la primera activación muestra **Continuar con mi cuenta Koda**. El servidor verifica sesión, membresía y permiso de activación antes de reutilizar el perfil. Si hay varios negocios autorizados, el usuario elige uno dentro de los derechos del plan. Un perfil completo abre directamente «Subir PDF». Si faltan datos obligatorios, se solicitan solo esos datos. Las visitas posteriores reutilizan la sesión Koda. Antes de activar la integración, probar sesión vencida, falta de permisos, intento de acceso a otro negocio y cambios de color en cartas que siguen la marca o usan un color propio.
 
-El selector flotante **Demos** solo aparece en desarrollo. Carga un perfil con una carta completa para cada formato. Las cartas tienen URLs fijas `/menu/demo-digital`, `/menu/demo-pdf-continuo` y `/menu/demo-pdf-libro`. Las ediciones de un perfil siguen el flujo de borrador y publicación por revisión.
+Fuente de campos: `prisma/schema.prisma` y `app/api/onboarding/route.ts` de Koda Fidelity. El hilo define el comportamiento esperado. Los campos obligatorios de Core y el mapeo de identificadores entre sistemas siguen pendientes.
+
+## Estado de la demo local
+
+Con `pnpm dev`, `/koda-menu` abre el Panel. En desarrollo, `/koda-menu?onboarding=1` permite probar la carga inicial desde cero.
+
+| Área | Implementado en la demo |
+| --- | --- |
+| Panel | Resumen de la carta, anuncio activo, estado de publicación y accesos a vista previa, edición y copia del enlace. Visitas, escaneos de QR y clientes nuevos son métricas de ejemplo. |
+| Contenido | Miniatura de la primera página, nombre, peso, número de páginas y fecha de actualización. Carga por archivo o arrastre. Reemplazo, descarga y eliminación desde el menú contextual. |
+| Diseño | Vistas Vertical, Horizontal y Libro sobre el mismo PDF, separación ajustable en Vertical y previsualización interactiva de los cambios en formato móvil o de escritorio. Se puede seguir el color de marca o usar un color propio. |
+| Configuración | «Mostrar anuncios» comparte estado con el Panel y Contenido. Al apagarlo se oculta el anuncio de la carta. La configuración de cada anuncio se conserva. |
+| Anuncios | Lista con filtros Todos, Activos e Inactivos, miniaturas, vigencia y acciones por fila. Alta y edición mediante panel lateral con imagen, texto, precios opcionales, enlace HTTPS y fechas. El ejemplo de Café El Patio incluye tres anuncios, uno activo. |
+| Publicación | Vista previa del borrador y de la revisión publicada. Enlace autocontenido con acciones para abrir y copiar. La pausa y la reactivación se prueban en el mismo navegador. |
+| Perfil | Nombre, logotipo, color e ID de negocio con la estructura de Fidelity. Los datos del negocio y los cambios de la administración viven en memoria. |
+
+## Vistas PDF
+
+| Vista | Comportamiento | Qué probar |
+| --- | --- | --- |
+| Vertical | Páginas apiladas, con renderizado al acercarse al área visible. | Lectura en móvil, orden de páginas y separación. |
+| Libro | Vuelta de página con el visor existente. Hoy prepara todas las páginas antes de abrir el libro. | Tiempo hasta la primera página, memoria y movimiento reducido. |
+| Horizontal | Para cartas en diapositivas. Una página por posición, deslizamiento lateral, controles anterior y siguiente y contador. Reutiliza el renderizador PDF y respeta la relación de aspecto de cada página. | Gestos, teclado, tamaños mixtos y carga de la página visible y sus vecinas. |
+
+## Publicación de PDFs para el lanzamiento
+
+La demo acepta PDFs de hasta 10 MiB y 40 páginas, pero el enlace autocontenido admite hasta 256 000 bytes de JSON antes de comprimir. El borrador vive en memoria. Para el piloto, un PDF empacado con la app permite probar el visor y medir transferencia. Para que cada negocio pueda subir y publicar, hace falta almacenamiento persistente.
+
+La alternativa principal es **S3 privado con CloudFront** para servir el PDF directamente al navegador. La URL del QR corresponde a la página estable del establecimiento. Un registro de publicación vincula el slug con la revisión activa y su configuración. El archivo permanece privado mientras se valida. Al reemplazarlo, publicar primero la nueva referencia y retirar el objeto anterior después. Si la subida, la validación o el cambio de referencia falla, la carta anterior sigue visible. Contemplar reemplazos concurrentes y limpieza de subidas abandonadas.
+
+Probar PDF.js con caché larga para archivos de revisión inmutables y revalidación de la referencia pública. Verificar CORS, solicitudes de rango y respuestas 206. Medir la primera página legible, bytes, solicitudes y memoria con cartas de texto, fotos y escaneos en Android, iPhone y conexiones móviles. Fijar después máximos de peso, páginas y complejidad, aplicados también en servidor. La vista vertical es el punto de partida propuesto. El visor nativo puede servir de respaldo y la conversión a imágenes se evalúa si PDF.js no cumple los objetivos móviles.
+
+Verificar las cuotas y costos en la cuenta de Zivelo. Amplify Gen 3 Basic publica 100 GB de transferencia y 1 millón de solicitudes para su CDN, con pausa al agotar el cupo. La distribución independiente de archivos tiene su propio consumo y S3 puede generar cargos. La división de backends entre Fidelity y Core es una hipótesis por validar. [Amplify Gen 3](https://docs.aws.amazon.com/amplify/latest/userguide/pricing.html) · [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/flat-rate-pricing-plan.html) · [S3](https://aws.amazon.com/s3/pricing/)
+
+## Pendientes para completar el MVP
+
+1. **Persistencia y acceso por negocio.** Definir la fuente de verdad del perfil e implementar autenticación, membresía y autorización. Persistir carta, diseño, anuncios y revisiones. Verificar que se recuperen al volver al panel y que un negocio solo pueda modificar sus datos.
+2. **Publicación real del PDF.** Validar el archivo en servidor, almacenar los objetos y reemplazar la revisión activa de forma segura. Implementar una URL estable, un QR descargable y la pausa efectiva para visitantes en cualquier navegador. El enlace de prueba de la demo es por revisión y la pausa se limita al almacenamiento local del navegador.
+3. **Operación del plan gratuito.** Aplicar el límite de un establecimiento por cuenta, un PDF publicado y un anuncio activo desde la lógica persistente. Confirmar los límites de archivos, las cuotas de la cuenta AWS y el costo del piloto. El Panel usa métricas de ejemplo. Queda por definir qué métricas de uso se medirán en el piloto.
+4. **Validación de lanzamiento.** Abrir el mismo QR en varios dispositivos antes y después de reemplazar el PDF. Simular una carga fallida y comprobar que la carta anterior siga disponible. Verificar pausa y reactivación desde otro dispositivo, vigencia y frecuencia del pop-up, teclado y foco, y rendimiento del visor en dispositivos y redes móviles.
+
+La sesión compartida con Core, la rotación de anuncios y los botones configurables como «Agendar evento» o «Reservar» quedan como mejoras futuras.

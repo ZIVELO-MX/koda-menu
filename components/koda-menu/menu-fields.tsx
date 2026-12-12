@@ -20,19 +20,19 @@ export function MenuField({ label, hint, children }: { label: string; hint?: str
   )
 }
 
-export function PhotoFields({ label, photos, onChange }: { label: string; photos: string[]; onChange: (photos: string[]) => void }) {
+export function PhotoFields({ label, photos, onChange, limit = 5 }: { label: string; photos: string[]; onChange: (photos: string[]) => void; limit?: number }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   return (
     <div className="space-y-3">
-      <MenuField label={label} hint="Hasta 5 fotos JPG, PNG o WebP. El orden define cuál aparece primero.">
+      <MenuField label={label} hint={limit === 1 ? "Una imagen JPG, PNG o WebP." : "Hasta 5 fotos JPG, PNG o WebP. El orden define cuál aparece primero."}>
         {(id, descriptionId) => (
-          <Input id={id} aria-describedby={descriptionId} disabled={busy || photos.length >= 5} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={async event => {
+          <Input id={id} aria-describedby={descriptionId} disabled={busy || photos.length >= limit} type="file" accept="image/jpeg,image/png,image/webp" multiple={limit > 1} onChange={async event => {
             const files = Array.from(event.currentTarget.files ?? [])
             event.currentTarget.value = ""
             if (!files.length) return
             setError("")
-            if (photos.length + files.length > 5) { setError("Puedes guardar hasta 5 fotos."); return }
+            if (photos.length + files.length > limit) { setError(`Puedes guardar hasta ${limit} imágenes.`); return }
             setBusy(true)
             try {
               onChange([...photos, ...await Promise.all(files.map(resizePhoto))])
@@ -54,11 +54,11 @@ export function PhotoFields({ label, photos, onChange }: { label: string; photos
                 <Image src={src} unoptimized alt={`Foto ${index + 1}`} fill sizes="90px" className="object-cover" />
               </div>
               <div className="flex justify-center">
-                <Button variant="ghost" size="icon" disabled={busy || index === 0} aria-label={`Adelantar foto ${index + 1}`} onClick={() => {
+                {limit > 1 ? <Button variant="ghost" size="icon" disabled={busy || index === 0} aria-label={`Adelantar foto ${index + 1}`} onClick={() => {
                   const next = [...photos]
                   ;[next[index - 1], next[index]] = [next[index], next[index - 1]]
                   onChange(next)
-                }}><ArrowLeft aria-hidden /></Button>
+                }}><ArrowLeft aria-hidden /></Button> : null}
                 <Button variant="ghost" size="icon" disabled={busy} aria-label={`Quitar foto ${index + 1}`} onClick={() => onChange(photos.filter((_, photoIndex) => photoIndex !== index))}><Trash2 aria-hidden /></Button>
               </div>
             </li>
