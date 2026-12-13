@@ -11,7 +11,7 @@ import { getCoverVisibility, mxn, type Product, type PublishedMenu } from "@/lib
 import { PublicAnnouncement } from "./menu-announcement"
 import { getCardIcon } from "@/lib/koda-menu/card-icons"
 import { MenuCoverPattern } from "./menu-cover-pattern"
-import { coverLogoCorners } from "./menu-cover-shape"
+import { coverLogoCorners, resolveCoverIconShape } from "./menu-cover-shape"
 import { MenuSkeleton } from "./menu-skeleton"
 
 const PdfMenu = dynamic(() => import("./pdf-menu"), {
@@ -136,7 +136,7 @@ export function MenuCover({ menu, preview = false, compact = false }: {
   const logoShape = menu.coverMarkShape ?? "square"
   const accent = visibility.color ? menu.accent : undefined
   const rectangularLogo = menu.coverMarkShape === "rectangle"
-  const rectangularIcon = (menu.coverIconShape ?? menu.coverMarkShape) === "rectangle"
+  const iconShape = resolveCoverIconShape(menu.coverIconShape)
   const markWidth = (rectangular: boolean) => rectangular
     ? (compact ? "w-14 @min-[560px]:w-24" : "w-24")
     : (compact ? "w-9 @min-[560px]:w-14" : "w-14")
@@ -150,7 +150,7 @@ export function MenuCover({ menu, preview = false, compact = false }: {
           </div>
         ) : null}
         {Icon ? (
-          <div data-menu-cover-mark className={`relative shrink-0 overflow-hidden rounded-lg bg-muted text-muted-foreground ${markWidth(rectangularIcon)}`}
+          <div data-menu-cover-mark className={`relative shrink-0 self-center overflow-hidden bg-muted text-muted-foreground ${coverLogoCorners[iconShape]} ${markWidth(false)} aspect-square`}
             style={accent ? { color: accent, backgroundColor: `${accent}19` } : undefined}>
             <div className="absolute inset-0 grid place-items-center"><Icon className="size-1/2 max-h-8 max-w-8" aria-hidden /></div>
           </div>

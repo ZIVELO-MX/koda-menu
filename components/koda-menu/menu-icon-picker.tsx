@@ -55,8 +55,8 @@ export function IconPicker({ value, onChange }: IconPickerProps) {
                   className={cn(
                     "flex h-9 w-9 items-center justify-center rounded-lg border transition-[border-color,background-color,color,box-shadow] focus-visible:ring-[3px] focus-visible:ring-ring/50",
                     value === name
-                      ? "border-primary bg-primary/10 text-primary"
-                      : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground",
+                      ? "border-primary bg-primary/10 text-foreground"
+                      : "border-transparent text-foreground hover:bg-muted",
                   )}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />

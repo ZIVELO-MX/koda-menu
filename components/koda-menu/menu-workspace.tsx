@@ -23,6 +23,8 @@ import { MenuHeader, MenuSidebar, type MenuProfile, type MenuSection } from "./m
 import { MenuOnboarding } from "./menu-onboarding"
 import { MenuAnnouncementSettings } from "./menu-announcement"
 import { MenuSettings } from "./menu-settings"
+import { MenuQrSection } from "./menu-qr-section"
+import { resolveCoverIconShape } from "./menu-cover-shape"
 
 type Revision = { menu: PublishedMenu; link: string | null; draft: MenuDraft }
 const tabs = [
@@ -222,6 +224,7 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
     dashboard: { title: "Panel", description: "Gestiona tu carta, anuncios y la publicación de tu menú." },
     menu: { title: "Mi menú", description: formatNames[draft.format] },
     announcements: { title: "Anuncios", description: "Promociones y mensajes que se muestran en tu menú." },
+    qr: { title: "Código QR del menú", description: "Elige un formato y personaliza la pieza para compartir tu menú." },
     settings: { title: "Configuración", description: "Administra los datos del negocio y tu perfil." },
     team: { title: "Equipo", description: "Acceso al panel de tu negocio." },
   }[section]
@@ -262,6 +265,9 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
               onToggleAnnouncements={showAnnouncements => update({ showAnnouncements })}
               onManageAnnouncements={() => navigate("announcements")} onEditContent={() => openMenuTab("content")}
               publication={publication} onPublication={() => openMenuTab("publish")} onCopy={copyLink} />
+          ) : section === "qr" ? (
+            <MenuQrSection business={business} iconName={draft.coverMark} markMode={draft.coverMarkMode}
+              logoShape={draft.coverMarkShape} iconShape={resolveCoverIconShape(draft.coverIconShape)} href={publication.href} onPublication={() => openMenuTab("publish")} />
           ) : section === "settings" ? <MenuSettings business={business} profile={profile} onBusiness={updateBusiness}
             onProfile={patch => setProfile(current => ({ ...current, ...patch }))} /> : section === "announcements" ? (
             <MenuAnnouncementSettings announcements={announcements} onChange={announcements => update({ announcements })} />

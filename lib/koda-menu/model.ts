@@ -86,7 +86,7 @@ const menuFields = z.object({
   coverMarkMode: z.enum(["logo", "icon"]).optional(),
   coverMarkShape: z.enum(["square", "rounded", "circle", "rectangle"]).optional(),
   coverPattern: z.boolean().optional(),
-  coverIconShape: z.enum(["square", "rectangle"]).optional(),
+  coverIconShape: z.enum(["square", "rounded", "circle", "rectangle"]).optional(),
   announcement: announcementSchema.optional(),
 })
 const pdfDocument = z.object({
