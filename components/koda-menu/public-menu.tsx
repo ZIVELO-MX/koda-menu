@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react"
 import { publicationPauseKey, readPublicHash } from "@/lib/koda-menu/publication"
-import type { PublishedMenu } from "@/lib/koda-menu/model"
+import { getCoverVisibility, type PublishedMenu } from "@/lib/koda-menu/model"
+import { getCardIcon } from "@/lib/koda-menu/card-icons"
+import { MenuCoverPattern } from "./menu-cover-pattern"
 import { MenuSkeleton } from "./menu-skeleton"
 import { MenuView } from "./menu-view"
 
@@ -46,8 +48,15 @@ export function PublicMenu({ example }: { example?: PublishedMenu }) {
     }
   }, [example])
 
+  const menu = state.status === "ready" ? state.menu : undefined
+  const visibility = menu ? getCoverVisibility(menu) : undefined
+  const patternMode = menu?.coverMarkMode ?? (visibility?.icon && !visibility.logo ? "icon" : "logo")
+  const patternLogo = menu?.coverPattern && patternMode === "logo" ? menu.logoUrl : undefined
+  const patternIcon = menu?.coverPattern && patternMode === "icon" ? getCardIcon(menu.coverMark)?.Icon : undefined
+
   return (
-    <main className="forced-light min-h-screen bg-background px-0.5 py-1 sm:px-6 sm:py-8">
+    <main className="forced-light relative isolate min-h-screen bg-background px-0.5 py-1 sm:px-6 sm:py-8">
+      <MenuCoverPattern logo={patternLogo} icon={patternIcon} accent={visibility?.color ? menu?.accent : undefined} />
       <div className="mx-auto max-w-4xl">
         {state.status === "ready" ? <MenuView menu={state.menu} publicView /> : state.status === "loading"
           ? <MenuSkeleton />

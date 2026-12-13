@@ -174,7 +174,7 @@ export function MenuView({ menu, publicView = false }: { menu: PublishedMenu; pu
 
 
   return (
-    <div data-menu-view className="@container min-w-0 rounded-2xl border bg-background text-foreground shadow-sm">
+    <div data-menu-view className={`@container min-w-0 border bg-background text-foreground ${publicView ? "rounded-t-2xl border-b-0" : "rounded-2xl shadow-sm"}`}>
       <MenuCover menu={menu} compact={menu.format !== "digital"} />
       {publicView && menu.announcement?.enabled ? <PublicAnnouncement key={menu.announcement.id} announcement={menu.announcement} /> : null}
       <div className="relative isolate">
@@ -186,8 +186,8 @@ export function MenuView({ menu, publicView = false }: { menu: PublishedMenu; pu
           </div>}
       </div>
       {publicView ? (
-        <footer className="flex items-center justify-center gap-2 rounded-b-2xl border-t bg-muted/40 px-4 py-4 text-xs text-muted-foreground">
-          <Image src="/koda-menu/logo.svg" alt="" width={20} height={20} />
+        <footer className="flex items-center justify-center gap-1.5 px-3 pt-1 pb-2 text-xs text-muted-foreground">
+          <Image src="/koda-menu/logo.svg" alt="" width={16} height={16} />
           <span>Publicado con <span className="font-semibold text-foreground">Koda Menú</span></span>
         </footer>
       ) : null}
