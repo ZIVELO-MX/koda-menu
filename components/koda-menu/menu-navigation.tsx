@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import { ArrowLeft, BookOpen, House, Megaphone, Menu, PanelLeftClose, PanelLeftOpen, Settings, Users } from "lucide-react"
+import { ArrowLeft, BookOpen, ExternalLink, House, Megaphone, Menu, PanelLeftClose, PanelLeftOpen, Settings, Users } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { SidebarProfile } from "@/components/dashboard/sidebar-profile"
 import { Button } from "@/components/ui/button"
@@ -182,12 +182,29 @@ function MobileNavigation({ section, business, profile, onNavigate }: Navigation
   )
 }
 
-export function MenuHeader(props: NavigationProps) {
+export function MenuHeader({ publicHref, isExample, ...props }: NavigationProps & {
+  publicHref?: string
+  isExample: boolean
+}) {
+  const label = isExample ? "Abrir carta de ejemplo" : "Abrir carta publicada"
+  const buttonClass = "ml-auto h-auto min-h-10 shrink whitespace-normal rounded-lg text-left shadow-none"
+
   return (
     <>
       <header className="material-translucido sticky top-0 z-30 flex min-h-14 items-center gap-2 bg-background/80 px-4 py-2 backdrop-blur-sm lg:min-h-18 lg:px-6 lg:py-4">
         <span className="truncate text-sm font-semibold lg:font-normal lg:text-muted-foreground">{props.business}</span>
-        <span className="ml-auto shrink-0 text-xs text-muted-foreground">Sesión de prueba</span>
+        {publicHref ? (
+          <Button asChild variant="outline" size="sm" className={buttonClass}>
+            <a href={publicHref} target="_blank" rel="noreferrer">
+              {label} <ExternalLink className="size-3.5 text-muted-foreground" aria-hidden />
+              <span className="sr-only">Abre en otra pestaña</span>
+            </a>
+          </Button>
+        ) : (
+          <Button variant="outline" size="sm" disabled className={buttonClass}>
+            {label} <ExternalLink className="size-3.5" aria-hidden />
+          </Button>
+        )}
       </header>
       <MobileNavigation {...props} />
     </>

@@ -48,6 +48,17 @@ Con `pnpm dev`, `/koda-menu` abre el Panel. **Demos** cambia entre Café El Pati
 | Publicación | Vista previa del borrador y de la revisión publicada. Enlace autocontenido con acciones para abrir y copiar. La pausa y la reactivación se prueban en el mismo navegador. |
 | Perfil | Nombre, logotipo, color e ID de negocio con la estructura de Fidelity. Los datos del negocio y los cambios de la administración viven en memoria. |
 
+### Acceso a la carta desde el encabezado
+
+Este botón es provisional en la demo con datos mock. Su texto, ubicación y permanencia en el MVP quedan pendientes de revisión.
+
+| Estado | Texto | Comportamiento |
+| --- | --- | --- |
+| PDF cargado, sin publicación | Abrir carta de ejemplo | Abre la carta pública de ejemplo del negocio en otra pestaña. |
+| Sin PDF cargado ni publicación | Abrir carta de ejemplo | Desactivado. |
+| Publicación activa con enlace | Abrir carta publicada | Abre la última revisión publicada en otra pestaña. |
+| Publicación pausada o revisión sin enlace compartible | Abrir carta publicada | Desactivado. |
+
 ## Vistas PDF
 
 El tamaño de la carta controla el ancho del visor como porcentaje del espacio disponible. Su valor predeterminado es 100 %. Los cambios se muestran en la vista previa y se guardan con la revisión publicada. La descarga del archivo está disponible en el menú de acciones de **Contenido**.

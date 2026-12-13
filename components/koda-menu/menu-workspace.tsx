@@ -214,6 +214,10 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
       ? { label: "Ejemplo en línea", description: "Carta de ejemplo disponible en esta demo.", href: demoPath, online: true }
       : { label: "Borrador", description: "Aún no has publicado la carta.", online: false }
 
+  const headerPublicHref = revision
+    ? publication.href
+    : draft.pdf ? `/menu/${businessId}` : undefined
+
   const heading = {
     dashboard: { title: "Panel", description: "Gestiona tu carta, anuncios y la publicación de tu menú." },
     menu: { title: "Mi menú", description: formatNames[draft.format] },
@@ -225,7 +229,7 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
 
   return (
     <div className="koda-admin-light min-h-screen bg-background">
-      <DashboardShell sidebar={<MenuSidebar {...navigation} />} header={<MenuHeader {...navigation} />}>
+      <DashboardShell sidebar={<MenuSidebar {...navigation} />} header={<MenuHeader {...navigation} publicHref={headerPublicHref} isExample={!revision} />}>
         <div className="mx-auto max-w-6xl space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
