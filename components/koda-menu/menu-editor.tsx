@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 import { Plus } from "lucide-react"
-import { BrandColorField } from "@/components/ui/brand-color-field"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -12,12 +11,8 @@ import { readMenuPdf } from "@/lib/koda-menu/pdf-upload"
 import { type InventoryExport } from "@/lib/koda-menu/import"
 import { MAX_PDF_PAGES, mxn, newProduct, type MenuDraft, type Product } from "@/lib/koda-menu/model"
 import { cn } from "@/lib/utils"
-import { CARD_ICONS } from "@/lib/koda-menu/card-icons"
-import { IconPicker } from "./menu-icon-picker"
-import { MenuCover } from "./menu-view"
 import { MenuField, PhotoFields } from "./menu-fields"
 import { MenuImport } from "./menu-import"
-import type { ReactNode } from "react"
 
 type EditorProps = {
   inventory: InventoryExport
@@ -169,77 +164,5 @@ export function MenuEditor({ inventory, draft, update, changeProduct, addCsv, im
         </>
       ) : <PdfFields draft={draft} update={update} />}
     </div>
-  )
-}
-
-export function MenuDesign({ draft, update, brandColor, controls }: Pick<EditorProps, "draft" | "update"> & { brandColor?: string; controls?: ReactNode }) {
-  return (
-    <div className="space-y-4">
-      {controls}
-      <Card className="shadow-none">
-        <CardHeader><CardTitle>Identidad de la carta</CardTitle><CardDescription>Estos datos aparecen en la página pública de tu restaurante.</CardDescription></CardHeader>
-        <CardContent className="space-y-5">
-          <MenuField label="Texto de portada">
-            {id => <Input id={id} maxLength={200} placeholder="Ej. Cocina mexicana de temporada" value={draft.intro} onChange={event => update({ intro: event.currentTarget.value })} />}
-          </MenuField>
-          {brandColor ? <MenuField label="Color de la carta">
-            {id => <Select value={draft.colorMode ?? "brand"} onValueChange={(value: "brand" | "custom") => update({
-              colorMode: value,
-              ...(value === "brand" ? { accent: brandColor } : {}),
-            })}>
-              <SelectTrigger id={id}><SelectValue /></SelectTrigger>
-              <SelectContent><SelectItem value="brand">Color de marca</SelectItem><SelectItem value="custom">Color personalizado</SelectItem></SelectContent>
-            </Select>}
-          </MenuField> : null}
-          {!brandColor || draft.colorMode === "custom" ? <BrandColorField value={draft.accent} onChange={accent => update({ accent })} /> : null}
-          <PhotoFields label="Carrusel de portada" photos={draft.gallery} onChange={gallery => update({ gallery })} />
-        </CardContent>
-      </Card>
-
-    </div>
-  )
-}
-
-export function MenuCoverSettings({ draft, update, onLogoChange }: Pick<EditorProps, "draft" | "update"> & {
-  onLogoChange: (logoUrl: string | null) => void
-}) {
-  const mark = draft.coverMark ?? (draft.logoUrl ? "logo" : "none")
-  return (
-    <Card className="shadow-none">
-      <CardHeader><CardTitle>Logo e icono de portada</CardTitle></CardHeader>
-      <CardContent className="space-y-4">
-        <div className="space-y-2">
-          <p className="text-sm font-medium">Logo o icono de portada</p>
-          <IconPicker value={mark === "none" ? null : mark} businessLogoUrl={draft.logoUrl}
-            onChange={name => {
-              if (!name) update({ coverMark: "none" })
-              else if (name === "logo") update({ coverMark: "logo" })
-              else {
-                const icon = CARD_ICONS.find(item => item.name === name)
-                if (icon) update({ coverMark: icon.name })
-              }
-            }} />
-        </div>
-        <PhotoFields label="Logo del negocio" limit={1} photos={draft.logoUrl ? [draft.logoUrl] : []}
-          onChange={photos => {
-            onLogoChange(photos[0] ?? null)
-            if (photos[0]) update({ coverMark: "logo" })
-            else if (mark === "logo") update({ coverMark: "none" })
-          }} />
-        {mark !== "none" ? <MenuField label="Forma del logo o icono">
-          {id => <Select value={draft.coverMarkShape ?? "square"}
-            onValueChange={(coverMarkShape: NonNullable<MenuDraft["coverMarkShape"]>) => update({ coverMarkShape })}>
-            <SelectTrigger id={id}><SelectValue /></SelectTrigger>
-            <SelectContent><SelectItem value="square">Cuadrado</SelectItem><SelectItem value="rectangle">Rectangular</SelectItem></SelectContent>
-          </Select>}
-        </MenuField> : null}
-        <section aria-label="Vista previa del encabezado" className="space-y-2">
-          <p className="text-sm font-medium">Vista previa del encabezado</p>
-          <div className="@container overflow-hidden rounded-xl border bg-background">
-            <MenuCover menu={{ ...draft, gallery: [] }} preview compact />
-          </div>
-        </section>
-      </CardContent>
-    </Card>
   )
 }

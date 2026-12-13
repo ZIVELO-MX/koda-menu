@@ -12,7 +12,7 @@ import type { MenuExample } from "@/lib/koda-menu/examples"
 import { Tabs, TabsContent, TabsList, TabsTrigger, lineTabsClass, lineTabClass } from "@/components/ui/tabs"
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Switch } from "@/components/ui/switch"
-import { activeAnnouncement, getPublication, type MenuBusiness, type MenuDraft, type PublishedMenu } from "@/lib/koda-menu/model"
+import { activeAnnouncement, getPublication, hiddenCover, type MenuBusiness, type MenuDraft, type PublishedMenu } from "@/lib/koda-menu/model"
 import { createPublicPath, publicationPauseKey } from "@/lib/koda-menu/publication"
 import { MenuDashboard } from "./menu-dashboard"
 import { MenuPdfContent } from "./menu-pdf-content"
@@ -43,7 +43,7 @@ export function MenuWorkspace({ examples, development, onboarding }: {
   const example = examples[profileIndex]
 
   if (showOnboarding) return <MenuOnboarding businessName={example.draft.name} onContinue={pdf => {
-    setNewDraft({ ...example.draft, format: "continuous", pdf, announcement: undefined, announcements: undefined })
+    setNewDraft({ ...example.draft, format: "continuous", pdf, intro: "", gallery: [], logoUrl: null, coverMark: "none", coverVisibility: hiddenCover, announcement: undefined, announcements: undefined })
     setShowOnboarding(false)
   }} />
 
@@ -283,7 +283,11 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
                 onChange={showAnnouncements => update({ showAnnouncements })} onManage={() => navigate("announcements")} />
             </TabsContent>
             <TabsContent value="design" className="menu-section-enter">
-              <MenuAppearance draft={draft} preview={preview} update={update} brandColor={business.brandColor} onLogoChange={logoUrl => updateBusiness({ logoUrl })} />
+              <MenuAppearance draft={draft} preview={preview} update={update} brandColor={business.brandColor} onSaveCover={patch => {
+                if (patch.logoUrl !== undefined) setBusiness(current => ({ ...current, logoUrl: patch.logoUrl ?? null }))
+                update(patch)
+                setNotice("Cambios de portada guardados en el borrador.")
+              }} />
             </TabsContent>
             <TabsContent value="settings" className="menu-section-enter max-w-2xl space-y-4">
               <MenuAnnouncementPreference checked={draft.showAnnouncements !== false}

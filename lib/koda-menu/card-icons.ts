@@ -120,7 +120,7 @@ export const CARD_ICONS = [
   { name: "candy", label: "Dulce", grupo: "Heladería", Icon: Candy },
 ] as const satisfies readonly CardIcon[]
 
-export function getCardIcon(name: string | null | undefined): CardIcon | undefined {
+export function getCardIcon(name: string | null | undefined): (typeof CARD_ICONS)[number] | undefined {
   if (!name) return undefined
   return CARD_ICONS.find((i) => i.name === name)
 }

@@ -204,10 +204,10 @@ export function MenuAnnouncementSettings({ announcements, onChange }: {
             <Empty className="border bg-card">
               <EmptyHeader>
                 <EmptyMedia variant="icon"><Megaphone aria-hidden /></EmptyMedia>
-                <EmptyTitle>
-                  {filter === "all" ? "Aún no hay anuncios" : filter === "active" ? "No hay anuncios activos" : "No hay anuncios inactivos"}
-                </EmptyTitle>
-                {filter === "all" ? <EmptyDescription>Crea un anuncio para mostrar una promoción o un mensaje en tu menú.</EmptyDescription> : null}
+                <EmptyTitle>{announcements.length ? "No hay anuncios para mostrar" : "Aún no hay anuncios"}</EmptyTitle>
+                <EmptyDescription>
+                  {announcements.length ? "Prueba con otro filtro para ver tus anuncios." : "Crea un anuncio para mostrar una promoción o un mensaje en tu menú."}
+                </EmptyDescription>
               </EmptyHeader>
             </Empty>
           )}

@@ -1,15 +1,17 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import Image from "next/image"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { mxn, type Product, type PublishedMenu } from "@/lib/koda-menu/model"
+import { getCoverVisibility, mxn, type Product, type PublishedMenu } from "@/lib/koda-menu/model"
 
 import { PublicAnnouncement } from "./menu-announcement"
 import { getCardIcon } from "@/lib/koda-menu/card-icons"
+import { MenuCoverPattern } from "./menu-cover-pattern"
+import { coverLogoCorners } from "./menu-cover-shape"
 import { MenuSkeleton } from "./menu-skeleton"
 
 const PdfMenu = dynamic(() => import("./pdf-menu"), {
@@ -18,19 +20,41 @@ const PdfMenu = dynamic(() => import("./pdf-menu"), {
 })
 
 export function PhotoCarousel({ photos, name, contain }: { photos: string[]; name: string; contain?: boolean }) {
-  const [index, setIndex] = useState(0)
-  const current = Math.min(index, photos.length - 1)
+  const [selection, setSelection] = useState({ photos, index: 0 })
+  const swipeStart = useRef<{ x: number; y: number } | null>(null)
+  const current = Math.min(selection.photos === photos ? selection.index : 0, photos.length - 1)
+  const setIndex = (index: number) => setSelection({ photos, index })
   if (current < 0) return null
   return (
-    <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-muted" role="group" aria-label={`Fotos de ${name}`}>
+    <div className="relative aspect-video touch-pan-y overflow-hidden rounded-xl bg-muted" role="group" aria-label={`Fotos de ${name}`}
+      onTouchStart={event => {
+        const finger = event.touches[0]
+        swipeStart.current = event.touches.length === 1 ? { x: finger.clientX, y: finger.clientY } : null
+      }}
+      onTouchCancel={() => { swipeStart.current = null }}
+      onTouchEnd={event => {
+        const start = swipeStart.current
+        swipeStart.current = null
+        if (!start || photos.length < 2 || event.touches.length) return
+        const finger = event.changedTouches[0]
+        const x = finger.clientX - start.x
+        const y = finger.clientY - start.y
+        if (Math.abs(x) >= 40 && Math.abs(x) > Math.abs(y)) {
+          setIndex((current + (x < 0 ? 1 : photos.length - 1)) % photos.length)
+        }
+      }}>
       <Image key={photos[current]} src={photos[current]} alt={`${name} · foto ${current + 1}`} loading="eager" unoptimized fill sizes="(max-width: 720px) 100vw, 700px"
         className={`motion-safe:animate-[menu-photo-in_240ms_ease-out] ${contain ? "object-contain p-3" : "object-cover"}`} />
       {photos.length > 1 ? (
-        <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
-          <Button variant="outline" size="icon" aria-label="Foto anterior" onClick={() => setIndex((current + photos.length - 1) % photos.length)}><ChevronLeft aria-hidden /></Button>
-          <span className="rounded-full bg-card px-3 py-1 text-xs text-foreground tabular-nums shadow-sm" aria-live="polite">{current + 1} / {photos.length}</span>
-          <Button variant="outline" size="icon" aria-label="Foto siguiente" onClick={() => setIndex((current + 1) % photos.length)}><ChevronRight aria-hidden /></Button>
-        </div>
+        <>
+          <div className="pointer-events-none absolute inset-x-2 top-1/2 flex -translate-y-1/2 items-center justify-between">
+            <Button variant="outline" size="icon" className="pointer-events-auto" aria-label="Foto anterior" onClick={() => setIndex((current + photos.length - 1) % photos.length)}><ChevronLeft aria-hidden /></Button>
+            <Button variant="outline" size="icon" className="pointer-events-auto" aria-label="Foto siguiente" onClick={() => setIndex((current + 1) % photos.length)}><ChevronRight aria-hidden /></Button>
+          </div>
+          <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-xs tabular-nums text-white" aria-live="polite">
+            {current + 1} / {photos.length}
+          </span>
+        </>
       ) : null}
     </div>
   )
@@ -100,46 +124,67 @@ function DigitalMenu({ products, accent }: { products: Product[]; accent: string
 }
 
 export function MenuCover({ menu, preview = false, compact = false }: {
-  menu: Pick<PublishedMenu, "name" | "intro" | "accent" | "gallery" | "logoUrl" | "coverMark" | "coverMarkShape">
+  menu: Pick<PublishedMenu, "name" | "intro" | "accent" | "gallery" | "logoUrl" | "coverMark" | "coverMarkShape" | "coverIconShape" | "coverVisibility">
   preview?: boolean
   compact?: boolean
 }) {
   const Heading = preview ? "h2" : "h1"
-  const mark = menu.coverMark ?? (menu.logoUrl ? "logo" : "none")
-  const Icon = mark !== "none" && mark !== "logo" ? getCardIcon(mark)?.Icon : undefined
-  const logo = mark === "logo" ? menu.logoUrl : undefined
-  const rectangular = menu.coverMarkShape === "rectangle"
+  const visibility = getCoverVisibility(menu)
+  const logo = visibility.logo ? menu.logoUrl : undefined
+  const selectedIcon = getCardIcon(menu.coverMark)?.Icon
+  const Icon = !logo && visibility.icon ? selectedIcon : undefined
+  const logoShape = menu.coverMarkShape ?? "square"
+  const accent = visibility.color ? menu.accent : undefined
+  const rectangularLogo = menu.coverMarkShape === "rectangle"
+  const rectangularIcon = (menu.coverIconShape ?? menu.coverMarkShape) === "rectangle"
+  const markWidth = (rectangular: boolean) => rectangular
+    ? (compact ? "w-14 @min-[560px]:w-24" : "w-24")
+    : (compact ? "w-9 @min-[560px]:w-14" : "w-14")
 
   return (
-    <header className={compact ? "space-y-4 rounded-t-2xl border-t-2 px-3 py-2 @min-[560px]:border-t-4 @min-[560px]:px-8 @min-[560px]:py-6" : "space-y-4 rounded-t-2xl border-t-4 px-4 py-6 sm:px-8"} style={{ borderColor: menu.accent }}>
+    <header className={compact ? "space-y-4 rounded-t-2xl border-t-2 px-3 py-2 @min-[560px]:border-t-4 @min-[560px]:px-8 @min-[560px]:py-6" : "space-y-4 rounded-t-2xl border-t-4 px-4 py-6 sm:px-8"} style={{ borderColor: accent }}>
       <div className="flex items-stretch gap-3">
-        {Icon || logo ? (
-          <div data-menu-cover-mark className={`relative shrink-0 overflow-hidden rounded-lg ${rectangular ? (compact ? "w-14 @min-[560px]:w-24" : "w-24") : (compact ? "w-9 @min-[560px]:w-14" : "w-14")}`}
-            style={Icon ? { color: menu.accent, backgroundColor: `${menu.accent}19` } : undefined}>
-            {logo ? <Image src={logo} alt="" unoptimized fill sizes={rectangular ? "96px" : "56px"} className="object-contain" /> : null}
-            {Icon ? <div className="absolute inset-0 grid place-items-center"><Icon className="size-1/2 max-h-8 max-w-8" aria-hidden /></div> : null}
+        {logo ? (
+          <div data-menu-cover-mark className={`relative shrink-0 overflow-hidden ${coverLogoCorners[logoShape]} ${rectangularLogo ? markWidth(true) : compact ? "size-9 self-center @min-[560px]:size-14" : "size-14 self-center"}`}>
+            <Image src={logo} alt="" unoptimized fill sizes={rectangularLogo ? "96px" : "56px"} className="object-contain" />
+          </div>
+        ) : null}
+        {Icon ? (
+          <div data-menu-cover-mark className={`relative shrink-0 overflow-hidden rounded-lg bg-muted text-muted-foreground ${markWidth(rectangularIcon)}`}
+            style={accent ? { color: accent, backgroundColor: `${accent}19` } : undefined}>
+            <div className="absolute inset-0 grid place-items-center"><Icon className="size-1/2 max-h-8 max-w-8" aria-hidden /></div>
           </div>
         ) : null}
         <div className="min-w-0 break-words">
           <Heading className={compact ? "truncate text-base font-semibold tracking-tight @min-[560px]:text-4xl" : preview ? "text-2xl font-semibold tracking-tight" : "text-3xl font-semibold tracking-tight sm:text-4xl"}>{menu.name || "Tu restaurante"}</Heading>
-          {menu.intro ? <p className={compact ? "truncate text-xs text-muted-foreground @min-[560px]:mt-1 @min-[560px]:text-base" : "mt-1 text-muted-foreground"}>{menu.intro}</p> : null}
+          {visibility.intro && menu.intro ? <p className={compact ? "truncate text-xs text-muted-foreground @min-[560px]:mt-1 @min-[560px]:text-base" : "mt-1 text-muted-foreground"}>{menu.intro}</p> : null}
         </div>
       </div>
-      {menu.gallery.length ? <div className={compact ? "hidden @min-[560px]:block" : undefined}><PhotoCarousel photos={menu.gallery} name={menu.name} /></div> : null}
+      {visibility.gallery && menu.gallery.length ? <PhotoCarousel photos={menu.gallery} name={menu.name} /> : null}
     </header>
   )
 }
 
 export function MenuView({ menu, publicView = false }: { menu: PublishedMenu; publicView?: boolean }) {
+  const visibility = getCoverVisibility(menu)
+  const accent = visibility.color ? menu.accent : undefined
+  const patternMode = menu.coverMarkMode ?? (visibility.icon && !visibility.logo ? "icon" : "logo")
+  const patternLogo = menu.coverPattern && patternMode === "logo" ? menu.logoUrl : undefined
+  const patternIcon = menu.coverPattern && patternMode === "icon" ? getCardIcon(menu.coverMark)?.Icon : undefined
+
+
   return (
     <div data-menu-view className="@container min-w-0 rounded-2xl border bg-background text-foreground shadow-sm">
       <MenuCover menu={menu} compact={menu.format !== "digital"} />
       {publicView && menu.announcement?.enabled ? <PublicAnnouncement key={menu.announcement.id} announcement={menu.announcement} /> : null}
-      {menu.format === "digital"
-        ? <DigitalMenu products={menu.products} accent={menu.accent} />
-        : <div className="border-t px-1.5 py-3 @min-[560px]:p-8">
-          <PdfMenu key={menu.pdf.data} data={menu.pdf.data} gap={menu.gap} pageBorder={menu.pageBorder} pageRadius={menu.pageRadius} pageWidth={menu.pageWidth} format={menu.format} />
-        </div>}
+      <div className="relative isolate">
+        <MenuCoverPattern logo={patternLogo} icon={patternIcon} accent={accent} />
+        {menu.format === "digital"
+          ? <DigitalMenu products={menu.products} accent={accent ?? "var(--border)"} />
+          : <div className={`border-t py-3 @min-[560px]:p-8 ${patternLogo || patternIcon ? "px-3" : "px-1.5"}`}>
+            <PdfMenu key={menu.pdf.data} data={menu.pdf.data} gap={menu.gap} pageBorder={menu.pageBorder} pageRadius={menu.pageRadius} pageWidth={menu.pageWidth} format={menu.format} />
+          </div>}
+      </div>
       {publicView ? <footer className="border-t px-4 py-4 text-center text-xs text-muted-foreground">Publicado con Koda Menú</footer> : null}
     </div>
   )

@@ -1,6 +1,6 @@
 # Koda Menu · SDD del MVP
 
-**Estado: prototipo funcional con datos de ejemplo. El MVP sigue en desarrollo.**
+**Estado: prototipo funcional con datos de prueba (mock). El MVP sigue en desarrollo.**
 
 El MVP gratuito permite que un negocio publique su carta PDF con su identidad y la comparta mediante un enlace y un QR permanentes. El plan gratuito permite activar Menu para un establecimiento por cuenta y publicar un PDF activo en ese establecimiento. Las visitas quedan sujetas a capacidad global y uso razonable, sin cuota comercial por establecimiento.
 
@@ -42,11 +42,18 @@ Con `pnpm dev`, `/koda-menu` abre el Panel. **Demos** cambia entre Café El Pati
 | --- | --- |
 | Panel | Resumen de la carta, anuncio activo, estado de publicación y accesos a vista previa, edición y copia del enlace. Visitas, escaneos de QR y clientes nuevos son métricas de ejemplo. |
 | Contenido | Miniatura de la primera página, nombre, peso, número de páginas y fecha de actualización. Carga por archivo o arrastre. Reemplazo, descarga y eliminación desde el menú contextual. |
-| Diseño | Selector con iconos para Vertical, Horizontal y Libro. La tarjeta Visualización del PDF reúne el ancho de la carta y los ajustes de cada formato. La sección de portada incluye carga de logo, selector de Fidelity, forma cuadrada o rectangular y vista previa del encabezado. La vista móvil usa una portada compacta y aprovecha el ancho disponible para el PDF. Hay previsualización interactiva de los cambios en formato móvil o de escritorio. Se puede seguir el color de marca o usar un color propio. |
+| Diseño | Visualización del PDF y configuración modular de portada, con vista previa en móvil o escritorio. Los cambios de portada se guardan en el borrador antes de publicar. |
 | Configuración | «Mostrar anuncios» comparte estado con el Panel y Contenido. Al apagar el interruptor se oculta el anuncio de la carta. La configuración de cada anuncio se conserva. |
-| Anuncios | Lista con filtros Todos, Activos e Inactivos, miniaturas, vigencia y acciones por fila. Alta y edición mediante panel lateral con imagen, texto, precios opcionales, enlace HTTPS y fechas. Café El Patio incluye tres anuncios, uno activo. Casa Maguey permite probar el estado vacío de shadcn **Empty**, con icono y mensaje para cada filtro sin resultados. El estado inicial invita a crear el primero desde **Nuevo anuncio**. |
+| Anuncios | Lista con filtros Todos, Activos e Inactivos, miniaturas, vigencia y acciones por fila. Alta y edición mediante panel lateral con imagen, texto, precios opcionales, enlace HTTPS y fechas. Café El Patio incluye tres anuncios, uno activo. Todos, Activos e Inactivos comparten el mismo estado vacío de shadcn **Empty**. En Casa Maguey, las tres pestañas invitan a crear el primer anuncio desde **Nuevo anuncio**. Si el negocio tiene anuncios y un filtro no devuelve resultados, se sugiere cambiar el filtro. |
 | Publicación | Vista previa del borrador y de la revisión publicada. Enlace autocontenido con acciones para abrir y copiar. La pausa y la reactivación se prueban en el mismo navegador. |
 | Perfil | Nombre, logotipo, color e ID de negocio con la estructura de Fidelity. Los datos del negocio y los cambios de la administración viven en memoria. |
+
+### Configuración de portada
+
+- **Texto, color y carrusel.** Cada módulo tiene un interruptor. Al desactivarlo, se ocultan sus controles y su contenido en la carta, y el borrador conserva los datos. El selector de color muestra primero el color de marca cuando existe. Sin acento se usa el estilo neutro. El carrusel admite hasta cinco imágenes JPG, PNG o WebP y permite reemplazarlas, eliminarlas y reordenarlas. En la carta, la primera imagen abre el carrusel y se puede navegar con flechas o gestos táctiles cuando hay más de una.
+- **Logo o icono.** Un único módulo permite alternar entre ambos mediante pestañas animadas. El logo admite forma cuadrada, redondeada o circular y tiene un área para cargar, reemplazar o eliminar la imagen. El icono se elige en la cuadrícula con búsqueda. Cada opción conserva su configuración al alternar.
+- **Fondo.** Es un módulo independiente que repite el logo o icono elegido detrás del PDF, visible en los márgenes y entre las páginas. El encabezado queda limpio. Al activar el fondo aparece una muestra panorámica del patrón. El patrón puede mantenerse aunque se oculte el identificador junto al nombre.
+- **Vista previa y guardado.** Diseño usa el mismo encabezado que la carta pública y refleja los cambios en vivo. Se puede alternar entre móvil y escritorio. En escritorio, la vista previa queda fija al recorrer los controles. **Guardar cambios** aplica la portada al borrador local y **Publicación** actualiza la revisión compartible. Los perfiles mock existentes conservan su configuración y un nuevo borrador de onboarding comienza con los módulos desactivados.
 
 ### Acceso a la carta desde el encabezado
 

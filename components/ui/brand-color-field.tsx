@@ -4,6 +4,7 @@ import { Check, Pipette } from "lucide-react"
 import { useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
 const presets = [
@@ -19,7 +20,13 @@ type ScreenColorPicker = Window & {
   EyeDropper?: new () => { open: () => Promise<{ sRGBHex: string }> }
 }
 
-export function BrandColorField({ value, onChange }: { value: string; onChange: (color: string) => void }) {
+export function BrandColorField({ value, onChange, label = "Color de marca", brandPreset, useCoverPalette = false }: {
+  value: string
+  onChange: (color: string) => void
+  label?: string
+  brandPreset?: { name: string; color: string; selected: boolean; onSelect: () => void }
+  useCoverPalette?: boolean
+}) {
   const nativePicker = useRef<HTMLInputElement>(null)
   const [draft, setDraft] = useState<string | null>(null)
   const [invalid, setInvalid] = useState(false)
@@ -50,9 +57,12 @@ export function BrandColorField({ value, onChange }: { value: string; onChange: 
     }
   }
 
+  const swatchClass = "grid size-8 place-items-center rounded-full border border-black/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+  const selectedClass = "ring-2 ring-ring ring-offset-2 ring-offset-card"
+
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-2 text-sm font-medium text-foreground">Color de marca</legend>
+      <legend className="mb-2 text-sm font-medium text-foreground">{label}</legend>
       <div className="space-y-3 rounded-xl border border-border bg-card p-3">
         <div className="flex items-center gap-2">
           <label className="relative size-10 shrink-0 overflow-hidden rounded-lg border border-border focus-within:ring-2 focus-within:ring-ring" style={{ backgroundColor: value }}>
@@ -75,11 +85,23 @@ export function BrandColorField({ value, onChange }: { value: string; onChange: 
         </div>
         {invalid && <p role="alert" className="text-xs text-destructive">Escribe seis dígitos hexadecimales, como #F97316.</p>}
         <div className="flex flex-wrap gap-2" aria-label="Colores sugeridos" role="group">
-          {presets.map(({ name, value: color }) => {
-            const active = color === value.toLowerCase()
+          {brandPreset ? (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button type="button" aria-label={brandPreset.name} aria-pressed={brandPreset.selected}
+                  onClick={() => { setDraft(null); setInvalid(false); brandPreset.onSelect() }}
+                  className={cn(swatchClass, brandPreset.selected && selectedClass)} style={{ backgroundColor: brandPreset.color }}>
+                  {brandPreset.selected ? <Check aria-hidden className="size-4 rounded-full bg-black/65 p-0.5 text-white" /> : null}
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>{brandPreset.name}</TooltipContent>
+            </Tooltip>
+          ) : null}
+          {(useCoverPalette ? presets.slice(1) : presets).map(({ name, value: color }) => {
+            const active = !brandPreset?.selected && color === value.toLowerCase()
             return (
               <button key={color} type="button" aria-label={name} aria-pressed={active} onClick={() => select(color)}
-                className={cn("grid size-8 place-items-center rounded-full border border-black/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring", active && "ring-2 ring-ring ring-offset-2 ring-offset-card")}
+                className={cn(swatchClass, active && selectedClass)}
                 style={{ backgroundColor: color }}>
                 {active && <Check aria-hidden="true" className="size-4 rounded-full bg-black/65 p-0.5 text-white" />}
               </button>

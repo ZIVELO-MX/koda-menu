@@ -65,6 +65,16 @@ export type MenuBusiness = {
 
 const coverIconNames = CARD_ICONS.map(({ name }) => name)
 
+const coverVisibilitySchema = z.object({
+  intro: z.boolean(),
+  color: z.boolean(),
+  gallery: z.boolean(),
+  logo: z.boolean(),
+  icon: z.boolean(),
+})
+
+export const hiddenCover = { intro: false, color: false, gallery: false, logo: false, icon: false }
+
 const menuFields = z.object({
   name: z.string().max(80),
   intro: z.string().max(200),
@@ -72,7 +82,11 @@ const menuFields = z.object({
   gallery: z.array(image).max(5),
   logoUrl: image.nullable().optional(),
   coverMark: z.union([z.enum(["none", "logo"]), z.enum(coverIconNames)]).optional(),
-  coverMarkShape: z.enum(["square", "rectangle"]).optional(),
+  coverVisibility: coverVisibilitySchema.optional(),
+  coverMarkMode: z.enum(["logo", "icon"]).optional(),
+  coverMarkShape: z.enum(["square", "rounded", "circle", "rectangle"]).optional(),
+  coverPattern: z.boolean().optional(),
+  coverIconShape: z.enum(["square", "rectangle"]).optional(),
   announcement: announcementSchema.optional(),
 })
 const pdfDocument = z.object({
@@ -107,6 +121,20 @@ export type MenuDraft = z.infer<typeof menuFields> & {
   colorMode?: "brand" | "custom"
 }
 
+export type MenuCoverPatch = Partial<Pick<MenuDraft, "intro" | "accent" | "colorMode" | "gallery" | "logoUrl" | "coverMark" | "coverMarkMode" | "coverPattern" | "coverMarkShape" | "coverIconShape" | "coverVisibility">>
+
+export function getCoverVisibility(menu: Pick<PublishedMenu, "coverVisibility" | "coverMark" | "intro" | "gallery" | "logoUrl">) {
+  if (menu.coverVisibility) return menu.coverVisibility
+  const mark = menu.coverMark ?? (menu.logoUrl ? "logo" : "none")
+  return {
+    intro: Boolean(menu.intro),
+    color: true,
+    gallery: menu.gallery.length > 0,
+    logo: mark === "logo" && Boolean(menu.logoUrl),
+    icon: mark !== "none" && mark !== "logo",
+  }
+}
+
 export function newProduct(category = ""): Product {
   return { id: crypto.randomUUID(), name: "", category, description: "", price: 0, photos: [], photoStyle: "cover" }
 }
@@ -127,6 +155,13 @@ export function getPublication(draft: MenuDraft): PublishedMenu {
     throw new Error("Agrega una imagen o texto al anuncio. Si incluyes un enlace, debe ser HTTPS.")
   }
   if (!common.announcement?.enabled) delete common.announcement
+  if (common.coverVisibility) {
+    if (!common.coverVisibility.intro) common.intro = ""
+    if (!common.coverVisibility.gallery) common.gallery = []
+    const patternMode = common.coverPattern ? common.coverMarkMode : undefined
+    if (!common.coverVisibility.logo && patternMode !== "logo") delete common.logoUrl
+    if (!common.coverVisibility.icon && patternMode !== "icon") delete common.coverMark
+  }
   const result = publishedMenuSchema.safeParse(common.format === "digital" ? { ...common, products } : { ...common, pdf, gap })
   if (!result.success) throw new Error("Revisa los datos de tu menú antes de publicar.")
   return result.data
