@@ -156,7 +156,7 @@ export function MenuCover({ menu, preview = false, compact = false }: {
           </div>
         ) : null}
         <div className="min-w-0 break-words">
-          <Heading className={compact ? "truncate text-base font-semibold tracking-tight @min-[560px]:text-4xl" : preview ? "text-2xl font-semibold tracking-tight" : "text-3xl font-semibold tracking-tight sm:text-4xl"}>{menu.name || "Tu restaurante"}</Heading>
+          <Heading className={compact ? "text-base leading-tight font-semibold tracking-tight @min-[560px]:text-4xl @min-[560px]:leading-tight" : preview ? "text-2xl font-semibold tracking-tight" : "text-3xl font-semibold tracking-tight sm:text-4xl"}>{menu.name || "Tu restaurante"}</Heading>
           {visibility.intro && menu.intro ? <p className={compact ? "truncate text-xs text-muted-foreground @min-[560px]:mt-1 @min-[560px]:text-base" : "mt-1 text-muted-foreground"}>{menu.intro}</p> : null}
         </div>
       </div>
@@ -185,7 +185,12 @@ export function MenuView({ menu, publicView = false }: { menu: PublishedMenu; pu
             <PdfMenu key={menu.pdf.data} data={menu.pdf.data} gap={menu.gap} pageBorder={menu.pageBorder} pageRadius={menu.pageRadius} pageWidth={menu.pageWidth} format={menu.format} />
           </div>}
       </div>
-      {publicView ? <footer className="border-t px-4 py-4 text-center text-xs text-muted-foreground">Publicado con Koda Menú</footer> : null}
+      {publicView ? (
+        <footer className="flex items-center justify-center gap-2 rounded-b-2xl border-t bg-muted/40 px-4 py-4 text-xs text-muted-foreground">
+          <Image src="/koda-menu/logo.svg" alt="" width={20} height={20} />
+          <span>Publicado con <span className="font-semibold text-foreground">Koda Menú</span></span>
+        </footer>
+      ) : null}
     </div>
   )
 }

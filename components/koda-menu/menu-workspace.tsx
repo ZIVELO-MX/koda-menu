@@ -328,7 +328,7 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
                   <div className="flex flex-wrap items-center gap-2 border-t pt-4">
                     <Button disabled={busy || !changed || !draft.pdf} onClick={publish}><Globe aria-hidden /> {busy ? "Preparando revisión…" : revision ? "Publicar cambios" : "Publicar carta"}</Button>
                     {revision?.link ? <Button variant="ghost" onClick={openPublishedPreview}>Ver versión publicada</Button> : null}
-                    {demoPath && !revision ? <Button variant="ghost" asChild><a href={demoPath} target="_blank" rel="noreferrer">Abrir carta de ejemplo</a></Button> : null}
+                    {demoPath && !revision ? <Button variant="ghost" asChild><a href={demoPath} target="_blank" rel="noreferrer">Abrir carta de ejemplo <ExternalLink aria-hidden /><span className="sr-only">Abre en otra pestaña</span></a></Button> : null}
                   </div>
                 </CardContent>
               </Card>
