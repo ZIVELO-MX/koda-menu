@@ -1,11 +1,12 @@
-import type { Metadata } from "next"
 import { PublicMenu } from "@/components/koda-menu/public-menu"
-import { loadExamplePublication } from "@/lib/koda-menu/examples"
+import { readPublicMenu } from "@/lib/koda-menu/read-public-menu"
 import "../../koda-menu/menu-motion.css"
 
-export const metadata: Metadata = { title: { absolute: "Carta del restaurante | Koda Menu" }, icons: { icon: "/koda-menu/logo.svg" }, robots: { index: false, follow: false } }
+export { metadata } from "../../m/[slug]/page"
+export const dynamic = "force-dynamic"
 
-export default async function PublicMenuPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function LegacyMenuPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  return <PublicMenu key={slug} example={await loadExamplePublication(slug)} />
+  const { key, ...menu } = await readPublicMenu(slug, true)
+  return <PublicMenu key={key} {...menu} />
 }

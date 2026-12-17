@@ -53,7 +53,7 @@ export function MenuQrSection({ business, iconName, markMode, logoShape, iconSha
   const [error, setError] = useState("")
   const previewRef = useRef<HTMLDivElement>(null)
   const color = customColor ?? business.brandColor
-  const url = href ? new URL(href, window.location.origin).href : ""
+  const url = href && typeof window !== "undefined" ? new URL(href, window.location.origin).href : ""
   const bytes = new TextEncoder().encode(url).length
   // Byte-mode capacity of the largest QR at level L.
   const available = bytes > 0 && bytes <= 2953

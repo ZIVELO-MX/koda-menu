@@ -6,7 +6,7 @@ import { Download, Ellipsis, FileUp, Replace, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { MAX_PDF_PAGES, type MenuDraft } from "@/lib/koda-menu/model"
+import { MAX_PDF_PAGES, menuPdfSource, type MenuDraft } from "@/lib/koda-menu/model"
 import { readMenuPdf } from "@/lib/koda-menu/pdf-upload"
 
 const PdfThumbnail = dynamic(() => import("./pdf-menu").then(module => module.PdfThumbnail), {
@@ -28,8 +28,7 @@ export function MenuPdfContent({ pdf, onChange }: { pdf: MenuDraft["pdf"]; onCha
       const next = await readMenuPdf(file)
       onChange(next)
     } catch (cause) {
-      setError(cause instanceof Error && !["InvalidPDFException", "PasswordException", "UnknownErrorException"].includes(cause.name)
-        ? cause.message : "No se pudo abrir el PDF. Prueba con un archivo sin contraseña.")
+      setError(cause instanceof Error ? cause.message : "No se pudo revisar el PDF.")
     } finally {
       setBusy(false)
     }
@@ -44,7 +43,7 @@ export function MenuPdfContent({ pdf, onChange }: { pdf: MenuDraft["pdf"]; onCha
           <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Acciones del PDF" disabled={busy}><Ellipsis aria-hidden /></Button></DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onSelect={() => input.current?.click()}><Replace aria-hidden /> Reemplazar PDF</DropdownMenuItem>
-            <DropdownMenuItem asChild><a download={pdf.name} href={`data:application/pdf;base64,${pdf.data}`}><Download aria-hidden /> Descargar PDF</a></DropdownMenuItem>
+            <DropdownMenuItem asChild><a download={pdf.name} href={"url" in pdf ? pdf.url : `data:application/pdf;base64,${pdf.data}`}><Download aria-hidden /> Descargar PDF</a></DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onSelect={() => { onChange(null); setError("") }}><Trash2 aria-hidden /> Eliminar PDF</DropdownMenuItem>
           </DropdownMenuContent>
@@ -58,7 +57,7 @@ export function MenuPdfContent({ pdf, onChange }: { pdf: MenuDraft["pdf"]; onCha
             if (file) void upload(file)
           }} />
         {pdf ? (
-          <MenuPdfSummary key={pdf.data} pdf={pdf} />
+          <MenuPdfSummary key={menuPdfSource(pdf)} pdf={pdf} />
         ) : (
           <div className={`grid min-h-40 place-items-center rounded-lg border border-dashed p-4 text-center ${dragging ? "border-primary bg-primary/5" : "bg-muted/40"}`}
             onDragOver={event => { event.preventDefault(); setDragging(true) }}
@@ -84,13 +83,13 @@ export function MenuPdfContent({ pdf, onChange }: { pdf: MenuDraft["pdf"]; onCha
 
 export function MenuPdfSummary({ pdf }: { pdf: NonNullable<MenuDraft["pdf"]> }) {
   const [pages, setPages] = useState<number>()
-  const bytes = pdf ? Math.floor(pdf.data.length * 3 / 4) - (pdf.data.match(/=+$/)?.[0].length ?? 0) : 0
+  const bytes = "bytes" in pdf ? pdf.bytes : Math.floor(pdf.data.length * 3 / 4) - (pdf.data.match(/=+$/)?.[0].length ?? 0)
   const size = bytes >= 1024 ** 2 ? `${(bytes / 1024 ** 2).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`
 
   return (
     <div className="flex items-start gap-4">
       <div className="w-20 shrink-0 overflow-hidden rounded-md border bg-muted sm:w-24">
-        <PdfThumbnail key={pdf.data} data={pdf.data} onPages={setPages} />
+        <PdfThumbnail key={menuPdfSource(pdf)} data={menuPdfSource(pdf)} onPages={setPages} />
       </div>
       <div className="min-w-0 space-y-2">
         <p className="break-all font-medium">{pdf.name}</p>

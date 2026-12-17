@@ -1,9 +1,10 @@
 import { z } from "zod"
+import { managedAssetPattern } from "./managed-publication"
 import { CARD_ICONS } from "./card-icons"
 
 export const MAX_PDF_PAGES = 40
 export const MAX_PDF_SIZE = 10 * 1024 * 1024
-const image = z.string().max(1_000_000).regex(/^(?:\/koda-menu\/[\w-]+\.webp|data:image\/(?:webp|png|jpeg);base64,[\w+/=]+)$/)
+const image = z.string().max(1_000_000).refine(value => (managedAssetPattern.test(value) && !value.endsWith(".pdf")) || /^(?:\/koda-menu\/[\w-]+\.webp|data:image\/(?:webp|png|jpeg);base64,[\w+/=]+)$/.test(value))
 const product = z.object({
   id: z.string().min(1).max(100),
   posId: z.string().min(1).max(100).optional(),
@@ -89,10 +90,23 @@ const menuFields = z.object({
   coverIconShape: z.enum(["square", "rounded", "circle", "rectangle"]).optional(),
   announcement: announcementSchema.optional(),
 })
-const pdfDocument = z.object({
-  name: z.string().max(255),
-  data: z.string().max(Math.ceil(MAX_PDF_SIZE / 3) * 4).regex(/^[\w+/=]+$/),
-})
+const pdfDocument = z.union([
+  z.object({
+    name: z.string().max(255),
+    data: z.string().max(Math.ceil(MAX_PDF_SIZE / 3) * 4).regex(/^[\w+/=]+$/),
+  }),
+  z.object({
+    name: z.string().max(255),
+    url: z.string().refine(value => /^\/koda-menu\/[\w-]+\.pdf$/.test(value) || (managedAssetPattern.test(value) && value.endsWith(".pdf"))),
+    bytes: z.number().int().positive().max(MAX_PDF_SIZE),
+  }),
+])
+
+export type MenuPdf = z.infer<typeof pdfDocument>
+
+export function menuPdfSource(pdf: MenuPdf) {
+  return "url" in pdf ? pdf.url : pdf.data
+}
 
 export const publishedMenuSchema = z.discriminatedUnion("format", [
   menuFields.extend({ format: z.literal("digital"), products: z.array(product).min(1).max(150) }),
@@ -111,7 +125,7 @@ export type PublishedMenu = z.infer<typeof publishedMenuSchema>
 export type MenuDraft = z.infer<typeof menuFields> & {
   format: PublishedMenu["format"]
   products: Product[]
-  pdf: (z.infer<typeof pdfDocument> & { updatedAt?: string }) | null
+  pdf: (MenuPdf & { updatedAt?: string }) | null
   announcements?: MenuAnnouncement[]
   showAnnouncements?: boolean
   gap: number

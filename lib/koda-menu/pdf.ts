@@ -4,5 +4,6 @@ import { fromBase64 } from "./publication"
 GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString()
 
 export function openMenuPdf(data: string) {
-  return getDocument({ data: fromBase64(data), enableXfa: false, stopAtErrors: true })
+  const source = data.startsWith("/") ? { url: data } : { data: fromBase64(data) }
+  return getDocument({ ...source, enableXfa: false, stopAtErrors: true })
 }

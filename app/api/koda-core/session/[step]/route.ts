@@ -1,4 +1,5 @@
-import { coreFetch, directAuthEnabled, menuOrigin } from "@/lib/koda-core/server"
+import { coreFetch, directAuthEnabled } from "@/lib/koda-core/server"
+import { panelOrigin } from "@/lib/koda-menu/origins"
 
 const businessId = /^[A-Za-z0-9_-]{1,120}$/
 
@@ -23,11 +24,11 @@ async function readForm(request: Request) {
 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ step: string }> }) {
-  const origin = menuOrigin()
+  const origin = panelOrigin()
   if (!directAuthEnabled() || !origin) return new Response(null, { status: 404 })
   if (request.headers.get("origin") !== origin) return new Response(null, { status: 403 })
   const { step } = await params
-  const destination = new URL("/koda-menu", origin)
+  const destination = new URL(process.env.KODA_MENU_PANEL_ORIGIN ? "/" : "/koda-menu", origin)
   const headers = new Headers({ "Cache-Control": "private, no-store" })
 
   if (step === "login" || step === "logout") {

@@ -1,10 +1,9 @@
 import { readFile, stat } from "node:fs/promises"
 import path from "node:path"
 import { getPublication, type MenuDraft } from "./model"
+import { demoBusinessId, demoMenuSlug } from "./urls"
 
 const demoName = "Café El Patio"
-const demoEmail = "cafe.el.patio@example.com"
-const demoPdf = "cafe-el-patio.pdf"
 
 const digital: MenuDraft = {
   format: "digital", name: demoName, intro: "Café, pan dulce y cocina de temporada.", accent: "#a44a29",
@@ -24,31 +23,22 @@ async function loadDemoPdf(name: string) {
   return { name, data, updatedAt: info.mtime.toISOString() }
 }
 
-async function loadPatioExample() {
-  const pdf = await loadDemoPdf(demoPdf)
+async function loadCafeExample() {
+  const name = "cafe-hola-koda.pdf"
+  const info = await stat(path.join(process.cwd(), "public", "koda-menu", name))
   const draft: MenuDraft = {
-    ...digital, format: "continuous", products: [], gallery: [], gap: 20, colorMode: "brand",
-    announcements: [
-      {
-        id: "demo-el-patio-promo", enabled: true, title: "Tacos de la casa",
-        description: "Prueba los tacos de El Patio con salsa tatemada.",
-        photo: "/koda-menu/tacos.webp", link: "", price: 109, originalPrice: 129,
-        startsOn: "2026-12-01", endsOn: "2026-12-31",
-      },
-      {
-        id: "demo-el-patio-ensalada", enabled: false, title: "Ensalada de temporada",
-        description: "Verduras de temporada con vinagreta de la casa.",
-        photo: "/koda-menu/ensalada.webp", link: "", startsOn: "2026-12-01", endsOn: "2026-12-15",
-      },
-      {
-        id: "demo-el-patio-pan", enabled: false, title: "Pan del día",
-        description: "Pregunta por el pan artesanal recién horneado.",
-        photo: null, link: "",
-      },
-    ],
-    pdf,
+    format: "continuous", name: "Café Hola Koda", intro: "Café y pan recién horneado.", accent: "#ff6b35",
+    products: [], gallery: ["/koda-menu/cafe-hola-koda-latte.webp", "/koda-menu/cafe-hola-koda-pan.webp"],
+    colorMode: "brand", coverMark: "waving-hand", coverMarkMode: "icon", coverIconShape: "circle", coverPattern: true,
+    gap: 24, pageRadius: 20, pageWidth: 94,
+    announcements: [{
+      id: "cafe-hola-koda-combo", enabled: true, title: "Café y concha",
+      description: "Americano y concha de vainilla.",
+      photo: "/koda-menu/cafe-hola-koda-combo.webp", link: "", price: 69, originalPrice: 80,
+    }],
+    pdf: { name, url: `/koda-menu/${name}`, bytes: info.size, updatedAt: info.mtime.toISOString() },
   }
-  return { id: "demo-cafe-el-patio", email: demoEmail, draft }
+  return { id: demoBusinessId, email: "cafe.hola.koda@example.com", draft }
 }
 
 async function loadMagueyExample() {
@@ -66,8 +56,21 @@ async function loadMagueyExample() {
   return { id: "demo-casa-maguey", email: "casa.maguey@example.com", draft }
 }
 
-export function loadMenuExamples() {
-  return Promise.all([loadPatioExample(), loadMagueyExample()])
+async function loadLocalExample(): Promise<MenuExample | undefined> {
+  if (process.env.NODE_ENV !== "development") return undefined
+
+  try {
+    const contents = await readFile(path.join(process.cwd(), ".local", "koda-menu-example.json"), "utf8")
+    return JSON.parse(contents) as MenuExample
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined
+    throw error
+  }
+}
+
+export async function loadMenuExamples() {
+  const [cafe, maguey, local] = await Promise.all([loadCafeExample(), loadMagueyExample(), loadLocalExample()])
+  return local ? [cafe, maguey, local] : [cafe, maguey]
 }
 
 export async function loadExamplePublication(slug: string) {
@@ -75,15 +78,20 @@ export async function loadExamplePublication(slug: string) {
   if (slug === "demo-casa-maguey") return getPublication((await loadMagueyExample()).draft)
 
   const format = {
+    [demoMenuSlug]: "continuous",
+    "cafe-el-patio": "continuous",
     "demo-cafe-el-patio": "continuous",
     "demo-pdf-continuo": "continuous",
     "demo-pdf-horizontal": "horizontal",
     "demo-pdf-libro": "book",
   } as const
-  if (!Object.hasOwn(format, slug)) return undefined
+  if (!Object.hasOwn(format, slug)) {
+    const local = await loadLocalExample()
+    return local?.id === slug ? getPublication(local.draft) : undefined
+  }
 
-  const { draft } = await loadPatioExample()
+  const { draft } = await loadCafeExample()
   return getPublication({ ...draft, format: format[slug as keyof typeof format] })
 }
 
-export type MenuExample = Awaited<ReturnType<typeof loadMenuExamples>>[number]
+export type MenuExample = { id: string; email: string; draft: MenuDraft }

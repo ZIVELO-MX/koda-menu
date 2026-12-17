@@ -1,24 +1,19 @@
 "use client"
 
-import { ArrowUp, ChevronRight, Copy, Eye, FileText, Globe, Megaphone, QrCode, Users } from "lucide-react"
+import { ChevronRight, Copy, Eye, FileText, Globe, Megaphone } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Switch } from "@/components/ui/switch"
-import type { MenuAnnouncement, MenuDraft } from "@/lib/koda-menu/model"
+import { menuPdfSource, type MenuAnnouncement, type MenuDraft } from "@/lib/koda-menu/model"
 import { AnnouncementThumbnail } from "./menu-announcement"
 import { MenuPdfSummary } from "./menu-pdf-content"
-
-const metrics = [
-  { label: "Visitas al menú", value: 128, change: "+12%", icon: Eye },
-  { label: "Escaneos de QR", value: 64, change: "+18%", icon: QrCode },
-  { label: "Clientes nuevos", value: 9, change: "+12%", icon: Users },
-]
 
 const positiveBadge = "border-transparent bg-emerald-100 text-emerald-800"
 
 export function MenuDashboard({ pdf, announcement, showAnnouncements, onToggleAnnouncements, onManageAnnouncements,
-  onEditContent, publication, onPublication, onCopy }: {
+  onEditContent, publication, onPublication, onCopy, showExampleMetrics }: {
+  showExampleMetrics: boolean
   pdf: MenuDraft["pdf"]
   announcement?: MenuAnnouncement
   showAnnouncements: boolean
@@ -39,7 +34,7 @@ export function MenuDashboard({ pdf, announcement, showAnnouncements, onToggleAn
             {pdf ? <Badge className={positiveBadge}>Cargada</Badge> : null}
           </CardHeader>
           <CardContent>
-            {pdf ? <MenuPdfSummary key={pdf.data} pdf={pdf} /> : (
+            {pdf ? <MenuPdfSummary key={menuPdfSource(pdf)} pdf={pdf} /> : (
               <div className="space-y-3">
                 <p className="text-sm text-muted-foreground">Aún no has cargado la carta.</p>
                 <Button variant="outline" onClick={onEditContent}>Subir PDF</Button>
@@ -65,26 +60,16 @@ export function MenuDashboard({ pdf, announcement, showAnnouncements, onToggleAn
           </CardContent>
         </Card>
       </div>
-      <section aria-labelledby="dashboard-metrics" className="space-y-2.5">
-        <h2 id="dashboard-metrics" className="text-sm font-medium text-muted-foreground">Métricas de ejemplo</h2>
-        <div className="grid gap-4 md:grid-cols-3">
-          {metrics.map(({ label, value, change, icon: Icon }) => (
-            <Card key={label} className="gap-3 py-5 shadow-none">
-              <CardHeader className="flex items-center gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="size-4" aria-hidden /></span>
-                <CardTitle className="text-sm font-medium">{label}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                <p className="text-4xl font-semibold tracking-tight tabular-nums">{value}</p>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge className={positiveBadge}><ArrowUp aria-hidden /> {change}</Badge>
-                  <span className="text-xs text-muted-foreground">vs. 7 días anteriores</span>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </section>
+      {showExampleMetrics ? (
+        <Card className="gap-3 py-5 shadow-none">
+          <CardHeader className="flex items-center gap-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Eye className="size-4" aria-hidden /></span>
+            <CardTitle className="text-sm font-medium">Aperturas de la carta</CardTitle>
+            <Badge variant="secondary">Ejemplo</Badge>
+          </CardHeader>
+          <CardContent><p className="text-4xl font-semibold tracking-tight tabular-nums">128</p></CardContent>
+        </Card>
+      ) : null}
       <Card className="py-5 shadow-none">
         <CardContent className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-start gap-3">

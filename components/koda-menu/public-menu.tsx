@@ -6,12 +6,13 @@ import { getCoverVisibility, type PublishedMenu } from "@/lib/koda-menu/model"
 import { getCardIcon } from "@/lib/koda-menu/card-icons"
 import { MenuCoverPattern } from "./menu-cover-pattern"
 import { MenuSkeleton } from "./menu-skeleton"
-import { MenuView } from "./menu-view"
+import { MenuView, type MenuPdfPageImage } from "./menu-view"
 
-export function PublicMenu({ example }: { example?: PublishedMenu }) {
-  const [state, setState] = useState<{ status: "loading" | "error" | "paused" } | { status: "ready"; menu: PublishedMenu }>(example ? { status: "ready", menu: example } : { status: "loading" })
+export function PublicMenu({ example, pdfPages, managed = false }: { example?: PublishedMenu; pdfPages?: MenuPdfPageImage[]; managed?: boolean }) {
+  const [state, setState] = useState<{ status: "loading" | "error" | "paused" } | { status: "ready"; menu: PublishedMenu }>(example ? { status: "ready", menu: example } : { status: managed ? "paused" : "loading" })
 
   useEffect(() => {
+    if (managed) return
     let sequence = 0
     let isMounted = true
     function load() {
@@ -46,7 +47,7 @@ export function PublicMenu({ example }: { example?: PublishedMenu }) {
       window.removeEventListener("hashchange", refresh)
       window.removeEventListener("storage", syncPause)
     }
-  }, [example])
+  }, [example, managed])
 
   const menu = state.status === "ready" ? state.menu : undefined
   const visibility = menu ? getCoverVisibility(menu) : undefined
@@ -58,11 +59,11 @@ export function PublicMenu({ example }: { example?: PublishedMenu }) {
     <main className="forced-light relative isolate min-h-screen bg-background px-0.5 py-1 sm:px-6 sm:py-8">
       <MenuCoverPattern logo={patternLogo} icon={patternIcon} accent={visibility?.color ? menu?.accent : undefined} />
       <div className="mx-auto max-w-4xl">
-        {state.status === "ready" ? <MenuView menu={state.menu} publicView /> : state.status === "loading"
+        {state.status === "ready" ? <MenuView menu={state.menu} publicView pdfPages={state.menu === example ? pdfPages : undefined} /> : state.status === "loading"
           ? <MenuSkeleton />
           : <div className="mx-3 rounded-xl border bg-card p-6 sm:mx-0" role="alert">
             <h1 className="text-2xl font-semibold">Carta no disponible</h1>
-            <p className="mt-2 text-muted-foreground">{state.status === "paused" ? "La publicación está pausada en este navegador." : "Comprueba que el enlace esté completo o solicita uno nuevo al restaurante."}</p>
+            <p className="mt-2 text-muted-foreground">{state.status === "paused" ? (managed ? "El establecimiento pausó temporalmente esta carta." : "La publicación está pausada en este navegador.") : "Comprueba que el enlace esté completo o solicita uno nuevo al restaurante."}</p>
           </div>}
       </div>
     </main>

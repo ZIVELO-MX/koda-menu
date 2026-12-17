@@ -54,7 +54,7 @@ export function MenuCoverEditor({ draft, brandColor, onChange, onGalleryBusy, on
             } : undefined}
             onChange={accent => onChange({ colorMode: "custom", accent })} />
         </MenuOptionalSection>
-        <MenuOptionalSection icon={Images} title="Carrusel de portada" description="Muestra hasta cinco fotos en la carta."
+        <MenuOptionalSection icon={Images} title="Carrusel de portada" description="Agrega hasta cinco fotos JPG, PNG o WebP. La primera aparece al abrir la carta."
           enabled={visibility.gallery} onToggle={enabled => toggle("gallery", enabled)}>
           <MenuCoverImages images={draft.gallery} onChange={gallery => onChange({ gallery })} onBusyChange={onGalleryBusy} />
         </MenuOptionalSection>
