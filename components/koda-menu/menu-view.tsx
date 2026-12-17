@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { getCoverVisibility, menuPdfSource, mxn, type Product, type PublishedMenu } from "@/lib/koda-menu/model"
 
-import { PublicAnnouncement } from "./menu-announcement"
+import { PublicAnnouncement } from "./announcement-dialog"
 import { getCardIcon } from "@/lib/koda-menu/card-icons"
 import { MenuCoverPattern } from "./menu-cover-pattern"
 import { coverLogoCorners, resolveCoverIconShape } from "./menu-cover-shape"

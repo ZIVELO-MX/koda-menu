@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import Image from "next/image"
-import { CalendarDays, Ellipsis, Eye, ImageIcon, Megaphone, Pencil, Plus, Trash2, X } from "lucide-react"
+import { CalendarDays, Ellipsis, Eye, ImageIcon, Megaphone, Pencil, Plus, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Switch } from "@/components/ui/switch"
@@ -12,67 +12,10 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsContent, TabsList, TabsTrigger, lineTabsClass, lineTabClass } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
-import { isAnnouncementInDateRange, isValidAnnouncement, mxn, type MenuAnnouncement } from "@/lib/koda-menu/model"
+import { isValidAnnouncement, mxn, type MenuAnnouncement } from "@/lib/koda-menu/model"
 import { resizePhoto } from "@/lib/koda-menu/files"
+import { AnnouncementDialog } from "./announcement-dialog"
 import { MenuField } from "./menu-fields"
-
-export function AnnouncementDialog({ announcement, open, onOpenChange }: {
-  announcement: MenuAnnouncement
-  open: boolean
-  onOpenChange: (open: boolean) => void
-}) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} className="menu-announcement-dialog max-h-[90dvh] overflow-y-auto pt-3 motion-reduce:animate-none">
-        <div className="flex justify-end">
-          <DialogClose asChild>
-            <Button variant="outline" size="icon" aria-label="Cerrar"><X aria-hidden /></Button>
-          </DialogClose>
-        </div>
-        {announcement.photo ? (
-          <Image src={announcement.photo} alt="" width={800} height={450} unoptimized
-            className="aspect-video w-full rounded-lg object-cover" />
-        ) : null}
-        <DialogHeader className={!announcement.title.trim() && !announcement.description.trim() ? "sr-only" : undefined}>
-          <DialogTitle className={!announcement.title.trim() ? "sr-only" : undefined}>{announcement.title.trim() || "Anuncio"}</DialogTitle>
-          <DialogDescription className={!announcement.description.trim() ? "sr-only" : undefined}>
-            {announcement.description.trim() || "Anuncio del establecimiento"}
-          </DialogDescription>
-        </DialogHeader>
-        {announcement.price !== undefined ? <p className="flex items-baseline gap-2 text-lg font-semibold">
-          {mxn.format(announcement.price)}
-          {announcement.originalPrice !== undefined ? <s className="text-sm font-normal text-muted-foreground">{mxn.format(announcement.originalPrice)}</s> : null}
-        </p> : null}
-        <DialogFooter className="items-center gap-3 pt-1 sm:flex-col sm:justify-center">
-          {/^https:\/\//i.test(announcement.link) ? (
-            <Button variant="outline" asChild><a href={announcement.link} target="_blank" rel="noreferrer">Más información</a></Button>
-          ) : null}
-          <DialogClose asChild><Button>Ver carta</Button></DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-export function PublicAnnouncement({ announcement }: { announcement: MenuAnnouncement }) {
-  const [open, setOpen] = useState(false)
-  const { id, startsOn, endsOn } = announcement
-  const key = `koda-menu:announcement:${id}`
-
-  useEffect(() => {
-    if (!isAnnouncementInDateRange({ startsOn, endsOn })) return
-
-    try {
-      if (sessionStorage.getItem(key)) return
-      sessionStorage.setItem(key, "seen")
-    } catch {
-      // Storage can be blocked by the visitor's browser.
-    }
-    setOpen(true)
-  }, [key, startsOn, endsOn])
-
-  return <AnnouncementDialog announcement={announcement} open={open} onOpenChange={setOpen} />
-}
 
 export function AnnouncementThumbnail({ announcement }: { announcement: MenuAnnouncement }) {
   return (
