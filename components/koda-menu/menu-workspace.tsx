@@ -34,18 +34,24 @@ const tabs = [
   { value: "publish", label: "Publicación", icon: Globe },
 ]
 
-export function MenuWorkspace({ examples, development, onboarding }: {
+export function MenuWorkspace({ examples, development, onboarding, sharedBusiness }: {
   examples: MenuExample[]
   development: boolean
   onboarding: boolean
+  sharedBusiness?: MenuBusiness
 }) {
   const [profileIndex, setProfileIndex] = useState(0)
   const [showOnboarding, setShowOnboarding] = useState(onboarding)
   const [newDraft, setNewDraft] = useState<MenuDraft>()
-  const example = examples[profileIndex]
+  const sample = examples[profileIndex]
+  const example = sharedBusiness ? {
+    id: sharedBusiness.id,
+    email: "",
+    draft: { ...sample.draft, name: sharedBusiness.name, accent: sharedBusiness.brandColor, logoUrl: sharedBusiness.logoUrl },
+  } : sample
 
-  if (showOnboarding) return <MenuOnboarding businessName={example.draft.name} onContinue={pdf => {
-    setNewDraft({ ...example.draft, format: "continuous", pdf, intro: "", gallery: [], logoUrl: null, coverMark: "none", coverVisibility: hiddenCover, announcement: undefined, announcements: undefined })
+  if (showOnboarding) return <MenuOnboarding businessName={example.draft.name} brand={sharedBusiness} onContinue={pdf => {
+    setNewDraft({ ...example.draft, format: "continuous", pdf, intro: "", gallery: [], logoUrl: sharedBusiness?.logoUrl ?? null, coverMark: sharedBusiness?.logoUrl ? "logo" : "none", coverVisibility: hiddenCover, announcement: undefined, announcements: undefined })
     setShowOnboarding(false)
   }} />
 
