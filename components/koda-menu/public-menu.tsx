@@ -1,6 +1,9 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { CirclePause, FileQuestion } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { publicationPauseKey, readPublicHash } from "@/lib/koda-menu/publication"
 import { getCoverVisibility, type PublishedMenu } from "@/lib/koda-menu/model"
 import { getCardIcon } from "@/lib/koda-menu/card-icons"
@@ -49,6 +52,7 @@ export function PublicMenu({ example, pdfPages, managed = false }: { example?: P
     }
   }, [example, managed])
 
+  const paused = state.status === "paused"
   const menu = state.status === "ready" ? state.menu : undefined
   const visibility = menu ? getCoverVisibility(menu) : undefined
   const patternMode = menu?.coverMarkMode ?? (visibility?.icon && !visibility.logo ? "icon" : "logo")
@@ -61,10 +65,23 @@ export function PublicMenu({ example, pdfPages, managed = false }: { example?: P
       <div className="mx-auto max-w-4xl">
         {state.status === "ready" ? <MenuView menu={state.menu} publicView pdfPages={state.menu === example ? pdfPages : undefined} /> : state.status === "loading"
           ? <MenuSkeleton />
-          : <div className="mx-3 rounded-xl border bg-card p-6 sm:mx-0" role="alert">
-            <h1 className="text-2xl font-semibold">Carta no disponible</h1>
-            <p className="mt-2 text-muted-foreground">{state.status === "paused" ? (managed ? "El establecimiento pausó temporalmente esta carta." : "La publicación está pausada en este navegador.") : "Comprueba que el enlace esté completo o solicita uno nuevo al restaurante."}</p>
-          </div>}
+          : <Empty className="mx-3 mt-[12svh] rounded-2xl border border-solid bg-card sm:mx-auto sm:max-w-md">
+            <EmptyHeader role="alert">
+              <EmptyMedia variant="icon">
+                {paused ? <CirclePause aria-hidden /> : <FileQuestion aria-hidden />}
+              </EmptyMedia>
+              <EmptyTitle>{paused ? "Carta en pausa" : "Carta no disponible"}</EmptyTitle>
+              <EmptyDescription>
+                {paused
+                  ? managed ? "El establecimiento pausó temporalmente esta carta. Vuelve a intentar en unos minutos."
+                    : "La publicación está pausada en este navegador."
+                  : "Revisa el enlace o pide al establecimiento el código QR de su carta."}
+              </EmptyDescription>
+            </EmptyHeader>
+            {paused && managed ? <EmptyContent>
+              <Button variant="outline" onClick={() => window.location.reload()}>Volver a cargar</Button>
+            </EmptyContent> : null}
+          </Empty>}
       </div>
     </main>
   )

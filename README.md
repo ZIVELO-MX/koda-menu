@@ -35,7 +35,7 @@ El bucket separa `publications/` de `media/`. El servidor consulta y actualiza l
 
 ## Carta pública de ejemplo
 
-Abre [Café Hola Koda](http://localhost:3000/m/cafe-hola-koda) con el servidor local en marcha. Para que el botón y el QR de la landing apunten a localhost, inicia con `KODA_MENU_PUBLIC_ORIGIN=http://localhost:3000`. En producción ambos usan [la URL pública de Café Hola Koda](https://menu.holakoda.com/m/cafe-hola-koda). La demo incluye un solo anuncio y dos hojas pequeñas para mostrar el redondeo, el patrón y el espacio entre páginas.
+Abre [Café Hola Koda](http://localhost:3000/m/cafe-hola-koda) con el servidor local en marcha. Para que el botón y el QR de la landing apunten a localhost, inicia con `KODA_MENU_PUBLIC_ORIGIN=http://localhost:3000`. En producción ambos usan [la URL pública de Café Hola Koda](https://menu.holakoda.com/m/cafe-hola-koda). La demo incluye un solo anuncio y cuatro hojas numeradas para mostrar el redondeo, el patrón y el espacio entre páginas.
 
 - [SDD](docs/koda-menu-sdd.md)
 - Contrato de inventario en `lib/koda-menu/import.ts`
