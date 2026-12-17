@@ -15,9 +15,9 @@ export function AnnouncementDialog({ announcement, open, onOpenChange }: {
   const content = useRef<HTMLDivElement>(null)
   const close = (
     <DialogClose asChild>
-      <Button variant="ghost" size="icon-lg" aria-label="Cerrar"
-        className="absolute top-2 right-2 z-10 rounded-full bg-background text-foreground shadow-sm hover:bg-muted focus-visible:ring-0 focus-visible:outline-foreground!">
-        <X className="size-5" aria-hidden />
+      <Button variant="ghost" size="icon-sm" aria-label="Cerrar"
+        className={`absolute top-2 right-2 z-10 rounded-full bg-transparent hover:bg-transparent focus-visible:ring-0 focus-visible:outline-current! ${announcement.photo ? "text-white hover:text-white" : "text-foreground hover:text-foreground"}`}>
+        <X className={`size-4 ${announcement.photo ? "drop-shadow-[0_1px_2px_#000]" : ""}`} aria-hidden />
       </Button>
     </DialogClose>
   )
