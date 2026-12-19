@@ -26,6 +26,9 @@ importers:
       '@aws-sdk/client-s3':
         specifier: ^3.1192.0
         version: 3.1192.0
+      '@aws-sdk/s3-presigned-post':
+        specifier: 3.1192.0
+        version: 3.1192.0
       '@gullabs/flipbook-core':
         specifier: 3.2.2
         version: 3.2.2
@@ -142,6 +145,10 @@ packages:
     resolution: {integrity: sha512-VRErlFIYMZwANdDCKQFfcanyxkBvHU4D0j5A9OpZdki6+vt/7GeO0hSiOT2uWAWwBEckx2s+dFNuYXwXkCw2+A==}
     engines: {node: '>=20.0.0'}
 
+  '@aws-sdk/core@3.982.2':
+    resolution: {integrity: sha512-HfR8wRRXRAXC1/baKX3oLhTd9oky9ZRaDLSRFx8wufNH0eiOgLBbiaaJ6cInbNePQ5Udl4dlP8KqX7f4wScFQg==}
+    engines: {node: '>=20.0.0'}
+
   '@aws-sdk/credential-provider-env@3.972.90':
     resolution: {integrity: sha512-0BLXbJUQU/qSJYb5fOiP2LaQyc0yZF7b7Si080EOHGpyoYPS3KmDJAUOaco2wEi+YyLSlDF0FCad7yHo/3xPog==}
     engines: {node: '>=20.0.0'}
@@ -180,6 +187,10 @@ packages:
 
   '@aws-sdk/nested-clients@3.998.9':
     resolution: {integrity: sha512-4v/qTZWU4N/mMw5Sdx9RohCfnZ2nionj1CEMF79uT9pdwnXcMt8aBVBDZevgByT6/F+XvceFFEzmz3fU+u4wtg==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/s3-presigned-post@3.1192.0':
+    resolution: {integrity: sha512-lKaGl6HokiX/G2+gJjT7iPybKIn1eMDle9NeFkKAikKS0zxoLk+8W3We2kTEgxQKUbncNK7ktXeHY2idB2k+Nw==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/signature-v4-multi-region@3.996.53':
@@ -1828,6 +1839,17 @@ snapshots:
       bowser: 2.15.1
       tslib: 2.8.1
 
+  '@aws-sdk/core@3.982.2':
+    dependencies:
+      '@aws-sdk/types': 3.975.2
+      '@aws-sdk/xml-builder': 3.972.45
+      '@aws/lambda-invoke-store': 0.3.0
+      '@smithy/core': 3.43.2
+      '@smithy/signature-v4': 5.7.6
+      '@smithy/types': 4.21.0
+      bowser: 2.15.1
+      tslib: 2.8.1
+
   '@aws-sdk/credential-provider-env@3.972.90':
     dependencies:
       '@aws-sdk/core': 3.982.1
@@ -1930,6 +1952,16 @@ snapshots:
       '@smithy/core': 3.43.2
       '@smithy/fetch-http-handler': 5.8.1
       '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.8.1
+
+  '@aws-sdk/s3-presigned-post@3.1192.0':
+    dependencies:
+      '@aws-sdk/client-s3': 3.1192.0
+      '@aws-sdk/core': 3.982.2
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.2
+      '@smithy/signature-v4': 5.7.6
       '@smithy/types': 4.21.0
       tslib: 2.8.1
 

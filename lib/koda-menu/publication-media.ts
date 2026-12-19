@@ -3,11 +3,14 @@ import { join } from "node:path"
 import { PDFDocument } from "pdf-lib"
 import { MAX_PDF_PAGES, MAX_PDF_SIZE, type MenuPdf } from "./model"
 import { type PdfPublication } from "./managed-publication"
-import { publicationStore, saveAsset } from "./publication-store"
+import { publicationStore, readPdfUpload, saveAsset } from "./publication-store"
 
 type Store = NonNullable<ReturnType<typeof publicationStore>>
 
 export class InvalidPublication extends Error {}
+
+type PendingPdf = { name: string; uploadId: string }
+type PublicationInput = Omit<PdfPublication, "pdf"> & { pdf: MenuPdf | PendingPdf }
 
 function decode(data: string) {
   const bytes = Buffer.from(data, "base64")
@@ -28,14 +31,17 @@ async function bundledFile(url: string) {
   }
 }
 
-async function preparePdf(pdf: MenuPdf, previous: PdfPublication | undefined): Promise<{ name: string; url: string; bytes: number } | { name: string; bytes: Buffer }> {
+async function preparePdf(store: Store, slug: string, pdf: MenuPdf | PendingPdf, previous: PdfPublication | undefined): Promise<{ name: string; url: string; bytes: number } | { name: string; bytes: Buffer }> {
   if ("url" in pdf && pdf.url.startsWith("/api/")) {
     if (!previous || !("url" in previous.pdf) || previous.pdf.url !== pdf.url) {
       throw new InvalidPublication("El PDF no pertenece a la publicación actual.")
     }
     return { name: pdf.name, url: pdf.url, bytes: previous.pdf.bytes }
   }
-  const bytes = "url" in pdf ? await bundledFile(pdf.url) : decode(pdf.data)
+  const bytes = "uploadId" in pdf
+    ? await readPdfUpload(store, slug, pdf.uploadId)
+    : "url" in pdf ? await bundledFile(pdf.url) : decode(pdf.data)
+  if (!bytes) throw new InvalidPublication("La carga del PDF no está disponible. Vuelve a subirlo.")
   if (bytes.length > MAX_PDF_SIZE || bytes.subarray(0, 5).toString() !== "%PDF-") {
     throw new InvalidPublication("Sube un PDF válido de hasta 10 MiB.")
   }
@@ -59,10 +65,10 @@ async function preparePhoto(photo: string, previousUrls: Set<string>) {
   throw new InvalidPublication("Selecciona una foto válida en JPG, PNG o WebP.")
 }
 
-export async function storePublicationMedia(store: Store, slug: string, menu: PdfPublication, previous?: PdfPublication): Promise<PdfPublication> {
+export async function storePublicationMedia(store: Store, slug: string, menu: PublicationInput, previous?: PdfPublication): Promise<PdfPublication> {
   const allowed = new Set([...(previous?.gallery ?? []), previous?.logoUrl, previous?.announcement?.photo].filter((url): url is string => !!url))
   const [pdf, gallery, logo, announcement] = await Promise.all([
-    preparePdf(menu.pdf, previous),
+    preparePdf(store, slug, menu.pdf, previous),
     Promise.all(menu.gallery.map(photo => preparePhoto(photo, allowed))),
     menu.logoUrl ? preparePhoto(menu.logoUrl, allowed) : menu.logoUrl,
     menu.announcement?.photo ? preparePhoto(menu.announcement.photo, allowed) : menu.announcement?.photo,

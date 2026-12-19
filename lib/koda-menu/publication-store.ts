@@ -2,6 +2,8 @@ import { createHash, randomUUID } from "node:crypto"
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs"
 import { dirname, isAbsolute, join } from "node:path"
 import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3"
+import { createPresignedPost } from "@aws-sdk/s3-presigned-post"
+import { MAX_PDF_SIZE } from "./model"
 import { managedFilePattern, managedSlugPattern, type ManagedPublication } from "./managed-publication"
 
 type Store = { bucket: string; cdn: string } | { directory: string }
@@ -123,4 +125,36 @@ export function readAsset(store: Store, slug: string, file: string) {
   if ("cdn" in store) return { url: new URL(key, store.cdn), type: contentTypes[file.split(".")[1]] }
   const bytes = localRead(store.directory, key)
   if (bytes) return { bytes, type: contentTypes[file.split(".")[1]] }
+}
+
+function pdfUploadKey(slug: string, uploadId: string) {
+  return `uploads/${slug}/${uploadId}.pdf`
+}
+
+export async function createPdfUpload(store: Store, slug: string) {
+  if ("directory" in store) return null
+  const uploadId = randomUUID()
+  const upload = await createPresignedPost(s3(), {
+    Bucket: store.bucket,
+    Key: pdfUploadKey(slug, uploadId),
+    Expires: 300,
+    Fields: { "Content-Type": "application/pdf" },
+    Conditions: [
+      ["eq", "$Content-Type", "application/pdf"],
+      ["content-length-range", 1, MAX_PDF_SIZE],
+    ],
+  })
+  return { ...upload, uploadId }
+}
+
+export async function readPdfUpload(store: Store, slug: string, uploadId: string) {
+  if ("directory" in store) return
+  try {
+    const { Body } = await s3().send(new GetObjectCommand({
+      Bucket: store.bucket, Key: pdfUploadKey(slug, uploadId),
+    }))
+    if (Body) return Buffer.from(await Body.transformToByteArray())
+  } catch (error) {
+    if (!(error instanceof Error && error.name === "NoSuchKey")) throw error
+  }
 }

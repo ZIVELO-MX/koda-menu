@@ -169,6 +169,27 @@ En Chromium local se comprobó la aceptación de 40 páginas y 10 MiB, el rechaz
 
 Pasaron las tres pruebas automatizadas de Core con su implementación y base PostgreSQL embebida. El proveedor local de Amplify Auth de la verificación anterior no respondió en esta ronda. La cuenta AWS consultada devolvió dos buckets de Fidelity y ninguna distribución CloudFront. Los intentos de crear el sandbox de S3 y CloudFront iniciaron rollback por un error de token en CloudFormation. Quedan por confirmar el origen de Core y el bucket y la distribución dedicados a Menu en pruebas. En un iPhone físico con Safari se comprobó con la misma liga de prueba el reemplazo de Casa Maguey por Café El Patio, la pausa y la reactivación. El estado «Carta en pausa» usa Empty de shadcn y ofrece «Volver a cargar».
 
+### Verificación pública del 18 de diciembre de 2026
+
+Amplify confirmó la asociación activa y el certificado emitido para `app.menu.holakoda.com`. La landing en `menu.holakoda.com` conservó su despliegue separado y reenvía al visor la ruta de Café Hola Koda y sus recursos. El botón «Ver menú de prueba» abre la carta con HTTP 200 en el mismo dominio. En Chromium móvil se verificaron el anuncio, el cierre táctil y las cuatro páginas del PDF. El origen directo de Amplify devolvió 206 a una solicitud de rango del PDF de ejemplo. A través de la landing se recibió el archivo completo con 200. Los rangos de cartas persistentes en el CDN de medios siguen pendientes.
+
+El panel respondió por HTTPS con «No pudimos conectar con Koda». Falta publicar el Core independiente por HTTPS y configurar el almacén real de Menu para validar inicio de sesión, publicación, reemplazo, pausa y reactivación en producción. El enrutamiento de la landing se habilitó para la carta de ejemplo y sus recursos. Queda ampliar el enrutamiento a las cartas de negocios cuando esté listo el flujo persistente.
+
+### Core y Menu en producción
+
+- Core independiente en `https://koda-core.amplify.app`, despliegue `kh2uj7ofyz` del commit `8177bbb`. Usa su propio PostgreSQL y el directorio de identidad de Fidelity. Se verificaron salud de la base, login con cuenta de QA, cookie segura, aislamiento por negocio, activación de ambos productos y cierre de sesión.
+- Menu en `https://app.menu.holakoda.com`, despliegue `dz5ior7bwn`. La landing de Menu sigue separada en `https://menu.holakoda.com`. Su proxy envía las cartas públicas bajo `/m/` y las lecturas de archivos al runtime de Menu.
+- El bucket dedicado `koda-menu-media-548276768137-us-east-2` permanece privado. CloudFront entrega únicamente objetos de `media/`. Se confirmó acceso público directo a S3 rechazado con 403 y solicitudes de rango 206 con los orígenes del panel y del visor. El entorno de Menu conserva permisos acotados con la integración nativa de S3.
+- En producción, un negocio ficticio publicó una carta y una foto y reemplazó el PDF. Ambos PNG de QR decodificaron a la misma ruta `/m/`. Una sesión móvil anónima leyó ambas revisiones, vio «Carta en pausa» y volvió a ver el PDF al reactivar. Se cerró la sesión de administración al terminar.
+- El perfil de QA comparte ID de usuario y negocio entre Core, Menu y Fidelity. Para incorporar un negocio existente que aún no esté vinculado, se debe registrar en Core su ID de Fidelity, sus administradores y sus permisos por producto. Las tarjetas, los clientes y los sellos quedan en Fidelity. No se aplicó un alta masiva.
+- El panel solicita un formulario de carga firmado por cinco minutos y envía el PDF directamente al prefijo privado `uploads/` de S3. Al publicar, el servidor valida el PDF y guarda la copia publicada en `media/`, con entrega por CloudFront. El registro de publicación conserva el mismo slug y el QR al reemplazar el archivo. S3 expira las cargas temporales después de un día.
+- En el despliegue `ag5ocstrhu`, el negocio de QA publicó y reemplazó dos PDFs distintos de 10,485,760 bytes cada uno. S3 respondió `204` a las dos cargas directas. CloudFront devolvió los bytes originales y el visor móvil anónimo renderizó cada revisión. Los dos QR exportados se decodificaron a la misma URL pública.
+
+### Fidelity en producción
+
+- Amplify desplegó el commit `a58796e` desde GitHub en `fjqoizexxp`. En Configuración, Core autorizó **Abrir Koda Menu** y el panel abrió el mismo negocio después de iniciar sesión.
+- Desde la landing en móvil, **Ver tarjeta de ejemplo** abrió la tarjeta pública sin sesión. Un cliente ficticio se inscribió y recibió un sello. La tarjeta mostró **1 de 8 sellos** después de recargar.
+
 ## Pendientes para promover v0.1.0
 
 1. **Validar el acceso contra Core.** `codex/menu-v0.1.0` parte de `b7d2d96`. El acceso y la autorización de publicación por negocio se probaron con Core simulado. Falta la prueba con el origen, la sesión y las cuentas del entorno de promoción.

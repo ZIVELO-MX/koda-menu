@@ -28,12 +28,21 @@ Resources:
         BlockPublicPolicy: true
         IgnorePublicAcls: true
         RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpirePdfUploads
+            Prefix: uploads/
+            Status: Enabled
+            ExpirationInDays: 1
       CorsConfiguration:
         CorsRules:
           - AllowedOrigins: [!Ref MenuOrigin, !Ref PanelOrigin]
             AllowedMethods: [GET, HEAD]
             AllowedHeaders: [Range]
             ExposedHeaders: [Accept-Ranges, Content-Range, Content-Length, Content-Encoding]
+          - AllowedOrigins: [!Ref PanelOrigin]
+            AllowedMethods: [POST]
+            AllowedHeaders: [Content-Type]
   MediaAccess:
     Type: AWS::CloudFront::OriginAccessControl
     Properties:
@@ -113,10 +122,10 @@ Resources:
             Resource: !GetAtt MenuBucket.Arn
           - Effect: Allow
             Action: s3:GetObject
-            Resource: !Sub '${MenuBucket.Arn}/publications/*'
+            Resource: [!Sub '${MenuBucket.Arn}/publications/*', !Sub '${MenuBucket.Arn}/uploads/*']
           - Effect: Allow
             Action: s3:PutObject
-            Resource: [!Sub '${MenuBucket.Arn}/publications/*', !Sub '${MenuBucket.Arn}/media/*']
+            Resource: [!Sub '${MenuBucket.Arn}/publications/*', !Sub '${MenuBucket.Arn}/media/*', !Sub '${MenuBucket.Arn}/uploads/*']
 Outputs:
   BucketName:
     Value: !Ref MenuBucket

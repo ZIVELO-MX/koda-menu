@@ -163,14 +163,33 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
     return true
   }
 
-  async function savePublication(payload: { action: "publish"; menu: PublishedMenu } | { action: "availability"; paused: boolean }) {
+  async function publicationRequest(payload: object) {
     const response = await fetch(`/api/koda-menu/publications/${encodeURIComponent(businessId)}`, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...payload, version: revision?.version ?? null }),
+      body: JSON.stringify(payload),
     })
     const result = await response.json()
     if (!response.ok) throw new Error(result.error ?? "No se pudo guardar la publicación.")
-    return result as ManagedPublication
+    return result
+  }
+
+  async function savePublication(payload: { action: "publish"; menu: PublishedMenu } | { action: "availability"; paused: boolean }) {
+    let change: object = payload
+    if (payload.action === "publish" && payload.menu.format !== "digital" && "data" in payload.menu.pdf) {
+      const { pdf } = payload.menu
+      const upload: { url: string; fields: Record<string, string>; uploadId: string } | null =
+        await publicationRequest({ action: "upload-pdf" })
+      if (upload) {
+        const form = new FormData()
+        for (const [name, value] of Object.entries(upload.fields)) form.append(name, value)
+        const bytes = Uint8Array.from(atob(pdf.data), character => character.charCodeAt(0))
+        form.append("file", new Blob([bytes], { type: "application/pdf" }), pdf.name)
+        const response = await fetch(upload.url, { method: "POST", body: form, credentials: "omit" })
+        if (!response.ok) throw new Error("No se pudo subir el PDF. Inténtalo de nuevo.")
+        change = { ...payload, menu: { ...payload.menu, pdf: { name: pdf.name, uploadId: upload.uploadId } } }
+      }
+    }
+    return await publicationRequest({ ...change, version: revision?.version ?? null }) as ManagedPublication
   }
 
   async function changeAvailability(active: boolean) {

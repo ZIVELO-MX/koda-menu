@@ -108,16 +108,18 @@ export function menuPdfSource(pdf: MenuPdf) {
   return "url" in pdf ? pdf.url : pdf.data
 }
 
+export const pdfPublicationSchema = menuFields.extend({
+  format: z.enum(["continuous", "book", "horizontal"]),
+  pdf: pdfDocument,
+  gap: z.number().int().min(0).max(48),
+  pageBorder: z.number().int().min(0).max(4).optional(),
+  pageRadius: z.number().int().min(0).max(24).optional(),
+  pageWidth: z.number().int().min(60).max(100).optional(),
+})
+
 export const publishedMenuSchema = z.discriminatedUnion("format", [
   menuFields.extend({ format: z.literal("digital"), products: z.array(product).min(1).max(150) }),
-  menuFields.extend({
-    format: z.enum(["continuous", "book", "horizontal"]),
-    pdf: pdfDocument,
-    gap: z.number().int().min(0).max(48),
-    pageBorder: z.number().int().min(0).max(4).optional(),
-    pageRadius: z.number().int().min(0).max(24).optional(),
-    pageWidth: z.number().int().min(60).max(100).optional(),
-  }),
+  pdfPublicationSchema,
 ])
 
 export type Product = z.infer<typeof product>

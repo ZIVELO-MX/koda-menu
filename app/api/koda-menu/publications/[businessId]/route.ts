@@ -2,12 +2,18 @@ import { randomUUID } from "node:crypto"
 import { z } from "zod"
 import { coreFetch, directAuthEnabled } from "@/lib/koda-core/server"
 import { panelOrigin } from "@/lib/koda-menu/origins"
-import { publishedMenuSchema } from "@/lib/koda-menu/model"
+import { pdfPublicationSchema } from "@/lib/koda-menu/model"
 import { InvalidPublication, storePublicationMedia } from "@/lib/koda-menu/publication-media"
-import { PublicationConflict, publicationSlug, publicationStore, readPublication, writePublication } from "@/lib/koda-menu/publication-store"
+import { createPdfUpload, PublicationConflict, publicationSlug, publicationStore, readPublication, writePublication } from "@/lib/koda-menu/publication-store"
+
+const uploadedPdfSchema = z.object({ name: z.string().max(255), uploadId: z.uuid() })
+const publicationInputSchema = pdfPublicationSchema.extend({
+  pdf: z.union([uploadedPdfSchema, pdfPublicationSchema.shape.pdf]),
+})
 
 const changeSchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("publish"), version: z.uuid().nullable(), menu: publishedMenuSchema }),
+  z.object({ action: z.literal("publish"), version: z.uuid().nullable(), menu: publicationInputSchema }),
+  z.object({ action: z.literal("upload-pdf") }),
   z.object({ action: z.literal("availability"), version: z.uuid(), paused: z.boolean() }),
 ])
 
@@ -61,14 +67,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ bus
     }
     const change = await readChange(request)
     const slug = publicationSlug(businessId)
+    if (change.action === "upload-pdf") {
+      return Response.json(await createPdfUpload(store, slug), { headers: noStore })
+    }
     const current = await readPublication(store, slug)
     if ((current?.record.version ?? null) !== change.version) throw new PublicationConflict()
-    if (change.action === "publish" && change.menu.format === "digital") {
-      return error("Solo se pueden publicar cartas PDF.", 400)
-    }
     const record = change.action === "availability" && current
       ? { ...current.record, paused: change.paused, version: randomUUID() }
-      : change.action === "publish" && change.menu.format !== "digital"
+      : change.action === "publish"
         ? { slug, version: randomUUID(), paused: current?.record.paused ?? false,
             menu: await storePublicationMedia(store, slug, change.menu, current?.record.menu) }
         : null
