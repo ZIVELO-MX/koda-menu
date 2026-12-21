@@ -1,4 +1,4 @@
-import { rm } from "node:fs/promises"
+import { readdir, readFile, rm } from "node:fs/promises"
 import { join } from "node:path"
 import { randomUUID } from "node:crypto"
 import { loadExamplePublication } from "@/lib/koda-menu/examples"
@@ -31,7 +31,15 @@ export async function prepareLocalDemo(profile: LocalDemoProfile) {
   const store = publicationStore()
   if (!store || !("directory" in store)) return
   if (profile === "onboarding" && process.env.KODA_LOCAL_SHARED_CORE === "true") {
+    // Core reinicia la activación; aquí se borra la carta de prueba completa:
+    // su registro, sus archivos y la liga pública que apunta a ella.
     const slug = publicationSlug("demo-onboarding")
+    const aliases = join(store.directory, "publications", "aliases")
+    for (const alias of await readdir(aliases).catch(() => [])) {
+      const path = join(aliases, alias)
+      if ((await readFile(path, "utf8").catch(() => "")) === slug) await rm(path, { force: true })
+    }
+    await rm(join(store.directory, "media", slug), { recursive: true, force: true })
     await rm(join(store.directory, "publications", `${slug}.json`), { force: true })
     return
   }

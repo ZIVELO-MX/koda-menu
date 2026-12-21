@@ -37,7 +37,7 @@ const tabs = [
   { value: "publish", label: "Publicación", icon: Globe },
 ]
 
-export function MenuWorkspace({ examples, development, onboarding, onboardingExample, onboardingStep, sharedBusiness, needsActivation, persistent = false, publications, publicOrigin, demoUrl }: {
+export function MenuWorkspace({ examples, development, onboarding, onboardingExample, onboardingStep, sharedBusiness, needsActivation, persistent = false, publications, publicOrigin, demoUrl, canPublish = true }: {
   examples: MenuExample[]
   development: boolean
   onboarding: boolean
@@ -49,6 +49,8 @@ export function MenuWorkspace({ examples, development, onboarding, onboardingExa
   publicOrigin: string | null
   demoUrl: string
   publications?: Record<string, ManagedPublication | undefined>
+  /** Solo los administradores del negocio en Core publican, pausan o reactivan. */
+  canPublish?: boolean
 }) {
   const [profileIndex, setProfileIndex] = useState(0)
   const [showOnboarding, setShowOnboarding] = useState(onboarding)
@@ -90,7 +92,7 @@ export function MenuWorkspace({ examples, development, onboarding, onboardingExa
       <MenuWorkspaceEditor key={newDraft ? "onboarding" : example.id} initialDraft={newDraft ?? (saved ? { ...saved.menu, products: [], announcements: saved.menu.announcement ? [saved.menu.announcement] : [] } : example.draft)}
         persistent={persistent} saved={saved} publicOrigin={publicOrigin}
         showExampleMetrics={development} businessId={example.id} initialEmail={example.email} initialTab={newDraft ? "design" : "content"} demoPath={demoPath}
-        signedIn={Boolean(sharedBusiness)} />
+        signedIn={Boolean(sharedBusiness)} canPublish={canPublish} />
       {development ? (
         <div className="koda-admin-light fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 lg:bottom-4">
           <DropdownMenu>
@@ -133,7 +135,7 @@ export function MenuWorkspace({ examples, development, onboarding, onboardingExa
 
 const formatNames = { digital: "Menú digital", continuous: "Vertical", horizontal: "Horizontal", book: "Libro" }
 
-function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTab, demoPath, showExampleMetrics, persistent, saved, publicOrigin, signedIn }: {
+function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTab, demoPath, showExampleMetrics, persistent, saved, publicOrigin, signedIn, canPublish }: {
   publicOrigin: string | null
   persistent: boolean
   saved?: ManagedPublication
@@ -144,6 +146,7 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
   initialTab: string
   demoPath?: string
   signedIn: boolean
+  canPublish: boolean
 }) {
   const logoutForm = useRef<HTMLFormElement>(null)
   const [logoutOpen, setLogoutOpen] = useState(false)
@@ -454,10 +457,12 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
                       <p className="text-sm font-medium">Publicación activa</p>
                       <p className="text-sm text-muted-foreground">{persistent ? "Pausa o reactiva el mismo enlace público para todos los visitantes." : "La pausa del enlace de prueba se aplica en este navegador."}</p>
                     </div>
-                    <Switch label="Publicación activa" checked={Boolean(revision && !paused)} disabled={busy || (!revision && !draft.pdf)}
+                    <Switch label="Publicación activa" checked={Boolean(revision && !paused)} disabled={!canPublish || busy || (!revision && !draft.pdf)}
                       onCheckedChange={active => void changeAvailability(active)} />
                   </div>
-                  {needsPublicSlug && <MenuField label="Nombre de la liga pública"
+                  {/* La API también rechaza la publicación de quien no es administrador. */}
+                  {!canPublish && <p role="status" className="rounded-lg border bg-muted p-3 text-sm">Tu rol en este negocio permite consultar la carta. Publicar, pausar o reactivar requiere a un administrador.</p>}
+                  {canPublish && needsPublicSlug && <MenuField label="Nombre de la liga pública"
                     hint={chosenSlug ? publicMenuUrl(chosenSlug, publicOrigin) : "Usa el nombre de tu negocio o escribe otro disponible."}>
                     {(id, hint) => <div className="space-y-2">
                       <Input id={id} value={slugChoice ?? chosenSlug} maxLength={64} placeholder="cafe-jolgorio"
@@ -481,7 +486,7 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
                     </div>
                   ) : null}
                   <div className="flex flex-wrap items-center gap-2 border-t pt-4">
-                    <Button disabled={busy || (!changed && !needsPublicSlug) || !draft.pdf} onClick={publish}><Globe aria-hidden /> {busy ? "Preparando revisión…" : revision ? needsPublicSlug && !changed ? "Confirmar liga pública" : "Publicar cambios" : "Publicar carta"}</Button>
+                    {canPublish && <Button disabled={busy || (!changed && !needsPublicSlug) || !draft.pdf} onClick={publish}><Globe aria-hidden /> {busy ? "Preparando revisión…" : revision ? needsPublicSlug && !changed ? "Confirmar liga pública" : "Publicar cambios" : "Publicar carta"}</Button>}
                     {revision?.link ? <Button variant="ghost" onClick={openPublishedPreview}>Ver versión publicada</Button> : null}
                     {demoPath && !revision ? <Button variant="ghost" asChild><a href={demoPath} target="_blank" rel="noreferrer">Abrir carta de ejemplo <ExternalLink aria-hidden /><span className="sr-only">Abre en otra pestaña</span></a></Button> : null}
                   </div>
