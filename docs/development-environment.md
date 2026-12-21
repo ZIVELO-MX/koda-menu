@@ -4,6 +4,10 @@ Koda Menu se trabaja en dos modos, como Koda Fidelity: **local**, con lo
 necesario en Docker en tu máquina, y **remoto**, el entorno desplegado. Usa
 Node.js 22.18 o posterior, pnpm 11 y, para el Core simulado, Docker en
 ejecución (Colima sirve: el modo local usa `docker run`, no Compose).
+Colima solo comparte tu carpeta personal (`$HOME`) por omisión: con un
+checkout en `/tmp` u otra ruta, el simulado no ve su código y el comando se
+detiene con un aviso. Mueve el checkout dentro de `$HOME` o agrega su carpeta
+en `mounts` (`colima start --edit`).
 
 ```sh
 pnpm install --frozen-lockfile

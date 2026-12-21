@@ -48,6 +48,27 @@ const env = {
   NEXT_TELEMETRY_DISABLED: "1",
 }
 
+function mockRunning() {
+  const state = spawnSync("docker", ["inspect", "--format", "{{.State.Running}}", mockContainer], { encoding: "utf8" })
+  return state.status !== 0 || state.stdout.trim() === "true"
+}
+
+// Colima (y Docker Desktop, según su configuración) solo comparte algunas
+// carpetas con su máquina virtual; fuera de ellas el contenedor ve el montaje vacío.
+function mockStopped() {
+  const logs = spawnSync("docker", ["logs", "--tail", "20", mockContainer], { encoding: "utf8" })
+  const output = `${logs.stdout}${logs.stderr}`
+  if (output.includes("Cannot find module '/app/server.mjs'")) {
+    console.error(`Docker no ve la carpeta ${resolve("local/koda-core-mock")}.`)
+    console.error("Colima solo comparte tu carpeta personal ($HOME) por omisión, así que un checkout en /tmp u otra ruta no llega al contenedor.")
+    console.error("Mueve el checkout dentro de $HOME o agrega su carpeta en «mounts» de Colima (colima start --edit) y vuelve a intentarlo.")
+  } else {
+    console.error("El Koda Core simulado se detuvo al arrancar. Sus últimos mensajes:")
+    console.error(output.trim())
+  }
+  process.exit(1)
+}
+
 async function startCoreMock() {
   if ((process.env.KODA_MENU_LOCAL_DEMO_PASSWORD ?? "").length < 12) {
     console.error("Define KODA_MENU_LOCAL_DEMO_PASSWORD (12 caracteres o más) en .env.development.local para los perfiles Demos:")
@@ -65,6 +86,7 @@ async function startCoreMock() {
     try {
       if ((await fetch(new URL("/health", coreUrl))).ok) return
     } catch {}
+    if (!mockRunning()) mockStopped()
     await new Promise(done => setTimeout(done, 1000))
   }
   throw new Error("El Koda Core simulado no respondió en 30 segundos")
