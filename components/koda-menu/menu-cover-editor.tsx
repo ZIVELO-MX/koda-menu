@@ -39,7 +39,7 @@ export function MenuCoverEditor({ draft, brandColor, onChange, onGalleryBusy, on
         <MenuOptionalSection icon={Type} title="Texto de portada" description="Describe tu negocio debajo del nombre."
           enabled={visibility.intro} onToggle={enabled => toggle("intro", enabled)}>
           <MenuField label="Descripción del establecimiento">
-            {id => <Textarea id={id} maxLength={200} value={draft.intro}
+            {id => <Textarea id={id} maxLength={200} placeholder="Ej. Café y pan recién horneado" value={draft.intro}
               onChange={event => onChange({ intro: event.currentTarget.value })} />}
           </MenuField>
         </MenuOptionalSection>
@@ -54,7 +54,7 @@ export function MenuCoverEditor({ draft, brandColor, onChange, onGalleryBusy, on
             } : undefined}
             onChange={accent => onChange({ colorMode: "custom", accent })} />
         </MenuOptionalSection>
-        <MenuOptionalSection icon={Images} title="Carrusel de portada" description="Muestra hasta cinco fotos en la carta."
+        <MenuOptionalSection icon={Images} title="Carrusel de portada" description="Agrega hasta cinco fotos JPG, PNG o WebP. La primera aparece al abrir la carta."
           enabled={visibility.gallery} onToggle={enabled => toggle("gallery", enabled)}>
           <MenuCoverImages images={draft.gallery} onChange={gallery => onChange({ gallery })} onBusyChange={onGalleryBusy} />
         </MenuOptionalSection>

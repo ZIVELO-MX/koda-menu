@@ -1,0 +1,135 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Private Koda Menu storage and CloudFront delivery for published media
+Parameters:
+  MenuOrigin:
+    Type: String
+    Description: HTTPS origin of the public Menu viewer without a trailing slash
+    AllowedPattern: 'https://[^/]+'
+  PanelOrigin:
+    Type: String
+    Description: HTTPS origin of the Menu dashboard without a trailing slash
+    AllowedPattern: 'https://[^/]+'
+    Default: https://app.menu.holakoda.com
+Resources:
+  MenuBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpirePdfUploads
+            Prefix: uploads/
+            Status: Enabled
+            ExpirationInDays: 1
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins: [!Ref MenuOrigin, !Ref PanelOrigin]
+            AllowedMethods: [GET, HEAD]
+            AllowedHeaders: [Range]
+            ExposedHeaders: [Accept-Ranges, Content-Range, Content-Length, Content-Encoding]
+          - AllowedOrigins: [!Ref PanelOrigin]
+            AllowedMethods: [POST]
+            AllowedHeaders: [Content-Type]
+  MediaAccess:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-menu-s3'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+  MediaHeaders:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub '${AWS::StackName}-menu-media'
+        CorsConfig:
+          AccessControlAllowCredentials: false
+          AccessControlAllowHeaders:
+            Items: [Range]
+          AccessControlAllowMethods:
+            Items: [GET, HEAD, OPTIONS]
+          AccessControlAllowOrigins:
+            Items: [!Ref MenuOrigin, !Ref PanelOrigin]
+          AccessControlExposeHeaders:
+            Items: [Accept-Ranges, Content-Range, Content-Length, Content-Encoding]
+          OriginOverride: true
+        SecurityHeadersConfig:
+          ContentTypeOptions:
+            Override: true
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Origins:
+          - Id: MenuMedia
+            DomainName: !GetAtt MenuBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt MediaAccess.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+        DefaultCacheBehavior:
+          TargetOriginId: MenuMedia
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD, OPTIONS]
+          CachedMethods: [GET, HEAD]
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          OriginRequestPolicyId: 88a5eaf4-2fd4-4709-b370-b4c650ea3fcf
+          ResponseHeadersPolicyId: !Ref MediaHeaders
+  MenuBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref MenuBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource: [!GetAtt MenuBucket.Arn, !Sub '${MenuBucket.Arn}/*']
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+          - Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub '${MenuBucket.Arn}/media/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+  MenuRuntimePolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: s3:ListBucket
+            Resource: !GetAtt MenuBucket.Arn
+          - Effect: Allow
+            Action: s3:GetObject
+            Resource: [!Sub '${MenuBucket.Arn}/publications/*', !Sub '${MenuBucket.Arn}/uploads/*']
+          - Effect: Allow
+            Action: s3:PutObject
+            Resource: [!Sub '${MenuBucket.Arn}/publications/*', !Sub '${MenuBucket.Arn}/media/*', !Sub '${MenuBucket.Arn}/uploads/*']
+Outputs:
+  BucketName:
+    Value: !Ref MenuBucket
+  CloudFrontOrigin:
+    Value: !Sub 'https://${Distribution.DomainName}'
+  RuntimePolicyArn:
+    Value: !Ref MenuRuntimePolicy

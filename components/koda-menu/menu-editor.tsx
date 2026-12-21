@@ -45,8 +45,7 @@ export function PdfFields({ draft, update, onboarding = false }: {
               try {
                 update({ pdf: await readMenuPdf(file) })
               } catch (error) {
-                setError(error instanceof Error && !["InvalidPDFException", "PasswordException", "UnknownErrorException"].includes(error.name)
-                  ? error.message : "No se pudo abrir el PDF. Prueba con un archivo sin contraseña.")
+                setError(error instanceof Error ? error.message : "No se pudo revisar el PDF.")
               } finally {
                 setBusy(false)
               }

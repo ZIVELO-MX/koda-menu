@@ -5,6 +5,13 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
 
+// Parte el correo antes de la @ en vez de a media palabra; solo si una parte
+// no cabe sola se corta dentro de ella.
+function Email({ value }: { value: string }) {
+  const at = value.indexOf("@")
+  return at > 0 ? <>{value.slice(0, at)}<wbr />{value.slice(at)}</> : value
+}
+
 export function SidebarProfile({ name, businessName, email, color, photo, collapsed, detail, className, children }: {
   name: string
   businessName: string
@@ -35,7 +42,7 @@ export function SidebarProfile({ name, businessName, email, color, photo, collap
           {!collapsed ? (
             <div className="flex min-w-0 flex-col items-start text-sm">
               <span className="w-full truncate text-left font-medium text-foreground">{name}</span>
-              <span className="w-full break-words text-left text-xs text-muted-foreground">{email}{detail}</span>
+              <span title={email} className="w-full truncate text-left text-xs text-muted-foreground">{email}{detail}</span>
             </div>
           ) : null}
         </button>
@@ -45,7 +52,7 @@ export function SidebarProfile({ name, businessName, email, color, photo, collap
           {avatar("size-10")}
           <div className="flex min-w-0 flex-col">
             <span className="truncate text-sm font-medium text-foreground">{name}</span>
-            <span className="break-words text-xs text-muted-foreground">{email}{detail}</span>
+            <span className="break-words text-xs text-muted-foreground"><Email value={email} />{detail}</span>
           </div>
         </div>
         <DropdownMenuSeparator />

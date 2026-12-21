@@ -1,0 +1,79 @@
+"use client"
+
+import { useEffect, useRef, useState } from "react"
+import Image from "next/image"
+import { X } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { isAnnouncementInDateRange, mxn, type MenuAnnouncement } from "@/lib/koda-menu/model"
+
+export function AnnouncementDialog({ announcement, open, onOpenChange }: {
+  announcement: MenuAnnouncement
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}) {
+  const content = useRef<HTMLDivElement>(null)
+  const close = (
+    <DialogClose asChild>
+      <Button variant="ghost" size="icon-sm" aria-label="Cerrar"
+        className={`absolute top-2 right-2 z-10 rounded-full bg-transparent hover:bg-transparent focus-visible:ring-0 focus-visible:outline-current! ${announcement.photo ? "text-white hover:text-white" : "text-foreground hover:text-foreground"}`}>
+        <X className={`size-4 ${announcement.photo ? "drop-shadow-[0_1px_2px_#000]" : ""}`} aria-hidden />
+      </Button>
+    </DialogClose>
+  )
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent ref={content} showCloseButton={false}
+        onOpenAutoFocus={event => {
+          event.preventDefault()
+          content.current?.focus({ preventScroll: true })
+        }}
+        className="menu-announcement-dialog max-h-[90dvh] overflow-y-auto focus:outline-none! motion-reduce:animate-none">
+        {announcement.photo ? (
+          <div className="relative">
+            <Image src={announcement.photo} alt="" width={800} height={450} unoptimized
+              className="aspect-video w-full rounded-lg object-cover" />
+            {close}
+          </div>
+        ) : close}
+        <DialogHeader className={!announcement.title.trim() && !announcement.description.trim()
+          ? "sr-only" : announcement.photo ? undefined : "pr-10"}>
+          <DialogTitle className={!announcement.title.trim() ? "sr-only" : undefined}>{announcement.title.trim() || "Anuncio"}</DialogTitle>
+          <DialogDescription className={!announcement.description.trim() ? "sr-only" : undefined}>
+            {announcement.description.trim() || "Anuncio del establecimiento"}
+          </DialogDescription>
+        </DialogHeader>
+        {announcement.price !== undefined ? <p className="flex items-baseline gap-2 text-lg font-semibold">
+          {mxn.format(announcement.price)}
+          {announcement.originalPrice !== undefined ? <s className="text-sm font-normal text-muted-foreground">{mxn.format(announcement.originalPrice)}</s> : null}
+        </p> : null}
+        <DialogFooter className="items-center gap-3 pt-1 sm:flex-col sm:justify-center">
+          {/^https:\/\//i.test(announcement.link) ? (
+            <Button variant="outline" asChild><a href={announcement.link} target="_blank" rel="noreferrer">Más información</a></Button>
+          ) : null}
+          <DialogClose asChild><Button>Ver carta</Button></DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+export function PublicAnnouncement({ announcement }: { announcement: MenuAnnouncement }) {
+  const [open, setOpen] = useState(false)
+  const { id, startsOn, endsOn } = announcement
+  const key = `koda-menu:announcement:${id}`
+
+  useEffect(() => {
+    if (!isAnnouncementInDateRange({ startsOn, endsOn })) return
+
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key, "seen")
+    } catch {
+      // Storage can be blocked by the visitor's browser.
+    }
+    setOpen(true)
+  }, [key, startsOn, endsOn])
+
+  return <AnnouncementDialog announcement={announcement} open={open} onOpenChange={setOpen} />
+}

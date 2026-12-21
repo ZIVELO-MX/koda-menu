@@ -42,8 +42,14 @@ import {
   Utensils,
   UtensilsCrossed,
   Wheat,
+  createLucideIcon,
   type LucideIcon,
 } from "lucide-react"
+
+const WavingHand = createLucideIcon("waving-hand", [
+  ["path", { d: "M7.5 15 6 11a1.5 1.5 0 0 1 2.7-1.2l1.3 2.7V5a1.25 1.25 0 0 1 2.5 0v5.5-7a1.25 1.25 0 0 1 2.5 0v7-5a1.25 1.25 0 0 1 2.5 0V11 8a1.25 1.25 0 0 1 2.5 0v6.5a6.5 6.5 0 0 1-6.5 6.5c-3.5 0-4.8-2.5-6-6Z", key: "hand" }],
+  ["path", { d: "m4 6-1.5-2M3 10l-2-1m20-5 1.5-2m-.6 5 1.1-.6", key: "motion" }],
+])
 
 export interface CardIcon {
   name: string
@@ -80,6 +86,7 @@ export const CARD_ICONS = [
   { name: "citrus", label: "Limón", grupo: "Taquería", Icon: Citrus },
   { name: "leaf", label: "Cilantro", grupo: "Taquería", Icon: Leaf },
 
+  { name: "waving-hand", label: "Mano saludando", grupo: "Cafetería", Icon: WavingHand },
   { name: "coffee", label: "Café", grupo: "Cafetería", Icon: Coffee },
   { name: "milk", label: "Leche", grupo: "Cafetería", Icon: Milk },
 

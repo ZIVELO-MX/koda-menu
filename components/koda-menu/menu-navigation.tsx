@@ -2,11 +2,11 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import { ArrowLeft, BookOpen, ExternalLink, House, Megaphone, Menu, PanelLeftClose, PanelLeftOpen, QrCode, Settings, Users } from "lucide-react"
+import { ArrowLeft, BookOpen, ExternalLink, House, LogOut, Megaphone, Menu, PanelLeftClose, PanelLeftOpen, QrCode, Settings, Users } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { SidebarProfile } from "@/components/dashboard/sidebar-profile"
 import { Button } from "@/components/ui/button"
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
+import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
@@ -19,6 +19,7 @@ type NavigationProps = {
   profile: MenuProfile
   section: MenuSection
   onNavigate: (section: MenuSection) => void
+  onSignOut?: () => void
 }
 
 const sections = [
@@ -60,16 +61,21 @@ function NavigationLinks({ section, onNavigate, collapsed }: Pick<NavigationProp
   )
 }
 
-function ProfileMenu({ profile, business, collapsed, onSettings }: {
+function ProfileMenu({ profile, business, collapsed, onSettings, onSignOut }: {
   profile: MenuProfile
   business: string
   collapsed?: boolean
   onSettings: () => void
+  onSignOut?: () => void
 }) {
   return (
     <SidebarProfile name={profile.name.trim() || business} businessName={business} email={profile.email}
       color="#ff6b35" photo={profile.photo} collapsed={collapsed} className="koda-admin-light motion-reduce:animate-none">
       <DropdownMenuItem onSelect={onSettings}><Settings aria-hidden /> Configuración</DropdownMenuItem>
+      {onSignOut && <>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={onSignOut} className="cursor-pointer text-destructive"><LogOut aria-hidden /> Cerrar Sesión</DropdownMenuItem>
+      </>}
     </SidebarProfile>
   )
 }
@@ -107,12 +113,12 @@ export function MenuSidebar({ collapsed, onToggle, ...props }: NavigationProps &
         </Tooltip>
       </div>
       <NavigationLinks {...props} collapsed={collapsed} />
-      <div className="mt-auto shrink-0 border-t p-2"><ProfileMenu profile={props.profile} business={props.business} collapsed={collapsed} onSettings={() => props.onNavigate("settings")} /></div>
+      <div className="mt-auto shrink-0 border-t p-2"><ProfileMenu profile={props.profile} business={props.business} collapsed={collapsed} onSignOut={props.onSignOut} onSettings={() => props.onNavigate("settings")} /></div>
     </aside>
   )
 }
 
-function MobileNavigation({ section, business, profile, onNavigate }: NavigationProps) {
+function MobileNavigation({ section, business, profile, onNavigate, onSignOut }: NavigationProps) {
   const [open, setOpen] = useState(false)
 
   function navigate(next: MenuSection) {
@@ -149,12 +155,12 @@ function MobileNavigation({ section, business, profile, onNavigate }: Navigation
               <SheetDescription className="sr-only">Secciones de Koda Menu</SheetDescription>
             </div>
             <div className="overflow-y-auto">
-              <div className="flex items-center gap-4 border-b bg-card px-6 py-5">
+              <div className="flex flex-wrap items-center gap-4 border-b bg-card px-6 py-5">
                 <Avatar className="size-14 shadow">
                   {profile.photo ? <AvatarImage src={profile.photo} alt="" className="object-cover" /> : null}
                   <AvatarFallback className="bg-primary text-2xl font-bold text-primary-foreground">{business.charAt(0).toUpperCase()}</AvatarFallback>
                 </Avatar>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{profile.name.trim() || business}</p>
                   <p className="truncate text-sm text-muted-foreground">{profile.email}</p>
                 </div>
@@ -174,6 +180,12 @@ function MobileNavigation({ section, business, profile, onNavigate }: Navigation
                     </div>
                   </div>
                 ))}
+                {onSignOut && <div className="border-t pt-4">
+                  <Button type="button" variant="outline" className="w-full gap-2 border-destructive/30 text-destructive hover:bg-destructive/10"
+                    onClick={() => { setOpen(false); onSignOut() }}>
+                    <LogOut aria-hidden /> Cerrar Sesión
+                  </Button>
+                </div>}
               </div>
             </div>
           </SheetContent>

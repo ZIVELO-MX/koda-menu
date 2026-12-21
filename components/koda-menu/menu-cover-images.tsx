@@ -38,7 +38,7 @@ export function MenuCoverImages({ images, onChange, onBusyChange, logo = false }
 
   async function load(files: File[]) {
     const index = replaceIndex.current
-    if (!files.length) return
+    if (busy || !files.length) return
     setError("")
     if (index === null && files.length + images.length > limit) {
       setError(`Puedes agregar hasta ${limit} imágenes.`)
@@ -59,7 +59,7 @@ export function MenuCoverImages({ images, onChange, onBusyChange, logo = false }
 
   return (
     <div className="space-y-3">
-      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" tabIndex={-1}
+      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" aria-label={logo ? "Archivo del logo" : "Archivos del carrusel"} className="hidden" tabIndex={-1} disabled={busy}
         onChange={event => {
           const files = Array.from(event.currentTarget.files ?? [])
           event.currentTarget.value = ""

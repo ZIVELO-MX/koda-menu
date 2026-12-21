@@ -42,7 +42,7 @@ export function MenuQrPatternPicker({ value, onChange, color, businessIcon, cust
     { label: "Patrón propio", entries: [
       ["plain", "Solo color de marca"],
       ["custom", "Elegir ícono"],
-      ...(businessIcon ? [["business", "Ícono del negocio"]] : []),
+      ...(businessIcon ? [["business", "Ícono de la portada"]] : []),
     ] },
     { label: "Patrones de íconos", entries: Object.entries(NOMBRES_DE_TEMA) },
   ]

@@ -6,9 +6,9 @@ import Image from "next/image"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { getCoverVisibility, mxn, type Product, type PublishedMenu } from "@/lib/koda-menu/model"
+import { getCoverVisibility, menuPdfSource, mxn, type Product, type PublishedMenu } from "@/lib/koda-menu/model"
 
-import { PublicAnnouncement } from "./menu-announcement"
+import { PublicAnnouncement } from "./announcement-dialog"
 import { getCardIcon } from "@/lib/koda-menu/card-icons"
 import { MenuCoverPattern } from "./menu-cover-pattern"
 import { coverLogoCorners, resolveCoverIconShape } from "./menu-cover-shape"
@@ -21,15 +21,16 @@ const PdfMenu = dynamic(() => import("./pdf-menu"), {
 
 export function PhotoCarousel({ photos, name, contain }: { photos: string[]; name: string; contain?: boolean }) {
   const [selection, setSelection] = useState({ photos, index: 0 })
-  const swipeStart = useRef<{ x: number; y: number } | null>(null)
+  const swipeStart = useRef<{ id: number; x: number; y: number } | null>(null)
   const current = Math.min(selection.photos === photos ? selection.index : 0, photos.length - 1)
   const setIndex = (index: number) => setSelection({ photos, index })
   if (current < 0) return null
   return (
-    <div className="relative aspect-video touch-pan-y overflow-hidden rounded-xl bg-muted" role="group" aria-label={`Fotos de ${name}`}
+    <div className="relative aspect-video touch-pan-y touch-pinch-zoom overflow-hidden rounded-xl bg-muted" role="group" aria-label={`Fotos de ${name}`}
       onTouchStart={event => {
         const finger = event.touches[0]
-        swipeStart.current = event.touches.length === 1 ? { x: finger.clientX, y: finger.clientY } : null
+        swipeStart.current = event.touches.length === 1 && photos.length > 1
+          ? { id: finger.identifier, x: finger.clientX, y: finger.clientY } : null
       }}
       onTouchCancel={() => { swipeStart.current = null }}
       onTouchEnd={event => {
@@ -37,6 +38,7 @@ export function PhotoCarousel({ photos, name, contain }: { photos: string[]; nam
         swipeStart.current = null
         if (!start || photos.length < 2 || event.touches.length) return
         const finger = event.changedTouches[0]
+        if (finger.identifier !== start.id) return
         const x = finger.clientX - start.x
         const y = finger.clientY - start.y
         if (Math.abs(x) >= 40 && Math.abs(x) > Math.abs(y)) {
@@ -165,7 +167,13 @@ export function MenuCover({ menu, preview = false, compact = false }: {
   )
 }
 
-export function MenuView({ menu, publicView = false }: { menu: PublishedMenu; publicView?: boolean }) {
+export type MenuPdfPageImage = { src: string; width: number; height: number }
+
+export function MenuView({ menu, publicView = false, pdfPages }: {
+  menu: PublishedMenu
+  publicView?: boolean
+  pdfPages?: MenuPdfPageImage[]
+}) {
   const visibility = getCoverVisibility(menu)
   const accent = visibility.color ? menu.accent : undefined
   const patternMode = menu.coverMarkMode ?? (visibility.icon && !visibility.logo ? "icon" : "logo")
@@ -182,7 +190,17 @@ export function MenuView({ menu, publicView = false }: { menu: PublishedMenu; pu
         {menu.format === "digital"
           ? <DigitalMenu products={menu.products} accent={accent ?? "var(--border)"} />
           : <div className={`border-t py-3 @min-[560px]:p-8 ${patternLogo || patternIcon ? "px-3" : "px-1.5"}`}>
-            <PdfMenu key={menu.pdf.data} data={menu.pdf.data} gap={menu.gap} pageBorder={menu.pageBorder} pageRadius={menu.pageRadius} pageWidth={menu.pageWidth} format={menu.format} />
+            {pdfPages?.length && menu.format === "continuous" ? (
+              <section aria-label="Carta en PDF" className="mx-auto grid max-w-3xl" style={{ width: `${menu.pageWidth ?? 100}%`, gap: menu.gap }}>
+                {pdfPages.map(({ src, width, height }, index) => (
+                  <Image key={src} src={src} width={width} height={height} alt={`Página ${index + 1} del PDF de la carta`}
+                    unoptimized loading={index === 0 ? "eager" : "lazy"} className="block h-auto w-full border-border shadow-sm"
+                    style={{ borderWidth: menu.pageBorder ?? 1, borderRadius: menu.pageRadius ?? 4 }} />
+                ))}
+              </section>
+            ) : (
+              <PdfMenu key={menuPdfSource(menu.pdf)} data={menuPdfSource(menu.pdf)} gap={menu.gap} pageBorder={menu.pageBorder} pageRadius={menu.pageRadius} pageWidth={menu.pageWidth} format={menu.format} />
+            )}
           </div>}
       </div>
       {publicView ? (

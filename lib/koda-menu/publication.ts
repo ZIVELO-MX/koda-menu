@@ -20,7 +20,7 @@ export async function createPublicPath(menu: PublishedMenu) {
   if (blob.size > MAX_MENU_BYTES) return null
   const compressed = await new Response(blob.stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer()
   const payload = toBase64(new Uint8Array(compressed)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
-  return payload.length <= MAX_LINK ? `/menu/${menuSlug(menu.name)}#v1.${payload}` : null
+  return payload.length <= MAX_LINK ? `/m/${menuSlug(menu.name)}#v1.${payload}` : null
 }
 
 export async function readPublicHash(hash: string) {
