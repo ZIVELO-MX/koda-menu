@@ -21,7 +21,7 @@ import { MenuCoverLogo } from "./menu-cover-logo"
 const steps = [
   { id: "intro", etiqueta: "Intro", obligatorio: false },
   { id: "business", etiqueta: "Datos", obligatorio: true },
-  { id: "menu", etiqueta: "Carta", obligatorio: true },
+  { id: "menu", etiqueta: "Carta", obligatorio: false },
   { id: "source", etiqueta: "Cómo nos conociste", obligatorio: false },
   { id: "plan", etiqueta: "Plan", obligatorio: true },
 ] as const
@@ -57,7 +57,8 @@ export function MenuOnboarding({ businessId, businessName, brand, example, needs
   /** La cuenta Koda aún no tiene negocio: el paso Datos lo registra en Core. */
   registerBusiness?: boolean
   initialStep?: Step
-  onContinue?: (pdf: NonNullable<MenuDraft["pdf"]>) => void
+  /** `pdf` es null si se saltó el paso Carta. */
+  onContinue?: (pdf: MenuDraft["pdf"]) => void
 }) {
   const [step, setStep] = useState<Step>(initialStep)
   const [details, setDetails] = useState({ ownerName: "", name: "", category: "", iconName: "", logo: "" })
@@ -105,7 +106,7 @@ export function MenuOnboarding({ businessId, businessName, brand, example, needs
   }
 
   async function finish() {
-    if (!pdf || activating) return
+    if (activating) return
     if (needsActivation) {
       setActivating(true)
       setError("")
@@ -135,7 +136,7 @@ export function MenuOnboarding({ businessId, businessName, brand, example, needs
     if (onContinue) return onContinue(pdf)
     // En /onboarding: el panel en / toma la carta y abre el editor.
     try {
-      await saveOnboardingPdf(businessId, pdf)
+      if (pdf) await saveOnboardingPdf(businessId, pdf)
     } catch {
       // Si el navegador no deja guardarla, el panel abre sin la carta.
     }
@@ -188,7 +189,7 @@ export function MenuOnboarding({ businessId, businessName, brand, example, needs
               {missing.name && <p id="onboarding-business-error" className="text-xs text-destructive">Completa el nombre del negocio.</p>}
             </div>
             <fieldset aria-describedby={missing.category ? "onboarding-category-error" : undefined}
-              className={cn("space-y-4 rounded-xl transition-colors", missing.category && "bg-destructive/5 ring-2 ring-destructive ring-offset-4 ring-offset-background")}>
+              className="space-y-4">
               <legend className="text-sm font-medium">Categoría</legend>
               <div className="flex flex-wrap gap-2">
                 {categories.map(category => <button key={category} type="button" aria-pressed={details.category === category}
@@ -285,7 +286,7 @@ export function MenuOnboarding({ businessId, businessName, brand, example, needs
           {step === "plan" && <section className="mx-auto w-full max-w-md space-y-6">
             <header className="space-y-2 text-center">
               <h1 className="text-3xl font-bold tracking-tight">Activa tu plan de Menu</h1>
-              <p className="text-muted-foreground">Tu carta queda como borrador hasta que la publiques desde el panel.</p>
+              <p className="text-muted-foreground">{pdf ? "Tu carta queda como borrador hasta que la publiques desde el panel." : "Podrás subir tu carta desde el panel cuando quieras."}</p>
             </header>
             <Card className="gap-5 rounded-2xl border-2 border-primary shadow-none">
               <CardHeader>
@@ -315,7 +316,11 @@ export function MenuOnboarding({ businessId, businessName, brand, example, needs
             {step === "business" && (registerBusiness
               ? <Button disabled={saving} onClick={() => void saveBusiness()}>{saving ? "Guardando…" : "Continuar"} <ArrowRight aria-hidden /></Button>
               : <Button onClick={() => goTo("menu")}>Continuar <ArrowRight aria-hidden /></Button>)}
-            {step === "menu" && <Button disabled={!pdf} onClick={() => goTo("source")}>Continuar <ArrowRight aria-hidden /></Button>}
+            {/* La carta se puede subir después desde el panel. */}
+            {step === "menu" && <>
+              <Button variant="outline" onClick={() => { setPdf(null); goTo("source") }}>Saltar</Button>
+              <Button disabled={!pdf} onClick={() => goTo("source")}>Continuar <ArrowRight aria-hidden /></Button>
+            </>}
             {step === "source" && <>
               <Button variant="outline" onClick={() => { setSource(""); goTo("plan") }}>Saltar</Button>
               <Button disabled={!source} onClick={() => goTo("plan")}>Continuar <ArrowRight aria-hidden /></Button>

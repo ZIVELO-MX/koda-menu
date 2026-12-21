@@ -81,7 +81,7 @@ export function MenuWorkspace({ examples, development, onboarding, onboardingExa
   const demoPath = newDraft || sharedBusiness ? undefined
     : example.id === demoBusinessId ? demoUrl : `/m/${example.id}`
   if (showOnboarding) return <MenuOnboarding businessId={example.id} businessName={example.draft.name} brand={sharedBusiness} example={onboardingExample} needsActivation={needsActivation} initialStep={onboardingStep} onContinue={pdf => {
-    startDraft(pdf)
+    if (pdf) startDraft(pdf)
     setShowOnboarding(false)
   }} />
 
@@ -409,7 +409,7 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
               onManageAnnouncements={() => navigate("announcements")} onEditContent={() => openMenuTab("content")}
               publication={publication} onPublication={() => openMenuTab("publish")} onCopy={copyLink} />
           ) : section === "qr" ? (
-            <MenuQrSection business={business} iconName={draft.coverMark} markMode={draft.coverMarkMode}
+            <MenuQrSection business={business} iconName={draft.coverMark}
               logoShape={draft.coverMarkShape} iconShape={resolveCoverIconShape(draft.coverIconShape)} href={publication.href} onPublication={() => openMenuTab("publish")} />
           ) : section === "settings" ? <MenuSettings business={business} profile={profile} onBusiness={updateBusiness}
             onProfile={patch => setProfile(current => ({ ...current, ...patch }))} /> : section === "announcements" ? (

@@ -20,10 +20,9 @@ import { MenuQrPatternPicker } from "./menu-qr-pattern-picker"
 
 import { MenuQrElementOrder, type QrDropTarget } from "./menu-qr-element-order"
 
-export function MenuQrSection({ business, iconName, markMode, logoShape, iconShape, href, onPublication }: {
+export function MenuQrSection({ business, iconName, logoShape, iconShape, href, onPublication }: {
   business: MenuBusiness
   iconName?: string
-  markMode?: "logo" | "icon"
   logoShape?: CoverLogoShape
   iconShape?: MarkShape
   href?: string
@@ -45,8 +44,8 @@ export function MenuQrSection({ business, iconName, markMode, logoShape, iconSha
   const [spacingMode, setSpacingMode] = useState<QrSpacingMode>("inside")
   const [qrOptionsOpen, setQrOptionsOpen] = useState(false)
   const [plate, setPlate] = useState(true)
-  const centerMark = useMenuQrMark(business.logoUrl, iconName, undefined, undefined, iconShape)
-  const titleMark = useMenuQrMark(business.logoUrl, iconName, markMode, logoShape, iconShape)
+  const centerMark = useMenuQrMark(business.logoUrl, iconName, undefined, iconShape)
+  const titleMark = useMenuQrMark(business.logoUrl, iconName, logoShape, iconShape)
   const logoBusy = centerMark.busy || titleMark.busy
   const [file, setFile] = useState<QrFileFormat>("png")
   const [busy, setBusy] = useState(false)
