@@ -64,16 +64,15 @@ contraseña definida (`lib/koda-core/local-demo.ts`).
 **Menu y Fidelity en local son independientes.** Cada producto levanta su
 propio Core simulado: el de Fidelity (`koda-fidelity-core-mock`, puerto 3100)
 y el de Menu (`koda-menu-core-mock`, puerto 3101). Una cuenta creada en uno
-no existe en el otro. Que Fidelity reconozca una cuenta Koda creada en Menu
-queda para las pruebas de integración con Core real.
+no existe en el otro. Que Fidelity reconozca una cuenta Koda creada en Menu, y
+al revés, queda pendiente y fuera de v0.1.0.
 
 ### Remoto
 
 El entorno desplegado es el panel en https://app.menu.holakoda.com y las
-cartas públicas en https://menu.holakoda.com/m/<slug>, con Core real. Ahí se
-validan la identidad compartida, los permisos y el reconocimiento de la
-cuenta entre Menu y Fidelity. Las pruebas de seguridad las revisa Raúl
-aparte.
+cartas públicas en https://menu.holakoda.com/m/<slug>, con Core real.
+`pnpm remote:check` solo comprueba que el despliegue responda. Las pruebas y
+la revisión de seguridad las lleva Raúl.
 
 ### `pnpm dev`
 

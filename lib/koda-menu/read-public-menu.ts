@@ -3,7 +3,7 @@ import { loadExamplePublication } from "./examples"
 import { managedSlugPattern } from "./managed-publication"
 import { publicationStore, readPublication, readPublicSlug } from "./publication-store"
 
-export async function readPublicMenu(slug: string, legacy = false) {
+export async function readPublicMenu(slug: string) {
   const store = publicationStore()
   const direct = managedSlugPattern.test(slug)
   const target = direct ? slug : store && await readPublicSlug(store, slug)
@@ -14,7 +14,8 @@ export async function readPublicMenu(slug: string, legacy = false) {
   }
 
   const example = await loadExamplePublication(slug)
-  // Legacy self-contained links can only be resolved after reading the browser fragment.
-  if (!example && !legacy) notFound()
+  // Sin almacenamiento, los enlaces autocontenidos (`/m/<slug>#v1.…`) solo se
+  // resuelven al leer el fragmento en el navegador.
+  if (!example && store) notFound()
   return { key: slug, example }
 }

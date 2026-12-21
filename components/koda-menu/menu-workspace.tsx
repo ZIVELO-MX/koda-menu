@@ -79,7 +79,7 @@ export function MenuWorkspace({ examples, development, onboarding, onboardingExa
   }, [sharedId])
 
   const demoPath = newDraft || sharedBusiness ? undefined
-    : example.id === demoBusinessId ? demoUrl : `/menu/${example.id}`
+    : example.id === demoBusinessId ? demoUrl : `/m/${example.id}`
   if (showOnboarding) return <MenuOnboarding businessId={example.id} businessName={example.draft.name} brand={sharedBusiness} example={onboardingExample} needsActivation={needsActivation} initialStep={onboardingStep} onContinue={pdf => {
     startDraft(pdf)
     setShowOnboarding(false)

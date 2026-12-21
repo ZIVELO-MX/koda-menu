@@ -17,11 +17,11 @@ Sin almacenamiento configurado, la administración usa perfiles de prueba y enla
 
 ### Modo local
 
-`pnpm local:dev` abre el panel en `http://localhost:3001` con datos que se conservan, y `pnpm local:dev --core-mock` agrega el Koda Core simulado con los perfiles **Demos** (Negocio y Onboarding). Los detalles están en [el entorno de desarrollo](docs/development-environment.md).
+`pnpm local:dev` abre el panel en `http://localhost:3001` con datos que se conservan, y `pnpm local:dev --core-mock` agrega el Koda Core simulado con los perfiles **Demos** (Negocio y Onboarding). Los detalles están en [el entorno de desarrollo](docs/development-environment.md). `pnpm remote:check` comprueba que el despliegue responda. Las variables están en [variables de control](docs/variables-de-control.md).
 
 ## Publicación persistente
 
-Para probar la persistencia en desarrollo, define `KODA_MENU_LOCAL_STORE` con una ruta absoluta a un directorio dedicado y ejecuta `pnpm dev`. La demo local conserva el registro publicado y los archivos al recargar. El QR apunta a la misma ruta `/m/m-…` al reemplazar el PDF. Abre esa ruta desde un perfil de navegador independiente para comprobar la pausa y la reactivación. Las rutas `/menu/m-…` ya compartidas siguen consultando el mismo registro.
+Para probar la persistencia en desarrollo, define `KODA_MENU_LOCAL_STORE` con una ruta absoluta a un directorio dedicado y ejecuta `pnpm dev`. La demo local conserva el registro publicado y los archivos al recargar. El QR apunta a la misma ruta `/m/m-…` al reemplazar el PDF. Abre esa ruta desde un perfil de navegador independiente para comprobar la pausa y la reactivación.
 
 La plantilla [de almacenamiento](infra/menu-storage.yml) prepara un bucket privado y una distribución CloudFront con OAC. Para un entorno AWS, configura estos valores en el servidor:
 
