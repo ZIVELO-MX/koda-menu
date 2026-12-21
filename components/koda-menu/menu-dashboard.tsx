@@ -36,8 +36,8 @@ export function MenuDashboard({ pdf, announcement, showAnnouncements, onToggleAn
           <CardContent>
             {pdf ? <MenuPdfSummary key={menuPdfSource(pdf)} pdf={pdf} /> : (
               <div className="space-y-3">
-                <p className="text-sm text-muted-foreground">Aún no has cargado la carta.</p>
-                <Button variant="outline" onClick={onEditContent}>Subir PDF</Button>
+                <p className="text-sm text-muted-foreground">Sube el PDF de tu negocio para preparar la carta que verán tus clientes.</p>
+                <Button onClick={onEditContent}>Subir primera carta</Button>
               </div>
             )}
           </CardContent>

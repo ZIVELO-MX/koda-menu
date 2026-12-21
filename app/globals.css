@@ -46,7 +46,6 @@
 .koda-admin-light {
   color: var(--foreground);
   color-scheme: light;
-  --primary-foreground: #1C1B17;
 }
 
 .dark {
@@ -56,8 +55,8 @@
   --card-foreground: #FAFAF7;
   --popover: #1A1814;
   --popover-foreground: #FAFAF7;
-  --primary: #FF7A47;
-  --primary-foreground: #0D0C0A;
+  --primary: #FF6B35;
+  --primary-foreground: #FFFFFF;
   --secondary: #221F1A;
   --secondary-foreground: #FAFAF7;
   --muted: #221F1A;
@@ -76,8 +75,8 @@
   --chart-5: oklch(0.769 0.188 70.08);
   --sidebar: #1A1814;
   --sidebar-foreground: #FAFAF7;
-  --sidebar-primary: #FF7A47;
-  --sidebar-primary-foreground: #0D0C0A;
+  --sidebar-primary: #FF6B35;
+  --sidebar-primary-foreground: #FFFFFF;
   --sidebar-accent: #2A1810;
   --sidebar-accent-foreground: #FFE1CF;
   --sidebar-border: #2F2B25;
@@ -96,8 +95,8 @@
   --card-foreground: oklch(0.25 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.25 0 0);
-  --primary: oklch(0.705 0.191 41.116);
-  --primary-foreground: oklch(1 0 0);
+  --primary: #FF6B35;
+  --primary-foreground: #FFFFFF;
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.25 0 0);
   --muted: oklch(0.96 0 0);
@@ -116,8 +115,8 @@
   --chart-5: oklch(0.769 0.188 70.08);
   --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.25 0 0);
-  --sidebar-primary: oklch(0.705 0.191 41.116);
-  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-primary: #FF6B35;
+  --sidebar-primary-foreground: #FFFFFF;
   --sidebar-accent: oklch(0.97 0.01 60);
   --sidebar-accent-foreground: oklch(0.25 0 0);
   --sidebar-border: oklch(0.94 0 0);

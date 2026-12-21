@@ -60,6 +60,8 @@ export function isAnnouncementInDateRange({ startsOn, endsOn }: Pick<MenuAnnounc
 export type MenuBusiness = {
   id: string
   name: string
+  category?: string
+  iconName?: string
   brandColor: string
   logoUrl: string | null
 }

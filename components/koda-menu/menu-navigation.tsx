@@ -155,7 +155,7 @@ function MobileNavigation({ section, business, profile, onNavigate, onSignOut }:
               <SheetDescription className="sr-only">Secciones de Koda Menu</SheetDescription>
             </div>
             <div className="overflow-y-auto">
-              <div className="flex items-center gap-4 border-b bg-card px-6 py-5">
+              <div className="flex flex-wrap items-center gap-4 border-b bg-card px-6 py-5">
                 <Avatar className="size-14 shadow">
                   {profile.photo ? <AvatarImage src={profile.photo} alt="" className="object-cover" /> : null}
                   <AvatarFallback className="bg-primary text-2xl font-bold text-primary-foreground">{business.charAt(0).toUpperCase()}</AvatarFallback>

@@ -3,10 +3,8 @@ import path from "node:path"
 import { getPublication, type MenuDraft } from "./model"
 import { demoBusinessId, demoMenuSlug } from "./urls"
 
-const demoName = "Café El Patio"
-
 const digital: MenuDraft = {
-  format: "digital", name: demoName, intro: "Café, pan dulce y cocina de temporada.", accent: "#a44a29",
+  format: "digital", name: "Café Hola Koda", intro: "Café, pan dulce y cocina de temporada.", accent: "#a44a29",
   pdf: null, gap: 16, gallery: ["/koda-menu/tacos.webp", "/koda-menu/ensalada.webp"],
   products: [
     { id: "tacos", name: "Tacos de la casa", category: "De la cocina", description: "Tres tacos con cebolla morada, cilantro fresco y salsa tatemada.", price: 145, photos: ["/koda-menu/tacos.webp", "/koda-menu/ensalada.webp"], photoStyle: "cover" },

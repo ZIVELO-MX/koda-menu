@@ -4,7 +4,9 @@ import { coreFetch, directAuthEnabled } from "@/lib/koda-core/server"
 import { panelOrigin } from "@/lib/koda-menu/origins"
 import { pdfPublicationSchema } from "@/lib/koda-menu/model"
 import { InvalidPublication, storePublicationMedia } from "@/lib/koda-menu/publication-media"
-import { createPdfUpload, PublicationConflict, publicationSlug, publicationStore, readPublication, writePublication } from "@/lib/koda-menu/publication-store"
+import { createPdfUpload, PublicationConflict, PublicSlugConflict, publicationSlug, publicationStore, readPublication, reservePublicSlug, writePublication } from "@/lib/koda-menu/publication-store"
+
+import { isPublicSlug } from "@/lib/koda-menu/urls"
 
 const uploadedPdfSchema = z.object({ name: z.string().max(255), uploadId: z.uuid() })
 const publicationInputSchema = pdfPublicationSchema.extend({
@@ -12,7 +14,7 @@ const publicationInputSchema = pdfPublicationSchema.extend({
 })
 
 const changeSchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("publish"), version: z.uuid().nullable(), menu: publicationInputSchema }),
+  z.object({ action: z.literal("publish"), version: z.uuid().nullable(), publicSlug: z.string().refine(isPublicSlug).optional(), menu: publicationInputSchema }),
   z.object({ action: z.literal("upload-pdf") }),
   z.object({ action: z.literal("availability"), version: z.uuid(), paused: z.boolean() }),
 ])
@@ -51,7 +53,8 @@ async function canPublish(businessId: string, local: boolean) {
   if (reply.status === 401 || reply.status === 403) return false
   if (!reply.ok) throw new Error("Core no está disponible.")
   const { businesses }: { businesses: { id: string; role: string; products: string[] }[] } = await reply.json()
-  return businesses.some(business => business.id === businessId && business.role === "admin" && business.products.includes("menu"))
+  const [business] = businesses
+  return businesses.length === 1 && business.id === businessId && business.role === "admin" && business.products.includes("menu")
 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ businessId: string }> }) {
@@ -72,16 +75,19 @@ export async function POST(request: Request, { params }: { params: Promise<{ bus
     }
     const current = await readPublication(store, slug)
     if ((current?.record.version ?? null) !== change.version) throw new PublicationConflict()
+    const address = current?.record.publicSlug ?? (change.action === "publish" ? change.publicSlug : undefined)
     const record = change.action === "availability" && current
       ? { ...current.record, paused: change.paused, version: randomUUID() }
       : change.action === "publish"
-        ? { slug, version: randomUUID(), paused: current?.record.paused ?? false,
+        ? { slug, publicSlug: address, version: randomUUID(), paused: current?.record.paused ?? false,
             menu: await storePublicationMedia(store, slug, change.menu, current?.record.menu) }
         : null
     if (!record) return error("Publica la carta antes de cambiar su disponibilidad.", 404)
+    if (change.action === "publish" && address && !current?.record.publicSlug) await reservePublicSlug(store, address, slug)
     await writePublication(store, record, current?.tag)
     return Response.json(record, { headers: noStore })
   } catch (cause) {
+    if (cause instanceof PublicSlugConflict) return Response.json({ error: cause.message, field: "publicSlug" }, { status: 409, headers: noStore })
     if (cause instanceof PublicationConflict) return error(cause.message, 409)
     if (cause instanceof InvalidPublication) return error(cause.message, 400)
     if (cause instanceof z.ZodError || cause instanceof SyntaxError) return error("Revisa los datos de la carta antes de publicar.", 400)

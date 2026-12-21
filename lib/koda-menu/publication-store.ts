@@ -1,8 +1,9 @@
 import { createHash, randomUUID } from "node:crypto"
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs"
+import { linkSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs"
 import { dirname, isAbsolute, join } from "node:path"
 import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3"
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post"
+import { isPublicSlug, isReservedPublicSlug } from "./urls"
 import { MAX_PDF_SIZE } from "./model"
 import { managedFilePattern, managedSlugPattern, type ManagedPublication } from "./managed-publication"
 
@@ -66,6 +67,58 @@ export async function readPublication(store: Store, slug: string) {
   } catch (error) {
     if (!(error instanceof Error && error.name === "NoSuchKey")) throw error
   }
+}
+
+export class PublicSlugConflict extends Error {
+  constructor() {
+    super("Esta liga ya está ocupada. Cambia el nombre para continuar.")
+  }
+}
+
+export async function readPublicSlug(store: Store, value: string) {
+  if (!isPublicSlug(value) || isReservedPublicSlug(value)) return
+  const key = `publications/aliases/${value}.txt`
+  let target: string | undefined
+  if ("directory" in store) {
+    target = localRead(store.directory, key)?.toString("utf8")
+  } else {
+    try {
+      const { Body } = await s3().send(new GetObjectCommand({ Bucket: store.bucket, Key: key }))
+      target = await Body?.transformToString()
+    } catch (error) {
+      if (!(error instanceof Error && error.name === "NoSuchKey")) throw error
+    }
+  }
+  return target && managedSlugPattern.test(target) ? target : undefined
+}
+
+export async function reservePublicSlug(store: Store, value: string, target: string) {
+  if (!isPublicSlug(value) || isReservedPublicSlug(value)) throw new PublicSlugConflict()
+  const key = `publications/aliases/${value}.txt`
+  if ("directory" in store) {
+    const path = join(store.directory, key)
+    const temporary = path + "." + randomUUID()
+    mkdirSync(dirname(path), { recursive: true })
+    writeFileSync(temporary, target, { flag: "wx" })
+    try {
+      linkSync(temporary, path)
+      return
+    } catch (error) {
+      if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error
+    } finally {
+      unlinkSync(temporary)
+    }
+  } else {
+    try {
+      await s3().send(new PutObjectCommand({
+        Bucket: store.bucket, Key: key, Body: target, ContentType: "text/plain", CacheControl: "no-store", IfNoneMatch: "*",
+      }))
+      return
+    } catch (error) {
+      if (!(error instanceof Error && ["PreconditionFailed", "ConditionalRequestConflict"].includes(error.name))) throw error
+    }
+  }
+  if (await readPublicSlug(store, value) !== target) throw new PublicSlugConflict()
 }
 
 export class PublicationConflict extends Error {

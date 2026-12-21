@@ -8,6 +8,7 @@ const sessionNames = new Set([
 
 export function directAuthEnabled() {
   return process.env.KODA_MENU_DIRECT_AUTH === "true" || Boolean(process.env.KODA_CORE_URL)
+    || (process.env.NODE_ENV === "production" && Boolean(panelOrigin()))
 }
 
 export async function coreFetch(path: string, method = "GET", body?: object) {
@@ -19,7 +20,7 @@ export async function coreFetch(path: string, method = "GET", body?: object) {
   const cookie = jar.getAll().filter(item => sessionNames.has(item.name))
     .map(item => `${item.name}=${encodeURIComponent(item.value)}`).join("; ")
   const headers = new Headers({ Origin: origin })
-  if (cookie && path !== "/v1/session/login") headers.set("Cookie", cookie)
+  if (cookie && !["/v1/session/login", "/v1/session/signup"].includes(path)) headers.set("Cookie", cookie)
   if (body) headers.set("Content-Type", "application/json")
   try {
     return await fetch(new URL(path, core), {

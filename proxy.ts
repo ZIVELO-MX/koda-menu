@@ -12,5 +12,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/koda-menu", "/api/koda-core/:path*", "/api/koda-menu/publications/:path*"],
+  matcher: ["/", "/onboarding", "/login", "/signup", "/api/koda-core/:path*", "/api/koda-menu/publications/:path*"],
 }

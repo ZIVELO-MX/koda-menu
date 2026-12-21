@@ -32,10 +32,16 @@ El borrador actual usa `accent` para el color de la carta. Si la carta sigue **C
 
 - **Identidad Koda** valida la sesión. **Negocios y acceso**, en Core, administra el perfil compartido y valida la membresía y el permiso para usar o activar cada producto. **Menu y Fidelity** consultan ese perfil y cada uno decide cómo continuar su propio onboarding.
 - En el primer acceso a Menu, el usuario crea su cuenta si es nuevo o confirma la existente con **Continuar con mi cuenta Koda**. Si ya tiene un negocio autorizado con perfil completo, omite el formulario del negocio y llega a **Subir PDF**. La misma regla aplica al abrir Fidelity con un negocio registrado desde Menu.
-- Si existen varios negocios autorizados, el usuario elige uno dentro de los derechos del plan. Si falta un dato obligatorio, se pide solo ese dato. Si se confirma que la cuenta no tiene un negocio asociado, sigue el alta habitual. El nombre identifica al negocio en el alta. El color y el logotipo existentes se reutilizan cuando están disponibles.
+- Cada cuenta de Koda Menu está asociada a un solo negocio, como administrador o invitado. Si Core devuelve más de una membresía, se solicita corregir la vinculación. Si falta un dato obligatorio, se pide solo ese dato. Si se confirma que la cuenta no tiene un negocio asociado, sigue el alta habitual. El nombre identifica al negocio en el alta. El color y el logotipo existentes se reutilizan cuando están disponibles.
 - Si la sesión venció, se solicita iniciar sesión. Si falla la comprobación de acceso o la vinculación del negocio, se detiene el alta y se muestra «No pudimos completar el alta en Koda Menu. Contacta a soporte@zivelo.dev».
 
 **Escenarios para el POC.** Probar Fidelity → Menu y Menu → Fidelity con un perfil completo, una sesión vencida, una cuenta sin permiso y dos negocios aislados. Comprobar que se reutiliza el mismo ID de negocio, que el alta no genera duplicados y que el QR conserva la versión publicada hasta la siguiente publicación.
+
+**Koda Core en local y en remoto.** En local, `pnpm local:dev --core-mock` levanta un Core simulado propio de Menu, con los perfiles Negocio y Onboarding ([entorno de desarrollo](development-environment.md)). Los Core simulados de Menu y de Fidelity son independientes: una cuenta creada en uno no existe en el otro. Por eso el recorrido «crear la cuenta en Menu y que Fidelity la reconozca» no se prueba en local y queda para las pruebas de integración con Core real. En remoto se valida con Core real; las pruebas de seguridad las revisa Raúl aparte.
+
+**Onboarding con cuenta Koda.** Vive en `/onboarding`, como en Fidelity. El panel en `/` redirige ahí al administrador cuya cuenta no tiene negocio o cuyo negocio aún no tiene Menu activo. Los pasos son Intro, Datos («Tu negocio»: tu nombre, nombre del negocio, categoría e ícono o logo opcional), Carta, Cómo nos conociste y Plan. Si la cuenta ya tiene un negocio, Datos solo lo muestra. El PDF subido pasa al panel por IndexedDB del navegador y abre en el editor como borrador. **Pendiente:** confirmar que `POST /v1/businesses` del Core real acepta `ownerName` y `logo`; hoy solo lo acepta el Core simulado.
+
+**Confirmación de correo.** Queda pendiente. El Core simulado da por confirmada cada cuenta nueva. Con Core real, la regla sale de la configuración de identidad que comparte con Fidelity: en Fidelity 1.3.0 el entorno `production` no pide confirmar el correo y los demás sí.
 
 Fuente de campos: `prisma/schema.prisma` y `app/api/onboarding/route.ts` de Koda Fidelity. El mapeo de identificadores existentes se valida en el POC.
 
@@ -43,9 +49,15 @@ Fuente de campos: `prisma/schema.prisma` y `app/api/onboarding/route.ts` de Koda
 
 Usar la variante `default` del componente compartido `Button` para acciones principales como **Publicar carta**, **Nuevo anuncio**, **Guardar cambios** y **Ver carta**. El fondo usa el naranja Koda original del tema (`#FF6B35` en el panel claro) y el texto y los iconos son blancos. Al pasar el cursor, el fondo conserva el mismo color al 90 % de opacidad. La variante conserva un anillo de foco visible y reduce su opacidad cuando está deshabilitada. Usar variantes de contorno, secundarias o de enlace para las acciones complementarias.
 
+## Entrada al panel
+
+En el dominio del panel, `/` envía a `/login` cuando Core confirma que la sesión está ausente o vencida. Desde `/signup` se puede registrar una cuenta en el mismo proveedor que usa Fidelity. Después de confirmar su correo e iniciar sesión, quien todavía no tiene negocio puede crearlo en Core. Si la cuenta ya tiene uno, se reutiliza. Al iniciar sesión en Fidelity con la misma cuenta, Fidelity vincula su registro local al mismo ID de negocio en Core.
+
+El Panel abre directamente para el negocio vinculado cuando ya activó Menu. Si aún no lo activó, el administrador pasa por el onboarding de pantalla completa: confirma el negocio, carga el PDF junto a la carta de ejemplo, responde de forma opcional cómo conoció Menu y continúa con Menu Gratis. La activación se realiza al confirmar el plan gratis, sin cobros ni datos de pago. La respuesta opcional queda en el navegador. El PDF recién cargado se abre como borrador en Diseño. El menú de cuenta del panel permite cerrar sesión.
+
 ## Estado de la demo local
 
-Con `pnpm dev`, `/koda-menu` abre el Panel. **Demos** cambia entre Café El Patio y Casa Maguey. Cada negocio tiene su propio perfil mock y su propia carta PDF. Los dos perfiles y sus portadas usan el terracota de las cartas de ejemplo (`#A44A29`). Café El Patio incluye anuncios de prueba y Casa Maguey recupera su carta con fotografías y comienza sin anuncios. En desarrollo, `/koda-menu?onboarding=1` permite probar la carga inicial desde cero.
+Con `pnpm dev`, `/` abre el Panel de ejemplo. **Demos** incluye Café Hola Koda y Casa Maguey. Cada negocio tiene su propio perfil y su propia carta PDF. En desarrollo, `/?onboarding=1` permite probar la configuración inicial desde cero.
 
 | Área | Implementado en la demo |
 | --- | --- |
@@ -53,7 +65,7 @@ Con `pnpm dev`, `/koda-menu` abre el Panel. **Demos** cambia entre Café El Pati
 | Contenido | Miniatura de la primera página, nombre, peso, número de páginas y fecha de actualización. Carga por archivo o arrastre. Reemplazo, descarga y eliminación desde el menú contextual. |
 | Diseño | Visualización del PDF y configuración modular de portada, con vista previa en móvil o escritorio. Los cambios de portada se guardan en el borrador antes de publicar. |
 | Configuración | «Mostrar anuncios» comparte estado con el Panel y Contenido. Al apagar el interruptor se oculta el anuncio de la carta. La configuración de cada anuncio se conserva. |
-| Anuncios | Lista con filtros Todos, Activos e Inactivos, miniaturas, vigencia y acciones por fila. Alta y edición mediante panel lateral con imagen, texto, precios opcionales, enlace HTTPS y fechas. Café El Patio incluye tres anuncios, uno activo. Todos, Activos e Inactivos comparten el mismo estado vacío de shadcn **Empty**. En Casa Maguey, las tres pestañas invitan a crear el primer anuncio desde **Nuevo anuncio**. Si el negocio tiene anuncios y un filtro no devuelve resultados, se sugiere cambiar el filtro. |
+| Anuncios | Lista con filtros Todos, Activos e Inactivos, miniaturas, vigencia y acciones por fila. Alta y edición mediante panel lateral con imagen, texto, precios opcionales, enlace HTTPS y fechas. Café Hola Koda incluye un anuncio de ejemplo. Todos, Activos e Inactivos comparten el mismo estado vacío de shadcn **Empty**. En Casa Maguey, las tres pestañas invitan a crear el primer anuncio desde **Nuevo anuncio**. Si el negocio tiene anuncios y un filtro no devuelve resultados, se sugiere cambiar el filtro. |
 | Código QR | Sección de Operación con formatos impresos, vista previa, fondo, orden, identidad y exportación. Los ajustes de la pieza son temporales. |
 | Publicación | Vista previa del borrador y de la revisión publicada. Enlace autocontenido con acciones para abrir y copiar. La pausa y la reactivación se prueban en el mismo navegador. |
 | Perfil | Nombre, logotipo, color e ID de negocio con la estructura de Fidelity. Los datos del negocio y los cambios de la administración viven en memoria. |
@@ -102,9 +114,19 @@ El tamaño de la carta controla el ancho del visor como porcentaje del espacio d
 | `https://menu.holakoda.com/` | Landing pública con el botón **Ver menú de prueba**. |
 | `https://menu.holakoda.com/m/{slug}` | Visor sin sesión. Consulta por slug la disponibilidad y la revisión vigente de la carta. |
 
-El código de Menu admite un despliegue de Next.js para los dos hosts. La raíz selecciona el panel o la landing según el host. El visor consulta el registro existente en cada visita, con su revisión activa y su disponibilidad. El slug `m-…` sigue derivándose del ID de Core, así que editar el nombre, el PDF o el anuncio conserva la URL. El enlace y el QR del panel usan `KODA_MENU_PUBLIC_ORIGIN`. Los enlaces existentes `/menu/m-…` leen el mismo registro y siguen mostrando la revisión vigente y la pausa en ambos hosts. `/menu/{slug}#v1.…` conserva el visor de enlaces autocontenidos. Si se cambia el front door, conservar la ruta y el host de cualquier URL ya compartida.
+El código de Menu admite un despliegue de Next.js para los dos hosts. La raíz sirve el panel en el host de administración. La landing vive en un despliegue aparte y las cartas se sirven por sus rutas públicas. El visor consulta el registro existente en cada visita, con su revisión activa y su disponibilidad. El identificador interno `m-…` sigue derivándose del ID de Core. Las ligas con nombre resuelven al mismo registro y las rutas anteriores siguen abriendo la carta. El enlace y el QR del panel usan `KODA_MENU_PUBLIC_ORIGIN`. Los enlaces existentes `/menu/m-…` leen el mismo registro y siguen mostrando la revisión vigente y la pausa en ambos hosts. `/menu/{slug}#v1.…` conserva el visor de enlaces autocontenidos. Si se cambia el front door, conservar la ruta y el host de cualquier URL ya compartida.
 
-El botón **Ver menú de prueba** y el QR de la landing comparten el destino [Café Hola Koda](https://menu.holakoda.com/m/cafe-hola-koda). La demo empacada muestra un encabezado con una mano saludando, fotos de café y pan, fondo de patrón con el ícono, naranja Koda `#FF6B35`, hojas redondeadas de 20 px y separación de 24 px. El PDF de 147 KiB contiene cuatro hojas numeradas: Café, Panadería, Dale estilo a tu carta y Publica tu primera carta. El anuncio de americano con concha se muestra una vez por sesión.
+La carta de referencia es [Café Hola Koda](https://menu.holakoda.com/m/cafe-hola-koda). La demo empacada muestra un encabezado con una mano saludando, fotos de café y pan, fondo de patrón con el ícono, naranja Koda `#FF6B35`, hojas redondeadas de 20 px y separación de 24 px. El PDF de 147 KiB contiene cuatro hojas numeradas: Café, Panadería, Dale estilo a tu carta y Publica tu primera carta. El anuncio de americano con concha se muestra una vez por sesión.
+
+### URL pública con el nombre del negocio
+
+En **Publicación**, se propone una dirección editable a partir del nombre del negocio. Por ejemplo, «Café Hola Koda» se convierte en `cafe-hola-koda` y se muestra como `menu.holakoda.com/m/cafe-hola-koda`. Normalizar el nombre a minúsculas, sin acentos y con guiones. El administrador puede confirmar esa dirección si está disponible o editarla antes de publicar.
+
+Si la dirección pertenece a otro negocio o está reservada, mostrar junto al campo «Esta liga ya está ocupada. Cambia el nombre para continuar». El administrador elige y escribe la alternativa manualmente. El sistema conserva lo que escribió y vuelve a comprobar disponibilidad al confirmar. La reserva debe ser única en el servidor, incluso cuando dos negocios confirman al mismo tiempo. La ruta de ejemplo `cafe-hola-koda` ya existe y debe quedar reservada para Café Hola Koda.
+
+El nombre público se vincula al ID interno del negocio. Reemplazar el PDF, editar el nombre que aparece en la carta o pausar y reactivar conserva la liga reservada. El panel y las exportaciones de QR usan la URL pública confirmada.
+
+Durante el piloto sin clientes reales se permite retirar las rutas anteriores que se hayan usado exclusivamente para pruebas. Un QR ya impreso conserva su destino original y puede dejar de abrir la carta si se retira esa ruta. Al cambiarla, se vuelve a generar el QR y se sustituyen las piezas de prueba. Antes de retirar una ruta, identificar si pertenece a una demo compartida o a un negocio real y conservarla en esos casos.
 
 ### Orígenes y distribución
 

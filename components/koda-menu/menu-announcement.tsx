@@ -191,19 +191,19 @@ export function MenuAnnouncementSettings({ announcements, onChange }: {
               </div>
               {photoBusy ? <p role="status" className="text-sm text-muted-foreground">Preparando imagen…</p> : null}
               <MenuField label="Título (opcional)">
-                {id => <Input id={id} maxLength={80} value={editing.title} onChange={event => setEditing({ ...editing, title: event.currentTarget.value })} />}
+                {id => <Input id={id} maxLength={80} placeholder="Ej. Café y concha" value={editing.title} onChange={event => setEditing({ ...editing, title: event.currentTarget.value })} />}
               </MenuField>
               <MenuField label="Descripción (opcional)">
-                {id => <Textarea id={id} maxLength={240} value={editing.description} onChange={event => setEditing({ ...editing, description: event.currentTarget.value })} />}
+                {id => <Textarea id={id} maxLength={240} placeholder="Describe la promoción o novedad" value={editing.description} onChange={event => setEditing({ ...editing, description: event.currentTarget.value })} />}
               </MenuField>
               <div className="text-right text-xs text-muted-foreground">{editing.description.length} / 240</div>
               <div className="grid grid-cols-2 gap-3">
                 <MenuField label="Precio promocional (opcional)">
-                  {id => <Input id={id} type="number" min={0} max={999999} step="0.01" value={editing.price ?? ""}
+                  {id => <Input id={id} type="number" min={0} max={999999} step="0.01" placeholder="69.00" value={editing.price ?? ""}
                     onChange={event => setEditing({ ...editing, price: event.currentTarget.value === "" ? undefined : event.currentTarget.valueAsNumber })} />}
                 </MenuField>
                 <MenuField label="Precio anterior (opcional)">
-                  {id => <Input id={id} type="number" min={0} max={999999} step="0.01" value={editing.originalPrice ?? ""}
+                  {id => <Input id={id} type="number" min={0} max={999999} step="0.01" placeholder="80.00" value={editing.originalPrice ?? ""}
                     onChange={event => setEditing({ ...editing, originalPrice: event.currentTarget.value === "" ? undefined : event.currentTarget.valueAsNumber })} />}
                 </MenuField>
               </div>

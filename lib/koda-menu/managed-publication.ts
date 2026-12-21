@@ -4,6 +4,7 @@ export type PdfPublication = Exclude<PublishedMenu, { format: "digital" }>
 
 export type ManagedPublication = {
   slug: string
+  publicSlug?: string
   version: string
   paused: boolean
   menu: PdfPublication

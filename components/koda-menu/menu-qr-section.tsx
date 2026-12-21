@@ -153,7 +153,7 @@ export function MenuQrSection({ business, iconName, markMode, logoShape, iconSha
                   )
                   if (item === "primary") return (
                     <MenuOptionalSection icon={Type} title="Mensaje principal" enabled={showPrimary} headerAction={grip} onToggle={setShowPrimary}>
-                      <Input aria-label="Texto del mensaje principal" maxLength={64} value={primary[format] ?? layout.message}
+                      <Input aria-label="Texto del mensaje principal" placeholder={layout.message} maxLength={64} value={primary[format] ?? layout.message}
                         onChange={event => setPrimary({ ...primary, [format]: event.target.value })} />
                     </MenuOptionalSection>
                   )

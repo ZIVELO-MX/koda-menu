@@ -8,6 +8,8 @@
   "packageManager": "pnpm@11.28.12",
   "scripts": {
     "dev": "next dev",
+    "local:dev": "node scripts/local-dev.mjs",
+    "local:stop": "node scripts/local-dev.mjs stop",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit"

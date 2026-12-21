@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { PublicMenu } from "@/components/koda-menu/public-menu"
 import { readPublicMenu } from "@/lib/koda-menu/read-public-menu"
-import "../../koda-menu/menu-motion.css"
+import "../../menu-motion.css"
 
 export const dynamic = "force-dynamic"
 

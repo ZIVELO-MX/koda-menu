@@ -11,9 +11,13 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Abre `http://localhost:3000/koda-menu` para ver el Panel con datos de ejemplo. En desarrollo, **Diseño → Visualización del PDF** permite comparar los modos Vertical, Horizontal y Libro con la misma carta. Abre `/koda-menu?onboarding=1` para probar la carga desde cero. En **Anuncios** puedes activar y previsualizar un diálogo que se abre al visitar la carta publicada.
+Abre `http://localhost:3000` para ver el Panel con datos de ejemplo. En desarrollo, **Diseño → Visualización del PDF** permite comparar los modos Vertical, Horizontal y Libro con la misma carta. Abre `/?onboarding=1` para probar la carga desde cero. En **Anuncios** puedes activar y previsualizar un diálogo que se abre al visitar la carta publicada.
 
 Sin almacenamiento configurado, la administración usa perfiles de prueba y enlaces autocontenidos cuya pausa se aplica en el mismo navegador. El inventario de ejemplo usa el contrato versionado de integración con Koda POS.
+
+### Modo local
+
+`pnpm local:dev` abre el panel en `http://localhost:3001` con datos que se conservan, y `pnpm local:dev --core-mock` agrega el Koda Core simulado con los perfiles **Demos** (Negocio y Onboarding). Los detalles están en [el entorno de desarrollo](docs/development-environment.md).
 
 ## Publicación persistente
 
@@ -25,7 +29,7 @@ La plantilla [de almacenamiento](infra/menu-storage.yml) prepara un bucket priva
 | --- | --- |
 | `KODA_CORE_URL` | Origen de la API de Core. |
 | `KODA_MENU_PANEL_ORIGIN` | Origen del panel, `https://app.menu.holakoda.com`. En Core, usar el mismo valor en `KODA_MENU_ORIGIN`. En Menu, la variable anterior `KODA_MENU_ORIGIN` sigue disponible para el panel. |
-| `KODA_MENU_PUBLIC_ORIGIN` | Origen de la landing y de los enlaces y QR públicos, `https://menu.holakoda.com`. Debe coincidir con `MenuOrigin` de la plantilla. |
+| `KODA_MENU_PUBLIC_ORIGIN` | Origen de los enlaces y QR públicos, `https://menu.holakoda.com`. Debe coincidir con `MenuOrigin` de la plantilla. |
 | `PanelOrigin` (parámetro de la plantilla) | Origen del panel que carga archivos de CloudFront. Debe coincidir con `KODA_MENU_PANEL_ORIGIN`. |
 | `KODA_MENU_S3_BUCKET` | Salida `BucketName` de la plantilla. |
 | `KODA_MENU_CDN_ORIGIN` | Salida `CloudFrontOrigin` de la plantilla. |
@@ -35,7 +39,7 @@ El bucket separa `publications/` de `media/`. El servidor consulta y actualiza l
 
 ## Carta pública de ejemplo
 
-Abre [Café Hola Koda](http://localhost:3000/m/cafe-hola-koda) con el servidor local en marcha. Para que el botón y el QR de la landing apunten a localhost, inicia con `KODA_MENU_PUBLIC_ORIGIN=http://localhost:3000`. En producción ambos usan [la URL pública de Café Hola Koda](https://menu.holakoda.com/m/cafe-hola-koda). La demo incluye un solo anuncio y cuatro hojas numeradas para mostrar el redondeo, el patrón y el espacio entre páginas.
+Abre [Café Hola Koda](http://localhost:3000/m/cafe-hola-koda) con el servidor local en marcha. Para generar enlaces y QR locales desde el panel, inicia con `KODA_MENU_PUBLIC_ORIGIN=http://localhost:3000`. Los QR de producción usan [la URL pública de Café Hola Koda](https://menu.holakoda.com/m/cafe-hola-koda). La demo incluye un solo anuncio y cuatro hojas numeradas para mostrar el redondeo, el patrón y el espacio entre páginas.
 
 - [SDD](docs/koda-menu-sdd.md)
 - Contrato de inventario en `lib/koda-menu/import.ts`

@@ -39,7 +39,7 @@ export function MenuCoverEditor({ draft, brandColor, onChange, onGalleryBusy, on
         <MenuOptionalSection icon={Type} title="Texto de portada" description="Describe tu negocio debajo del nombre."
           enabled={visibility.intro} onToggle={enabled => toggle("intro", enabled)}>
           <MenuField label="Descripción del establecimiento">
-            {id => <Textarea id={id} maxLength={200} value={draft.intro}
+            {id => <Textarea id={id} maxLength={200} placeholder="Ej. Café y pan recién horneado" value={draft.intro}
               onChange={event => onChange({ intro: event.currentTarget.value })} />}
           </MenuField>
         </MenuOptionalSection>

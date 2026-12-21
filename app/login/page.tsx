@@ -1,0 +1,35 @@
+import type { Metadata } from "next"
+import { notFound, redirect } from "next/navigation"
+import { connection } from "next/server"
+import { MenuAccessLayout } from "@/components/auth/menu-access-layout"
+import { MenuLoginForm } from "@/components/auth/menu-login-form"
+import { headers } from "next/headers"
+import { LocalDemoMenu } from "@/components/koda-menu/local-demo-menu"
+import { localDemoEnabled } from "@/lib/koda-core/local-demo"
+import { entryPath, isBusinessId } from "@/lib/koda-core/entry-paths"
+import { coreFetch, directAuthEnabled } from "@/lib/koda-core/server"
+
+export const metadata: Metadata = { title: "Inicia sesión | Koda Menu", robots: { index: false, follow: false } }
+
+const messages = {
+  invalid: "Revisa tu correo y contraseña e inténtalo de nuevo.",
+  retry: "Espera un momento antes de intentarlo de nuevo.",
+  unavailable: "No pudimos completar la solicitud. Inténtalo de nuevo.",
+}
+
+export default async function LoginPage({ searchParams }: {
+  searchParams: Promise<{ business?: string; auth?: string }>
+}) {
+  await connection()
+  if (!directAuthEnabled()) notFound()
+  const [query, reply] = await Promise.all([searchParams, coreFetch("/v1/me")])
+  const business = isBusinessId(query.business) ? query.business : undefined
+  if (reply.ok) redirect(entryPath("/", business))
+  const error = reply.status !== 401 ? messages.unavailable
+    : query.auth && Object.hasOwn(messages, query.auth) ? messages[query.auth as keyof typeof messages] : undefined
+
+  const notice = query.auth === "signup" ? "Si tu cuenta es nueva, revisa tu correo para confirmar tu registro. Si ya tienes una cuenta Koda, inicia sesión con esa misma cuenta."
+    : query.auth === "confirmed" ? "Inicia sesión con tu cuenta Koda para continuar." : undefined
+  const demos = localDemoEnabled((await headers()).get("host"))
+  return <MenuAccessLayout><MenuLoginForm error={error} notice={notice} business={business} />{demos && <LocalDemoMenu />}</MenuAccessLayout>
+}

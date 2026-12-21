@@ -1,13 +1,15 @@
 import { notFound } from "next/navigation"
 import { loadExamplePublication } from "./examples"
 import { managedSlugPattern } from "./managed-publication"
-import { publicationStore, readPublication } from "./publication-store"
+import { publicationStore, readPublication, readPublicSlug } from "./publication-store"
 
 export async function readPublicMenu(slug: string, legacy = false) {
-  if (managedSlugPattern.test(slug)) {
-    const store = publicationStore()
-    const publication = store && (await readPublication(store, slug))?.record
-    if (!publication) notFound()
+  const store = publicationStore()
+  const direct = managedSlugPattern.test(slug)
+  const target = direct ? slug : store && await readPublicSlug(store, slug)
+  if (target) {
+    const publication = store && (await readPublication(store, target))?.record
+    if (!publication || (!direct && publication.publicSlug !== slug)) notFound()
     return { key: publication.version, managed: true, example: publication.paused ? undefined : publication.menu }
   }
 
