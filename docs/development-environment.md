@@ -34,6 +34,8 @@ no se pierden al recargar ni al reiniciar. Las cartas públicas abren en
 
 Con el Core compartido, Demos incluye Negocio, Sellador, Onboarding y Alta nueva. Para probar un alta desde cero, abre **Demos → Alta nueva**. El Core compartido local usa las cuentas precargadas. Sellador consulta Café Hola Koda y la publicación requiere el rol administrador. Al elegir Onboarding, Core desactiva Menu y Menu elimina el registro de la carta de prueba de ese negocio.
 
+**Eventos.** Con el perfil Negocio, el panel muestra el botón **Eventos**, como en Fidelity. **Cambiar la carta** publica otra versión del PDF de Café Hola Koda con la misma liga y el mismo QR, como si alguien actualizara la carta. **Restablecer la carta** vuelve a la carta de ejemplo. Solo existe en modo local y para el administrador de `demo-negocio`.
+
 Sin `--core` ni `--core-mock`, Koda Core queda apagado: el panel muestra los negocios de
 ejemplo sin inicio de sesión.
 
