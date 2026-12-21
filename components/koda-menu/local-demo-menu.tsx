@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { ChevronDown, Code2, Sparkles, Store } from "lucide-react"
+import { ChevronDown, Code2, Sparkles, Store, UserRound, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
@@ -9,10 +9,10 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { localDemoProfiles, type LocalDemoProfile } from "@/lib/koda-core/local-demo-profiles"
 
-const icons = { negocio: Store, onboarding: Sparkles }
+const icons = { negocio: Store, onboarding: Sparkles, sellador: UserRound, alta: Plus }
 
 /** Menú Demos del modo local, con el mismo estilo que el de Koda Fidelity. */
-export function LocalDemoMenu() {
+export function LocalDemoMenu({ sharedCore }: { sharedCore: boolean }) {
   const form = useRef<HTMLFormElement>(null)
   const field = useRef<HTMLInputElement>(null)
   const [pending, setPending] = useState(false)
@@ -42,7 +42,7 @@ export function LocalDemoMenu() {
           className="koda-admin-light w-68 max-w-[calc(100vw-2rem)] rounded-2xl border-border p-1.5 shadow-lg">
           <DropdownMenuLabel className="px-2.5 py-2">Cuentas de prueba</DropdownMenuLabel>
           <DropdownMenuSeparator className="mx-1.5 mt-0 mb-1" />
-          {(Object.keys(localDemoProfiles) as LocalDemoProfile[]).map(id => {
+          {(Object.keys(localDemoProfiles) as LocalDemoProfile[]).filter(id => sharedCore || id === "negocio" || id === "onboarding").map(id => {
             const Icon = icons[id]
             const { label, description } = localDemoProfiles[id]
             return (

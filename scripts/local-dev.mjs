@@ -1,5 +1,6 @@
 // Modo local de Koda Menu, como el de Koda Fidelity.
 //   pnpm local:dev              Menu con los ejemplos, sin Koda Core
+//   pnpm local:dev --core       Menu con Core compartido
 //   pnpm local:dev --core-mock  Menu con el Koda Core simulado y los perfiles Demos
 //   pnpm local:stop             detiene el Core simulado y conserva los datos
 // El puerto del panel es 3001 (Fidelity usa 3000); se cambia con --port <n>.
@@ -11,6 +12,8 @@ import { loadEnvFile } from "node:process"
 const args = process.argv.slice(2)
 const mode = args[0] === "stop" ? "stop" : "dev"
 const coreMock = args.includes("--core-mock")
+const useCore = args.includes("--core")
+const sharedCoreUrl = "http://localhost:3100"
 const portArg = args.indexOf("--port")
 const port = portArg >= 0 ? Number(args[portArg + 1]) : 3001
 const appUrl = `http://localhost:${port}`
@@ -31,6 +34,7 @@ if (mode === "stop") {
 if (!Number.isInteger(port) || port <= 0) throw new Error("Usa --port con un número de puerto.")
 
 if (existsSync(".env.development.local")) loadEnvFile(".env.development.local")
+process.env.KODA_MENU_LOCAL_DEMO_PASSWORD = process.env.KODA_LOCAL_DEMO_PASSWORD ?? process.env.KODA_MENU_LOCAL_DEMO_PASSWORD ?? ""
 const store = resolve(".local/store")
 mkdirSync(store, { recursive: true })
 
@@ -66,7 +70,19 @@ async function startCoreMock() {
   throw new Error("El Koda Core simulado no respondió en 30 segundos")
 }
 
-if (coreMock) {
+let sharedCore = false
+if (useCore) {
+  try {
+    const reply = await fetch(new URL("/health", sharedCoreUrl), { signal: AbortSignal.timeout(2000) })
+    sharedCore = reply.ok && ["demo", "demo-amplify"].includes((await reply.json()).mode)
+  } catch {}
+}
+if (sharedCore) {
+  env.KODA_CORE_URL = sharedCoreUrl
+  env.KODA_LOCAL_SHARED_CORE = "true"
+  console.log(`Koda Core compartido: ${sharedCoreUrl}`)
+} else if (coreMock || useCore) {
+  if (useCore) console.log("Core compartido no disponible. Se usará el simulado local.")
   await startCoreMock()
   env.KODA_CORE_URL = coreUrl
   console.log(`Koda Core simulado: ${coreUrl}. Entra en ${appUrl} y elige un perfil en Demos.`)
@@ -74,6 +90,6 @@ if (coreMock) {
   console.log(`Koda Core desactivado: ${appUrl} abre el panel con los ejemplos. Usa --core-mock para los perfiles.`)
 }
 
-const next = spawn("pnpm", ["exec", "next", "dev", "--hostname", "localhost", "--port", String(port)], { stdio: "inherit", env })
+const next = spawn("pnpm", ["exec", "next", "dev", ...(args.includes("--webpack") ? ["--webpack"] : []), "--hostname", "localhost", "--port", String(port)], { stdio: "inherit", env })
 next.once("exit", code => { process.exitCode = code ?? 1 })
 for (const signal of ["SIGINT", "SIGTERM"]) process.once(signal, () => next.kill(signal))

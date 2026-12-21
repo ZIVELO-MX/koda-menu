@@ -31,5 +31,5 @@ export default async function LoginPage({ searchParams }: {
   const notice = query.auth === "signup" ? "Si tu cuenta es nueva, revisa tu correo para confirmar tu registro. Si ya tienes una cuenta Koda, inicia sesión con esa misma cuenta."
     : query.auth === "confirmed" ? "Inicia sesión con tu cuenta Koda para continuar." : undefined
   const demos = localDemoEnabled((await headers()).get("host"))
-  return <MenuAccessLayout><MenuLoginForm error={error} notice={notice} business={business} />{demos && <LocalDemoMenu />}</MenuAccessLayout>
+  return <MenuAccessLayout><MenuLoginForm error={error} notice={notice} business={business} />{demos && <LocalDemoMenu sharedCore={process.env.KODA_LOCAL_SHARED_CORE === "true"} />}</MenuAccessLayout>
 }

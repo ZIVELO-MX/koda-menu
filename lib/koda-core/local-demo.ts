@@ -1,3 +1,5 @@
+import { rm } from "node:fs/promises"
+import { join } from "node:path"
 import { randomUUID } from "node:crypto"
 import { loadExamplePublication } from "@/lib/koda-menu/examples"
 import type { PdfPublication } from "@/lib/koda-menu/managed-publication"
@@ -28,8 +30,11 @@ export function localDemoPassword() {
 export async function prepareLocalDemo(profile: LocalDemoProfile) {
   const store = publicationStore()
   if (!store || !("directory" in store)) return
-  // Onboarding no necesita limpieza: el Core simulado le quita el negocio y el
-  // siguiente que registre tendrá un ID nuevo, sin publicación.
+  if (profile === "onboarding" && process.env.KODA_LOCAL_SHARED_CORE === "true") {
+    const slug = publicationSlug("demo-onboarding")
+    await rm(join(store.directory, "publications", `${slug}.json`), { force: true })
+    return
+  }
   const businessId = localDemoProfiles[profile].businessId
   if (!businessId) return
   const slug = publicationSlug(businessId)

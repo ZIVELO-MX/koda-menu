@@ -5,6 +5,14 @@ export const localDemoProfiles = {
     label: "Negocio", email: "negocio.demo@example.com", businessId: "demo-negocio",
     description: "Entra al panel con Menu activo y su carta publicada",
   },
+  sellador: {
+    label: "Sellador", email: "sellador.demo@example.com", businessId: "demo-negocio",
+    description: "Consulta el negocio sin publicar",
+  },
+  alta: {
+    label: "Alta nueva", email: "alta.demo@example.com", businessId: null,
+    description: "Registra un negocio desde cero",
+  },
   onboarding: {
     label: "Onboarding", email: "onboarding.demo@example.com", businessId: null,
     description: "Cuenta Koda sin negocio: registra Tu negocio y activa Menu",

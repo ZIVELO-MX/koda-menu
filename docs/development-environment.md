@@ -15,6 +15,7 @@ pnpm install --frozen-lockfile
 
 ```sh
 pnpm local:dev              # panel con los ejemplos, sin Koda Core
+pnpm local:dev --core       # Koda Core compartido con Fidelity
 pnpm local:dev --core-mock  # panel con el Koda Core simulado y los perfiles Demos
 pnpm local:stop             # detiene el Core simulado y conserva sus datos
 ```
@@ -25,7 +26,11 @@ públicas en ese puerto y guarda las publicaciones en `.local/store`, así que
 no se pierden al recargar ni al reiniciar. Las cartas públicas abren en
 `/m/<slug>` del mismo origen.
 
-Sin `--core-mock`, Koda Core queda apagado: el panel muestra los negocios de
+**Core compartido.** Primero arranca Fidelity con `pnpm local:dev --core`. Ese comando levanta Amplify en el puerto 3002, siembra las cuentas y arranca Core en el 3100. Después ejecuta `pnpm local:dev --core` en Menu (puerto 3001). Configura en ambos checkouts el mismo valor de contraseña demo. Menu admite `KODA_LOCAL_DEMO_PASSWORD` o `KODA_MENU_LOCAL_DEMO_PASSWORD`; Fidelity usa `FID_LOCAL_DEMO_PASSWORD`. Si Core está caído, Menu avisa y arranca su simulador en el puerto 3101.
+
+Con el Core compartido, Demos incluye Negocio, Sellador, Onboarding y Alta nueva. Sellador consulta Café Hola Koda y la publicación requiere el rol administrador. Al elegir Onboarding, Core desactiva Menu y Menu elimina el registro de la carta de prueba de ese negocio.
+
+Sin `--core` ni `--core-mock`, Koda Core queda apagado: el panel muestra los negocios de
 ejemplo sin inicio de sesión.
 
 **Koda Core simulado.** Con `--core-mock`, el comando levanta con
@@ -37,8 +42,7 @@ la activación de Menu. Las cuentas y negocios se guardan en el volumen
 `koda-menu-core-mock-data` y se conservan entre reinicios. El contenedor se
 recrea en cada arranque para tomar el código actual. El simulado da por
 confirmado el correo al registrar, porque la confirmación sigue pendiente.
-No valida identidades ni permisos reales: eso solo se prueba con Core real en
-el entorno remoto.
+No valida identidades ni permisos reales: usa `--core` para probarlos con Amplify local.
 
 Necesita `KODA_MENU_LOCAL_DEMO_PASSWORD` en `.env.development.local`:
 
@@ -61,8 +65,7 @@ el simulado y sigue directo a `/onboarding`.
 Los perfiles solo existen en desarrollo, con el panel y Core en loopback y la
 contraseña definida (`lib/koda-core/local-demo.ts`).
 
-**Menu y Fidelity en local son independientes.** Cada producto levanta su
-propio Core simulado: el de Fidelity (`koda-fidelity-core-mock`, puerto 3100)
+**Con `--core-mock`, cada producto levanta su simulador:** el de Fidelity (`koda-fidelity-core-mock`, puerto 3100)
 y el de Menu (`koda-menu-core-mock`, puerto 3101). Una cuenta creada en uno
 no existe en el otro. Que Fidelity reconozca una cuenta Koda creada en Menu, y
 al revés, queda pendiente y fuera de v0.1.0.

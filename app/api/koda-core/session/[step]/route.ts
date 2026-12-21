@@ -61,7 +61,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ ste
     if (!localDemoEnabled(request.headers.get("host"))) return new Response(null, { status: 404, headers })
     const form = await readForm(request).catch(() => null)
     const profile = form?.get("profile")
-    if (!isLocalDemoProfile(profile)) return new Response(null, { status: 400, headers })
+    if (!isLocalDemoProfile(profile) || (process.env.KODA_LOCAL_SHARED_CORE !== "true" && profile !== "negocio" && profile !== "onboarding")) return new Response(null, { status: 400, headers })
     await coreFetch("/v1/session/logout", "POST")
     const reply = await coreFetch("/v1/session/login", "POST", { email: localDemoProfiles[profile].email, password: localDemoPassword() })
     for (const cookie of reply.headers.getSetCookie()) headers.append("Set-Cookie", cookie)
