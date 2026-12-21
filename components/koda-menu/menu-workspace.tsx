@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Check, ChevronDown, Code2, Copy, ExternalLink, Eye, FileText, Pencil, Globe, Settings, Palette, Store, Users } from "lucide-react"
 import { DashboardShell } from "@/components/dashboard/dashboard-shell"
 import { Badge } from "@/components/ui/badge"
@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import type { MenuExample } from "@/lib/koda-menu/examples"
 import { Tabs, TabsContent, TabsList, TabsTrigger, lineTabsClass, lineTabClass } from "@/components/ui/tabs"
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Switch } from "@/components/ui/switch"
 import { activeAnnouncement, getPublication, hiddenCover, type MenuBusiness, type MenuDraft, type PublishedMenu } from "@/lib/koda-menu/model"
 import type { ManagedPublication } from "@/lib/koda-menu/managed-publication"
@@ -68,7 +68,8 @@ export function MenuWorkspace({ examples, development, onboarding, sharedBusines
     <>
       <MenuWorkspaceEditor key={newDraft ? "onboarding" : example.id} initialDraft={newDraft ?? (saved ? { ...saved.menu, products: [], announcements: saved.menu.announcement ? [saved.menu.announcement] : [] } : example.draft)}
         persistent={persistent} saved={saved} publicOrigin={publicOrigin}
-        showExampleMetrics={development} businessId={example.id} initialEmail={example.email} initialTab={newDraft ? "design" : "content"} demoPath={demoPath} />
+        showExampleMetrics={development} businessId={example.id} initialEmail={example.email} initialTab={newDraft ? "design" : "content"} demoPath={demoPath}
+        signedIn={Boolean(sharedBusiness)} />
       {development ? (
         <div className="koda-admin-light fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 lg:bottom-4">
           <DropdownMenu>
@@ -111,7 +112,7 @@ export function MenuWorkspace({ examples, development, onboarding, sharedBusines
 
 const formatNames = { digital: "Menú digital", continuous: "Vertical", horizontal: "Horizontal", book: "Libro" }
 
-function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTab, demoPath, showExampleMetrics, persistent, saved, publicOrigin }: {
+function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTab, demoPath, showExampleMetrics, persistent, saved, publicOrigin, signedIn }: {
   publicOrigin: string | null
   persistent: boolean
   saved?: ManagedPublication
@@ -121,7 +122,10 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
   initialEmail: string
   initialTab: string
   demoPath?: string
+  signedIn: boolean
 }) {
+  const logoutForm = useRef<HTMLFormElement>(null)
+  const [logoutOpen, setLogoutOpen] = useState(false)
   const [draft, setDraft] = useState(initialDraft)
   const [business, setBusiness] = useState<MenuBusiness>({
     id: businessId,
@@ -310,10 +314,29 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
     settings: { title: "Configuración", description: "Administra los datos del negocio y tu perfil." },
     team: { title: "Equipo", description: "Acceso al panel de tu negocio." },
   }[section]
-  const navigation = { business: draft.name || "Tu negocio", profile, section, onNavigate: navigate, collapsed, onToggle: () => setCollapsed(value => !value) }
+  const navigation = {
+    business: draft.name || "Tu negocio", profile, section, onNavigate: navigate, collapsed,
+    onToggle: () => setCollapsed(value => !value),
+    onSignOut: signedIn ? () => setLogoutOpen(true) : undefined,
+  }
 
   return (
     <div className="koda-admin-light min-h-screen bg-background">
+      {signedIn && <>
+        <form ref={logoutForm} method="post" action="/api/koda-core/session/logout" />
+        <Dialog open={logoutOpen} onOpenChange={setLogoutOpen}>
+          <DialogContent showCloseButton={false} className="koda-admin-light">
+            <DialogHeader>
+              <DialogTitle>Cerrar sesión</DialogTitle>
+              <DialogDescription>¿Estás seguro de que deseas cerrar sesión?</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose asChild><Button type="button" variant="outline">Cancelar</Button></DialogClose>
+              <Button type="button" variant="destructive" onClick={() => logoutForm.current?.requestSubmit()}>Cerrar sesión</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </>}
       <DashboardShell sidebar={<MenuSidebar {...navigation} />} header={<MenuHeader {...navigation} publicHref={headerPublicHref} isExample={!revision} />}>
         <div className="mx-auto max-w-6xl space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
