@@ -12,7 +12,7 @@ import { localDemoProfiles, type LocalDemoProfile } from "@/lib/koda-core/local-
 const icons = { negocio: Store, onboarding: Sparkles, sellador: UserRound, alta: Plus }
 
 /** Menú Demos del modo local, con el mismo estilo que el de Koda Fidelity. */
-export function LocalDemoMenu({ sharedCore }: { sharedCore: boolean }) {
+export function LocalDemoMenu({ sharedCore, openInitially }: { sharedCore: boolean; openInitially: boolean }) {
   const form = useRef<HTMLFormElement>(null)
   const field = useRef<HTMLInputElement>(null)
   const [pending, setPending] = useState(false)
@@ -29,7 +29,7 @@ export function LocalDemoMenu({ sharedCore }: { sharedCore: boolean }) {
       <form ref={form} method="post" action="/api/koda-core/session/demo">
         <input ref={field} type="hidden" name="profile" />
       </form>
-      <DropdownMenu>
+      <DropdownMenu defaultOpen={openInitially}>
         <DropdownMenuTrigger asChild>
           <Button type="button" variant="outline" disabled={pending}
             className="min-h-11 gap-2 rounded-xl bg-card px-3.5 shadow-md data-[state=open]:bg-accent">

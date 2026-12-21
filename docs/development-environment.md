@@ -32,7 +32,7 @@ no se pierden al recargar ni al reiniciar. Las cartas públicas abren en
 
 **Core compartido.** Primero arranca Fidelity con `pnpm local:dev --core`. Ese comando levanta Amplify en el puerto 3002, siembra las cuentas y arranca Core en el 3100. Después ejecuta `pnpm local:dev --core` en Menu (puerto 3001). Configura en ambos checkouts el mismo valor de contraseña demo. Menu admite `KODA_LOCAL_DEMO_PASSWORD` o `KODA_MENU_LOCAL_DEMO_PASSWORD`; Fidelity usa `FID_LOCAL_DEMO_PASSWORD`. Si Core está caído, Menu avisa y arranca su simulador en el puerto 3101.
 
-Con el Core compartido, Demos incluye Negocio, Sellador, Onboarding y Alta nueva. Sellador consulta Café Hola Koda y la publicación requiere el rol administrador. Al elegir Onboarding, Core desactiva Menu y Menu elimina el registro de la carta de prueba de ese negocio.
+Con el Core compartido, Demos incluye Negocio, Sellador, Onboarding y Alta nueva. Para probar un alta desde cero, abre **Demos → Alta nueva**. El Core compartido local usa las cuentas precargadas. Sellador consulta Café Hola Koda y la publicación requiere el rol administrador. Al elegir Onboarding, Core desactiva Menu y Menu elimina el registro de la carta de prueba de ese negocio.
 
 Sin `--core` ni `--core-mock`, Koda Core queda apagado: el panel muestra los negocios de
 ejemplo sin inicio de sesión.
