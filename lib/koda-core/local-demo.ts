@@ -19,10 +19,6 @@ export function localDemoEnabled(host: string | null) {
   return new URL(panel).host === host.toLowerCase()
 }
 
-export function sharedLocalDemoEnabled() {
-  return process.env.NODE_ENV === "development" && process.env.KODA_LOCAL_SHARED_CORE === "true"
-}
-
 export function localDemoPassword() {
   return process.env.KODA_MENU_LOCAL_DEMO_PASSWORD ?? ""
 }

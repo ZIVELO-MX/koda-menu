@@ -46,15 +46,28 @@ Core en http://localhost:3100, en este orden:
 Mientras Menu corre, revisa `/health` cada 5 s. Si Core deja de responder dos
 veces seguidas, levanta el simulador en el mismo puerto sin reiniciar Next.
 Las sesiones no pasan de uno a otro: hay que volver a entrar con **Demos**.
-Core solo acepta escrituras de Menu desde el origen http://localhost:3001; con
-otro `--port`, usa `--core-mock` o configura `KODA_MENU_ORIGIN` en Core.
+El Core local (`npm run local:dev`) acepta cualquier origen HTTP de loopback,
+así que Menu funciona con otro `--port`. El demo heredado (`npm run demo`)
+solo acepta `KODA_MENU_ORIGIN`, http://localhost:3001 por defecto: cuando Menu
+lo arranca le pasa su origen, pero si ya estaba encendido hay que usar el 3001.
 
 **Koda Core simulado.** Es el contenedor `koda-menu-core-mock`
 (`local/koda-core-mock/server.mjs`), que escucha en `127.0.0.1:3100`. Sigue el
-contrato del arranque local de Core: las mismas cuentas demo, `GET /v1/me` con
-`user` y `businesses`, el perfil del negocio, la activación de productos y el
-reinicio de perfiles al entrar. Como el demo de Core, no admite registros
-(`403 SIGNUP_DISABLED`). Los negocios se guardan en el volumen
+contrato v1 de Auth de Core (`docs/auth-contract.md` en koda-core): las mismas
+cuentas demo, `GET /v1/me` con `user` y `businesses`, el perfil del negocio,
+la activación de productos, `POST /v1/demo/reset` (`204`) y el reinicio de
+perfiles al entrar. Como Core, exige un `Origin` de loopback en las escrituras
+y responde con `Cache-Control: private, no-store`.
+
+- **Registro:** `202 { ok: true }` sin cookie. Sin correo, da la cuenta por
+  verificada, así que Menu entra con ella y sigue a `/onboarding`.
+- **Recuperación:** la solicitud responde `202` y escribe en el registro del
+  contenedor (`docker logs koda-menu-core-mock`) el enlace con un token de un
+  solo uso que vence en una hora. `redirectTo` debe ser del mismo origen que
+  la solicitud. Un token inválido, vencido o reutilizado da
+  `400 INVALID_PASSWORD_RESET`.
+
+Los negocios se guardan en el volumen
 `koda-menu-core-mock-data`. El contenedor se recrea en cada arranque para
 tomar el código actual. Si el 3100 ya tiene un simulador, por ejemplo el de
 Fidelity, Menu lo usa. No valida identidades reales: solo escucha en loopback.
@@ -76,8 +89,10 @@ Core:
 
 Core también siembra `sellador.demo` y `cliente.demo`, pero son roles de
 Fidelity: Menu no los ofrece. Para cambiar de perfil, usa **Cerrar Sesión** en
-el menú de perfil. Con Core, `/signup` lleva a **Demos → Alta nueva**, porque
-el demo usa solo cuentas precargadas.
+el menú de perfil. `/signup` registra una cuenta en Core; con el Core local
+llega un correo de verificación a su Mailpit. El demo heredado de Core
+(`npm run demo`) rechaza el registro con `403 SIGNUP_DISABLED`, y Menu lleva
+entonces a **Demos → Alta nueva**.
 
 Los perfiles solo existen en desarrollo, con el panel y Core en loopback
 (`lib/koda-core/local-demo.ts`). Que Fidelity reconozca una cuenta Koda creada

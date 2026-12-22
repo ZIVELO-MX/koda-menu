@@ -5,7 +5,7 @@ import { MenuAccessLayout } from "@/components/auth/menu-access-layout"
 import { MenuLoginForm } from "@/components/auth/menu-login-form"
 import { headers } from "next/headers"
 import { LocalDemoMenu } from "@/components/koda-menu/local-demo-menu"
-import { localDemoEnabled, sharedLocalDemoEnabled } from "@/lib/koda-core/local-demo"
+import { localDemoEnabled } from "@/lib/koda-core/local-demo"
 import { entryPath, isBusinessId } from "@/lib/koda-core/entry-paths"
 import { coreFetch, directAuthEnabled } from "@/lib/koda-core/server"
 
@@ -25,19 +25,19 @@ export default async function LoginPage({ searchParams }: {
   const [query, reply] = await Promise.all([searchParams, coreFetch("/v1/me")])
   const business = isBusinessId(query.business) ? query.business : undefined
   const demoSignup = query.auth === "demo-signup"
-  const sharedCore = sharedLocalDemoEnabled()
   if (reply.ok && !demoSignup) redirect(entryPath("/", business))
   const error = !reply.ok && reply.status !== 401 && !demoSignup ? messages.unavailable
     : query.auth && Object.hasOwn(messages, query.auth) ? messages[query.auth as keyof typeof messages] : undefined
 
-  const notice = sharedCore || demoSignup ? "Para probar un alta desde cero en local, abre Demos y elige Alta nueva."
+  // El demo heredado de Core rechaza el registro: el alta se prueba con Demos.
+  const notice = demoSignup ? "Para probar un alta desde cero en local, abre Demos y elige Alta nueva."
     : query.auth === "signup" ? "Si tu cuenta es nueva, revisa tu correo para confirmar tu registro. Si ya tienes una cuenta Koda, inicia sesión con esa misma cuenta."
     : query.auth === "confirmed" ? "Inicia sesión con tu cuenta Koda para continuar." : undefined
   const demos = localDemoEnabled((await headers()).get("host"))
   return (
     <MenuAccessLayout>
-      <MenuLoginForm error={error} notice={notice} business={business} signupEnabled={!sharedCore && !demoSignup} />
-      {demos && <LocalDemoMenu sharedCore={sharedCore} openInitially={sharedCore && demoSignup} />}
+      <MenuLoginForm error={error} notice={notice} business={business} signupEnabled={!demoSignup} />
+      {demos && <LocalDemoMenu sharedCore={process.env.KODA_LOCAL_SHARED_CORE === "true"} openInitially={demoSignup} />}
     </MenuAccessLayout>
   )
 }

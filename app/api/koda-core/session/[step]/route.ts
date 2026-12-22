@@ -1,5 +1,5 @@
 import { coreFetch, directAuthEnabled } from "@/lib/koda-core/server"
-import { localDemoEnabled, localDemoPassword, prepareLocalDemo, sharedLocalDemoEnabled } from "@/lib/koda-core/local-demo"
+import { localDemoEnabled, localDemoPassword, prepareLocalDemo } from "@/lib/koda-core/local-demo"
 import { isLocalDemoProfile, localDemoProfiles } from "@/lib/koda-core/local-demo-profiles"
 import { panelOrigin } from "@/lib/koda-menu/origins"
 import { entryPath, isBusinessId } from "@/lib/koda-core/entry-paths"
@@ -83,8 +83,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ ste
     if (!business) return new Response(null, { status: 400, headers })
     const reply = await coreFetch("/v1/businesses", "POST", business)
     return new Response(null, { status: reply.ok ? 201 : reply.status === 401 || reply.status === 403 ? reply.status : 502, headers })
-  } else if (step === "signup" && sharedLocalDemoEnabled()) {
-    destination = entryPath("/login", null, "demo-signup")
   } else if (step === "signup") {
     const form = await readForm(request).catch(() => null)
     if (!form) return new Response(null, { status: 400 })
@@ -97,10 +95,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ ste
     } else {
       const credentials = { email, password: form.get("password") }
       const reply = await coreFetch("/v1/session/signup", "POST", { name, ...credentials })
+      // El demo heredado de Core (`npm run demo`) solo usa cuentas precargadas.
       if (reply.status === 403 && (await reply.json().catch(() => null))?.error === "SIGNUP_DISABLED") {
         destination = entryPath("/login", null, "demo-signup")
       } else {
-        // El simulador de respaldo permite entrar con la cuenta nueva de inmediato.
+        // Core responde 202 sin cookie. Si la cuenta ya puede entrar (el simulador da
+        // el correo por verificado), sigue directo; si no, espera la verificación.
         const session = reply.ok ? await coreFetch("/v1/session/login", "POST", credentials) : null
         for (const cookie of session?.ok ? session.headers.getSetCookie() : []) headers.append("Set-Cookie", cookie)
         destination = session?.ok ? "/" : reply.ok ? entryPath("/login", null, "signup")
