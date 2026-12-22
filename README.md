@@ -19,6 +19,10 @@ Sin almacenamiento configurado, la administración usa perfiles de prueba y enla
 
 `pnpm local:dev` abre el panel en `http://localhost:3001` con datos que se conservan, y `pnpm local:dev --core` agrega Koda Core en el puerto 3100 (el que ya corre, el de `../koda-core` o el simulador) con los perfiles **Demos**: Negocio, Onboarding y Alta nueva. Los detalles están en [el entorno de desarrollo](docs/development-environment.md). `pnpm remote:check` comprueba que el despliegue responda. Las variables están en [variables de control](docs/variables-de-control.md).
 
+### Despliegue
+
+`amplify.jsonc` define la instalación y el build de Amplify Gen 3. Desde un checkout limpio de `main`, ejecuta `aws amplifygen3 deploy --app koda-menu -e preview`. Después de revisarlo, repite con `-e production`, con la aprobación de Benji. Las variables se configuran en cada entorno de Amplify.
+
 ## Publicación persistente
 
 Para probar la persistencia en desarrollo, define `KODA_MENU_LOCAL_STORE` con una ruta absoluta a un directorio dedicado y ejecuta `pnpm dev`. La demo local conserva el registro publicado y los archivos al recargar. El QR apunta a la misma ruta `/m/m-…` al reemplazar el PDF. Abre esa ruta desde un perfil de navegador independiente para comprobar la pausa y la reactivación.
