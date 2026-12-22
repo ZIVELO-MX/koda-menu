@@ -44,7 +44,7 @@ El borrador actual usa `accent` para el color de la carta. Si la carta sigue **C
 
 **Onboarding con cuenta Koda.** Vive en `/onboarding`, como en Fidelity. El panel en `/` redirige ahí al administrador cuya cuenta no tiene negocio o cuyo negocio aún no tiene Menu activo. Los pasos son Intro, Datos («Tu negocio»: tu nombre, nombre del negocio, categoría e ícono o logo opcional), Carta, Cómo nos conociste y Plan. Si la cuenta ya tiene un negocio, Datos solo lo muestra. El PDF subido pasa al panel por IndexedDB del navegador y abre en el editor como borrador. Core acepta el Logo preparado en WebP durante el alta. **Pendiente:** persistir `ownerName` en Core.
 
-**Confirmación de correo.** Queda pendiente. El Core simulado da por confirmada cada cuenta nueva. Con Core real, la regla sale de la configuración de identidad que comparte con Fidelity: en Fidelity 1.3.0 el entorno `production` no pide confirmar el correo y los demás sí.
+**Verificación de correo.** Es opcional en producción. Configuración → Tus datos muestra el correo recortado con el chip **Verificado** o el botón **Verificar correo**; Core envía el enlace (`POST /v1/session/verification-email`). El Core simulado da por confirmada cada cuenta nueva y deja Negocio sin verificar para probar el botón. Con Core real, la regla sale de la configuración de identidad que comparte con Fidelity: en Fidelity 1.3.0 el entorno `production` no pide confirmar el correo y los demás sí.
 
 Fuente de campos: `prisma/schema.prisma` y `app/api/onboarding/route.ts` de Koda Fidelity. El mapeo de identificadores existentes se valida en el POC.
 
@@ -57,7 +57,7 @@ Revisión del 22 de diciembre de 2026 sobre Fidelity `1.3.0` (`561a9f9`, más el
 | Función | Comportamiento común |
 |---|---|
 | Inicio de sesión | `POST /v1/session/login`. 401 se muestra como credenciales inválidas y 429 como reintento. |
-| Registro | `POST /v1/session/signup`. Core responde 202 y envía la verificación. La app no intenta entrar antes de que se verifique el correo. |
+| Registro | `POST /v1/session/signup`. Core responde 202. La app no inicia sesión por su cuenta. La verificación por correo solo se envía al registrarse si el directorio la exige. |
 | Recuperación | `POST /v1/session/password-reset/request` con la URL de regreso propia, y luego `POST /v1/session/password-reset`. |
 | Cookie de sesión | Se reenvía cada `Set-Cookie` de Core al host del producto, con `HttpOnly`. |
 | Usuario actual | Se lee de `GET /v1/me` con la cookie, sin caché. |
@@ -97,7 +97,7 @@ Usar la variante `default` del componente compartido `Button` para acciones prin
 
 ## Entrada al panel
 
-En el dominio del panel, `/` envía a `/login` cuando Core confirma que la sesión está ausente o vencida. Desde `/signup` se puede registrar una cuenta en el mismo proveedor que usa Fidelity. Después de confirmar su correo e iniciar sesión, quien todavía no tiene negocio puede crearlo en Core. Si la cuenta ya tiene uno, se reutiliza. Al iniciar sesión en Fidelity con la misma cuenta, Fidelity vincula su registro local al mismo ID de negocio en Core.
+En el dominio del panel, `/` envía a `/login` cuando Core confirma que la sesión está ausente o vencida. Desde `/signup` se puede registrar una cuenta en el mismo proveedor que usa Fidelity. Después de iniciar sesión, quien todavía no tiene negocio puede crearlo en Core. Si la cuenta ya tiene uno, se reutiliza. Al iniciar sesión en Fidelity con la misma cuenta, Fidelity vincula su registro local al mismo ID de negocio en Core.
 
 El Panel abre directamente para el negocio vinculado cuando ya activó Menu. Si aún no lo activó, el administrador pasa por el onboarding de pantalla completa: confirma el negocio, carga el PDF junto a la carta de ejemplo, responde de forma opcional cómo conoció Menu y continúa con Menu Gratis. La activación se realiza al confirmar el plan gratis, sin cobros ni datos de pago. La respuesta opcional queda en el navegador. El PDF recién cargado se abre como borrador en Diseño. El menú de cuenta del panel permite cerrar sesión.
 
@@ -260,7 +260,7 @@ El panel respondió por HTTPS con «No pudimos conectar con Koda». Falta public
 
 ## Pendientes para promover v0.1.0
 
-**Responsables y alcance.** Las pruebas y la revisión de seguridad de Menu las lleva Raúl. El reconocimiento de cuentas entre Menu y Fidelity, en ambos sentidos, y la confirmación de correo quedan fuera de v0.1.0.
+**Responsables y alcance.** Las pruebas y la revisión de seguridad de Menu las lleva Raúl. El reconocimiento de cuentas entre Menu y Fidelity, en ambos sentidos, queda fuera de v0.1.0.
 
 1. **Validar el acceso contra Core.** `codex/menu-v0.1.0` parte de `b7d2d96`. El acceso y la autorización de publicación por negocio se probaron con Core simulado. Falta la prueba con el origen, la sesión y las cuentas del entorno de promoción.
 2. **Verificar almacenamiento y entrega en AWS.** La plantilla de S3 y CloudFront está en el repositorio. Falta verificar el rol del proceso, OAC, CORS, respuestas 206 y el límite de entrada del hosting con un PDF de 10 MiB y cinco fotos. Definir la retirada de archivos que ya quedaron sin referencia.
