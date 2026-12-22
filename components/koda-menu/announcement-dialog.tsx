@@ -7,17 +7,19 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { isAnnouncementInDateRange, mxn, type MenuAnnouncement } from "@/lib/koda-menu/model"
 
-export function AnnouncementDialog({ announcement, open, onOpenChange }: {
+export function AnnouncementDialog({ announcement, open, onOpenChange, dismissLabel = "Ver carta", wideGif = false }: {
   announcement: MenuAnnouncement
   open: boolean
   onOpenChange: (open: boolean) => void
+  dismissLabel?: string
+  wideGif?: boolean
 }) {
   const content = useRef<HTMLDivElement>(null)
   const close = (
     <DialogClose asChild>
       <Button variant="ghost" size="icon-sm" aria-label="Cerrar"
-        className={`absolute top-2 right-2 z-10 rounded-full bg-transparent hover:bg-transparent focus-visible:ring-0 focus-visible:outline-current! ${announcement.photo ? "text-white hover:text-white" : "text-foreground hover:text-foreground"}`}>
-        <X className={`size-4 ${announcement.photo ? "drop-shadow-[0_1px_2px_#000]" : ""}`} aria-hidden />
+        className={`absolute top-2 right-2 z-10 rounded-full bg-transparent hover:bg-transparent focus-visible:ring-0 focus-visible:outline-current! ${announcement.photo && !wideGif ? "text-white hover:text-white" : "text-foreground hover:text-foreground"}`}>
+        <X className={`size-4 ${announcement.photo && !wideGif ? "drop-shadow-[0_1px_2px_#000]" : ""}`} aria-hidden />
       </Button>
     </DialogClose>
   )
@@ -30,14 +32,15 @@ export function AnnouncementDialog({ announcement, open, onOpenChange }: {
         }}
         className="menu-announcement-dialog max-h-[90dvh] overflow-y-auto focus:outline-none! motion-reduce:animate-none">
         {announcement.photo ? (
-          <div className="relative">
-            <Image src={announcement.photo} alt="" width={800} height={450} unoptimized
-              className="aspect-video w-full rounded-lg object-cover" />
-            {close}
+          <div className={wideGif ? "relative motion-reduce:hidden" : "relative"}>
+            <Image src={announcement.photo} alt="" width={wideGif ? 1000 : 800} height={wideGif ? 400 : 450} unoptimized
+              className={wideGif ? "aspect-[5/2] w-full rounded-lg object-contain" : "aspect-video w-full rounded-lg object-cover"} />
+            {wideGif ? null : close}
           </div>
-        ) : close}
+        ) : null}
+        {!announcement.photo || wideGif ? close : null}
         <DialogHeader className={!announcement.title.trim() && !announcement.description.trim()
-          ? "sr-only" : announcement.photo ? undefined : "pr-10"}>
+          ? "sr-only" : announcement.photo && !wideGif ? undefined : "pr-10"}>
           <DialogTitle className={!announcement.title.trim() ? "sr-only" : undefined}>{announcement.title.trim() || "Anuncio"}</DialogTitle>
           <DialogDescription className={!announcement.description.trim() ? "sr-only" : undefined}>
             {announcement.description.trim() || "Anuncio del establecimiento"}
@@ -51,7 +54,7 @@ export function AnnouncementDialog({ announcement, open, onOpenChange }: {
           {/^https:\/\//i.test(announcement.link) ? (
             <Button variant="outline" asChild><a href={announcement.link} target="_blank" rel="noreferrer">Más información</a></Button>
           ) : null}
-          <DialogClose asChild><Button>Ver carta</Button></DialogClose>
+          <DialogClose asChild><Button>{dismissLabel}</Button></DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>

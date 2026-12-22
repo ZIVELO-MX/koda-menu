@@ -63,6 +63,7 @@ export type MenuBusiness = {
   category?: string
   iconName?: string
   brandColor: string
+  hasUploadedLogo?: boolean
   logoUrl: string | null
 }
 

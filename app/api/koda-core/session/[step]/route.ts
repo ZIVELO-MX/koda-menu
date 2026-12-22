@@ -44,6 +44,7 @@ async function readBusiness(request: Request) {
   return {
     name, category, ownerName: optionalText(body?.ownerName, 120),
     iconName: optionalText(body?.iconName, 40),
+    hasUploadedLogo: body?.hasUploadedLogo === true,
     logo: logo?.startsWith("data:image/webp;base64,") ? logo : undefined,
   }
 }
@@ -130,6 +131,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ ste
       destination = reply.ok ? entryPath("/login", null, "password-changed")
         : entryPath("/forgot-password", null, reply.status === 400 ? "expired" : reply.status === 429 ? "retry" : "unavailable")
     }
+  } else if (step === "logo-upload") {
+    const form = await readForm(request).catch(() => null)
+    const id = form?.get("business")
+    if (!isBusinessId(id)) return new Response(null, { status: 400, headers })
+    const reply = await coreFetch(`/v1/businesses/${id}/logo-upload`, "POST")
+    if (!reply.ok) return new Response(null, { status: reply.status, headers })
+    return Response.json(await reply.json(), { headers })
   } else if (step === "activate") {
     const form = await readForm(request).catch(() => null)
     const id = form?.get("business")
