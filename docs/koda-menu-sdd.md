@@ -45,6 +45,49 @@ El borrador actual usa `accent` para el color de la carta. Si la carta sigue **C
 
 Fuente de campos: `prisma/schema.prisma` y `app/api/onboarding/route.ts` de Koda Fidelity. El mapeo de identificadores existentes se valida en el POC.
 
+### Paridad de la integración con Koda Core entre Fidelity y Menu
+
+Revisión del 22 de diciembre de 2026 sobre Fidelity `1.3.0` (`561a9f9`, más el PR #221 de Fidelity) y Menu `main` (`1c99efc`). Las dos apps deben comportarse igual frente a Core, salvo en las funciones que solo existen en una. Las dos siguen el contrato v1 de Auth de Core (`docs/auth-contract.md` en `koda-core`) y llaman a Core desde su servidor. La cookie de sesión de Core se guarda en el host de cada producto.
+
+**Iguales**
+
+| Función | Comportamiento común |
+|---|---|
+| Inicio de sesión | `POST /v1/session/login`. 401 se muestra como credenciales inválidas y 429 como reintento. |
+| Registro | `POST /v1/session/signup`. Core responde 202 y envía la verificación. La app no intenta entrar antes de que se verifique el correo. |
+| Recuperación | `POST /v1/session/password-reset/request` con la URL de regreso propia, y luego `POST /v1/session/password-reset`. |
+| Cookie de sesión | Se reenvía cada `Set-Cookie` de Core al host del producto, con `HttpOnly`. |
+| Usuario actual | Se lee de `GET /v1/me` con la cookie, sin caché. |
+| Alta del negocio | `POST /v1/businesses`. La app usa el ID de Core, y al reintentar Core devuelve el mismo negocio. |
+| Activación del producto | `PUT /v1/businesses/{id}/products/{fidelity\|menu}` durante el alta. En Fidelity entra con su PR #221. |
+| Modo local | Las dos apps comparten Core en el 3100, con el mismo simulador de respaldo, las mismas cuentas demo y el mismo reinicio de Onboarding y Alta nueva. |
+
+**Casi iguales**
+
+| Función | Fidelity | Menu |
+|---|---|---|
+| Cierre de sesión | Borra la cookie local aunque Core no responda. | Solo la borra con la respuesta de Core: si Core está caído, la cookie queda. |
+| Lanzador local | Usa Core siempre; `--core-mock` fuerza el simulador. | Requiere `--core`; sin la bandera abre el panel con los ejemplos. |
+| Core no disponible | Trata la sesión como inexistente y manda al login. | Muestra «Koda Menu no está disponible». |
+| Límites de intentos | Tiene límites propios por correo e IP, además de los de Core. | Usa solo el 429 de Core. |
+| Orígenes del simulador | Acepta también los orígenes configurados en `KODA_FIDELITY_ORIGIN` y `KODA_MENU_ORIGIN`. | Acepta solo orígenes de loopback. |
+
+**Discrepancias abiertas**
+
+| Función | Fidelity | Menu |
+|---|---|---|
+| Perfil del negocio | Guarda su propia copia en su base. Solo lee Core al conectar desde `/onboarding/koda`, y los cambios posteriores no se propagan. | Lee nombre, logo y color de `GET /v1/businesses/{id}` en cada entrada. |
+| Acceso | Decide con los roles y negocios de su base. | Decide con el rol y los productos que devuelve `GET /v1/me`. Exige un solo negocio y deja al invitado en espera si Menu no está activo. |
+| Datos del alta | Envía `name`, `category` e `iconName`. | Envía también `ownerName` y `logo`. Core real aún no confirma que los acepte. |
+
+**No aplica a las dos**
+
+- Cierre de cuenta, que borra la identidad en Core (`DELETE /v1/internal/users/{id}`): solo existe en Fidelity.
+- Tipo de cuenta Negocio o Cliente, y los perfiles Sellador y Cliente: solo existen en Fidelity.
+- Carta en PDF y su publicación: solo existen en Menu.
+
+**Pendiente.** Hay que decidir si Fidelity toma de Core el perfil del negocio y el acceso, igual que Menu, antes del corte a producción. En Menu falta borrar la cookie local cuando Core no responde.
+
 ## Botón principal
 
 Usar la variante `default` del componente compartido `Button` para acciones principales como **Publicar carta**, **Nuevo anuncio**, **Guardar cambios** y **Ver carta**. El fondo usa el naranja Koda original del tema (`#FF6B35` en el panel claro) y el texto y los iconos son blancos. Al pasar el cursor, el fondo conserva el mismo color al 90 % de opacidad. La variante conserva un anillo de foco visible y reduce su opacidad cuando está deshabilitada. Usar variantes de contorno, secundarias o de enlace para las acciones complementarias.
