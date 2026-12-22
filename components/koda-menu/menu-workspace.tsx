@@ -1,5 +1,7 @@
 "use client"
 
+import { LogoUploadTipProvider } from "./logo-upload-tip"
+
 import { useEffect, useRef, useState } from "react"
 import { Check, ChevronDown, Code2, Copy, ExternalLink, Eye, FileText, Pencil, Globe, Settings, Palette, Store, Users } from "lucide-react"
 import { DashboardShell } from "@/components/dashboard/dashboard-shell"
@@ -25,6 +27,7 @@ import { MenuHeader, MenuSidebar, type MenuProfile, type MenuSection } from "./m
 import { takeOnboardingPdf } from "@/lib/koda-menu/onboarding-handoff"
 import { MenuOnboarding, type MenuOnboardingStep } from "./menu-onboarding"
 import { MenuAnnouncementSettings } from "./menu-announcement"
+import type { AccountEmailData } from "./account-email"
 import { MenuSettings } from "./menu-settings"
 import { MenuQrSection } from "./menu-qr-section"
 import { resolveCoverIconShape } from "./menu-cover-shape"
@@ -37,13 +40,14 @@ const tabs = [
   { value: "publish", label: "Publicación", icon: Globe },
 ]
 
-export function MenuWorkspace({ examples, development, onboarding, onboardingExample, onboardingStep, sharedBusiness, needsActivation, persistent = false, publications, publicOrigin, demoUrl, canPublish = true }: {
+export function MenuWorkspace({ examples, development, onboarding, onboardingExample, onboardingStep, sharedBusiness, account, needsActivation, persistent = false, publications, publicOrigin, demoUrl, canPublish = true }: {
   examples: MenuExample[]
   development: boolean
   onboarding: boolean
   onboardingExample?: PublishedMenu
   onboardingStep?: MenuOnboardingStep
   sharedBusiness?: MenuBusiness
+  account?: AccountEmailData
   needsActivation?: boolean
   persistent?: boolean
   publicOrigin: string | null
@@ -92,7 +96,7 @@ export function MenuWorkspace({ examples, development, onboarding, onboardingExa
       <MenuWorkspaceEditor key={newDraft ? "onboarding" : example.id} initialDraft={newDraft ?? (saved ? { ...saved.menu, products: [], announcements: saved.menu.announcement ? [saved.menu.announcement] : [] } : example.draft)}
         persistent={persistent} saved={saved} publicOrigin={publicOrigin}
         showExampleMetrics={development} businessId={example.id} initialEmail={example.email} initialTab={newDraft ? "design" : "content"} demoPath={demoPath}
-        signedIn={Boolean(sharedBusiness)} canPublish={canPublish} />
+        signedIn={Boolean(sharedBusiness)} hasUploadedLogo={sharedBusiness?.hasUploadedLogo} canPublish={canPublish} account={account} />
       {development ? (
         <div className="koda-admin-light fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 lg:bottom-4">
           <DropdownMenu>
@@ -135,7 +139,7 @@ export function MenuWorkspace({ examples, development, onboarding, onboardingExa
 
 const formatNames = { digital: "Menú digital", continuous: "Vertical", horizontal: "Horizontal", book: "Libro" }
 
-function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTab, demoPath, showExampleMetrics, persistent, saved, publicOrigin, signedIn, canPublish }: {
+function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTab, demoPath, showExampleMetrics, persistent, saved, publicOrigin, signedIn, hasUploadedLogo, canPublish, account }: {
   publicOrigin: string | null
   persistent: boolean
   saved?: ManagedPublication
@@ -146,7 +150,9 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
   initialTab: string
   demoPath?: string
   signedIn: boolean
+  hasUploadedLogo?: boolean
   canPublish: boolean
+  account?: AccountEmailData
 }) {
   const logoutForm = useRef<HTMLFormElement>(null)
   const [logoutOpen, setLogoutOpen] = useState(false)
@@ -362,6 +368,7 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
   }
 
   return (
+    <LogoUploadTipProvider businessId={businessId} syncWithCore={signedIn} hasPriorUpload={Boolean(hasUploadedLogo || initialDraft.logoUrl)}>
     <div className="koda-admin-light min-h-screen bg-background">
       {signedIn && <>
         <form ref={logoutForm} method="post" action="/api/koda-core/session/logout" />
@@ -414,7 +421,7 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
           ) : section === "qr" ? (
             <MenuQrSection business={business} iconName={draft.coverMark}
               logoShape={draft.coverMarkShape} iconShape={resolveCoverIconShape(draft.coverIconShape)} href={publication.href} onPublication={() => openMenuTab("publish")} />
-          ) : section === "settings" ? <MenuSettings business={business} profile={profile} onBusiness={updateBusiness}
+          ) : section === "settings" ? <MenuSettings business={business} profile={profile} account={account} onBusiness={updateBusiness}
             onProfile={patch => setProfile(current => ({ ...current, ...patch }))} /> : section === "announcements" ? (
             <MenuAnnouncementSettings announcements={announcements} onChange={announcements => update({ announcements })} />
           ) : section === "team" ? (
@@ -498,5 +505,6 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
         </div>
       </DashboardShell>
     </div>
+    </LogoUploadTipProvider>
   )
 }

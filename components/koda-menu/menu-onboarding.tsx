@@ -1,5 +1,7 @@
 "use client"
 
+import { LogoUploadTipProvider } from "./logo-upload-tip"
+
 import { useRef, useState } from "react"
 import Image from "next/image"
 import { ArrowLeft, ArrowRight, BookOpen, Check, FileText, ImageIcon, QrCode, Megaphone, Shapes } from "lucide-react"
@@ -69,6 +71,7 @@ export function MenuOnboarding({ businessId, businessName, brand, example, needs
   const [source, setSource] = useState("")
   const [activating, setActivating] = useState(false)
   const [error, setError] = useState("")
+  const uploadedLogo = useRef(false)
   const main = useRef<HTMLElement>(null)
 
   function goTo(next: Step) {
@@ -89,7 +92,7 @@ export function MenuOnboarding({ businessId, businessName, brand, example, needs
     try {
       const response = await fetch("/api/koda-core/session/business", {
         method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" },
-        body: JSON.stringify({ ...details, name, ownerName: details.ownerName.trim() }),
+        body: JSON.stringify({ ...details, name, hasUploadedLogo: uploadedLogo.current, ownerName: details.ownerName.trim() }),
       })
       if (response.status === 401) return window.location.assign("/login")
       if (!response.ok) {
@@ -146,6 +149,7 @@ export function MenuOnboarding({ businessId, businessName, brand, example, needs
   const BusinessIcon = getCardIcon(brand?.iconName)?.Icon ?? BookOpen
 
   return (
+    <LogoUploadTipProvider onUpload={() => { uploadedLogo.current = true }}>
     <div className="forced-light landing min-h-dvh">
       <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <header className="space-y-5">
@@ -329,5 +333,6 @@ export function MenuOnboarding({ businessId, businessName, brand, example, needs
         </footer>
       </div>
     </div>
+    </LogoUploadTipProvider>
   )
 }

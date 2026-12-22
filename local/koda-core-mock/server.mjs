@@ -26,7 +26,7 @@ const subjects = JSON.parse(process.env.KODA_DEMO_SUBJECTS
   || readFileSync(new URL("./demo-subjects.json", import.meta.url), "utf8"))
 const cookieName = "amplifygen3.session_token"
 const products = new Set(["fidelity", "menu"])
-const sessionPaths = new Set(["/v1/session/login", "/v1/session/logout", "/v1/session/signup", "/v1/session/password-reset/request", "/v1/session/password-reset"])
+const sessionPaths = new Set(["/v1/session/login", "/v1/session/logout", "/v1/session/signup", "/v1/session/password-reset/request", "/v1/session/password-reset", "/v1/session/verification-email"])
 const hash = value => createHash("sha256").update(String(value)).digest("hex")
 const newId = prefix => `${prefix}-${randomBytes(8).toString("hex")}`
 
@@ -75,6 +75,8 @@ for (const [email, demo] of Object.entries(demos)) {
   // Los subjects cambian si Core recrea su directorio.
   state.accounts[email].id = demo.id
   state.accounts[email].demo = true
+  // Negocio empieza sin verificar para probar el botón de Configuración.
+  state.accounts[email].emailVerified ??= email !== "admin.demo@example.com"
 }
 function save() {
   mkdirSync(dirname(stateFile), { recursive: true })
@@ -232,20 +234,30 @@ createServer(async (request, response) => {
   // y con otro método, 405. Crear negocio y el reinicio demo solo existen como POST.
   const demoReset = request.method === "POST" && pathname === "/v1/demo/reset"
   const createsBusiness = request.method === "POST" && pathname === "/v1/businesses"
+  const logoUpload = /^\/v1\/businesses\/([A-Za-z0-9_-]{1,120})\/logo-upload$/.exec(pathname)
   const match = /^\/v1\/businesses\/([A-Za-z0-9_-]{1,120})(?:\/products\/([a-z]+))?$/.exec(pathname)
-  const [, businessId, product] = match ?? []
-  if (!demoReset && !createsBusiness) {
-    if (pathname !== "/v1/me" && !match) return send(response, 404, { error: "NOT_FOUND" })
+  const [, businessId, product] = match ?? logoUpload ?? []
+  const verifiesEmail = pathname === "/v1/session/verification-email"
+  if (!demoReset && !createsBusiness && !verifiesEmail) {
+    if (pathname !== "/v1/me" && !match && !logoUpload) return send(response, 404, { error: "NOT_FOUND" })
     if (product && !products.has(product)) return send(response, 404, { error: "NOT_FOUND" })
-    if (request.method !== (product ? "PUT" : "GET")) return send(response, 405, { error: "METHOD_NOT_ALLOWED" })
+    if (request.method !== (logoUpload ? "POST" : product ? "PUT" : "GET")) return send(response, 405, { error: "METHOD_NOT_ALLOWED" })
   }
-  if ((demoReset || createsBusiness || product) && !trustedOrigin(origin)) return send(response, 403, { error: "FORBIDDEN" })
+  if ((demoReset || createsBusiness || product || logoUpload) && !trustedOrigin(origin)) return send(response, 403, { error: "FORBIDDEN" })
 
   const email = state.sessions[sessionToken(request)]
   const account = email && state.accounts[email]
   if (!account) return send(response, 401, { error: "SIGN_IN_REQUIRED" })
   const membership = account.membership
   const business = membership ? state.businesses[membership.businessId] : undefined
+
+  // Sin correo, el simulador da por abierto el enlace: al recargar ya aparece verificado.
+  if (verifiesEmail) {
+    if (account.emailVerified !== false) return send(response, 409, { error: "ALREADY_VERIFIED" })
+    account.emailVerified = true
+    save()
+    return send(response, 202, { ok: true })
+  }
 
   if (demoReset) {
     if (account.demo) resetDemo(email)
@@ -254,7 +266,7 @@ createServer(async (request, response) => {
 
   if (pathname === "/v1/me") {
     return send(response, 200, {
-      user: { id: account.id, email, name: account.name ?? null },
+      user: { id: account.id, email, name: account.name ?? null, emailVerified: account.emailVerified !== false },
       businesses: business ? [{ id: business.id, name: business.name, role: membership.role, products: [...business.products].sort() }] : [],
     })
   }
@@ -268,7 +280,7 @@ createServer(async (request, response) => {
       id: newId("biz"), name: body.name.trim(),
       category: typeof body.category === "string" && body.category ? body.category.slice(0, 80) : null,
       iconName: typeof body.iconName === "string" && body.iconName ? body.iconName.slice(0, 40) : null,
-      brandColor: "#ff6b35", products: [],
+      brandColor: "#ff6b35", products: [], hasUploadedLogo: body.hasUploadedLogo === true,
       logoUrl: typeof body.logo === "string" && body.logo.startsWith("data:image/") ? body.logo : null,
     }
     if (validName(body.ownerName)) account.name = body.ownerName.trim().slice(0, 120)
@@ -279,9 +291,15 @@ createServer(async (request, response) => {
   }
 
   if (!business || business.id !== businessId) return send(response, 404, { error: "NOT_FOUND" })
+  if (logoUpload) {
+    const firstUpload = !business.hasUploadedLogo && !business.logoUrl
+    business.hasUploadedLogo = true
+    save()
+    return send(response, 200, { firstUpload, hasUploadedLogo: true })
+  }
   if (!product) {
     const { id, name, brandColor, logoUrl, category, iconName } = business
-    return send(response, 200, { id, name, brandColor, logoUrl, ...(category && { category }), ...(iconName && { iconName }) })
+    return send(response, 200, { id, name, brandColor, logoUrl, hasUploadedLogo: Boolean(business.hasUploadedLogo || logoUrl), ...(category && { category }), ...(iconName && { iconName }) })
   }
   if (membership.role !== "admin") return send(response, 403, { error: "FORBIDDEN" })
   business.products = [...new Set([...business.products, product])]

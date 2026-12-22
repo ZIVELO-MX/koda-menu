@@ -26,7 +26,7 @@ export default async function KodaMenuPage({ searchParams }: { searchParams: Pro
   if (directAuthEnabled()) {
     const demos = localDemoEnabled((await headers()).get("host"))
     // Sin negocio o con Menu por activar, el administrador sigue en /onboarding.
-    return <DirectEntry query={query} register={() => redirect("/onboarding")} render={(profile, role, needsActivation) => {
+    return <DirectEntry query={query} register={() => redirect("/onboarding")} render={(profile, role, needsActivation, account) => {
       if (role === "admin" && needsActivation) redirect("/onboarding")
       async function BusinessWorkspace() {
         const record = await load(profile.id)
@@ -35,7 +35,7 @@ export default async function KodaMenuPage({ searchParams }: { searchParams: Pro
         // La clave incluye la versión: un evento recarga el editor con la carta nueva.
         return <>
           <MenuWorkspace key={`${profile.id}:${record?.version ?? ""}`} examples={[]} development={false} onboarding={false} needsActivation={needsActivation} canPublish={role === "admin"} {...publicUrls}
-          sharedBusiness={profile} persistent publications={record ? { [profile.id]: record } : undefined} />
+          sharedBusiness={profile} account={account} persistent publications={record ? { [profile.id]: record } : undefined} />
           {events && <LocalDemoEventsMenu />}
         </>
       }

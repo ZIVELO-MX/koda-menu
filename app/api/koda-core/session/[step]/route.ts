@@ -44,6 +44,7 @@ async function readBusiness(request: Request) {
   return {
     name, category, ownerName: optionalText(body?.ownerName, 120),
     iconName: optionalText(body?.iconName, 40),
+    hasUploadedLogo: body?.hasUploadedLogo === true,
     logo: logo?.startsWith("data:image/webp;base64,") ? logo : undefined,
   }
 }
@@ -99,9 +100,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ ste
       if (reply.status === 403 && (await reply.json().catch(() => null))?.error === "SIGNUP_DISABLED") {
         destination = entryPath("/login", null, "demo-signup")
       } else {
-        // Core responde 202 sin cookie, exista o no la cuenta, y envía el correo que
-        // corresponde: la verificación o cómo entrar a la que ya existe. Menu no
-        // intenta entrar: con el correo sin verificar, Core enviaría otro correo.
+        // Core responde 202 sin cookie, exista o no la cuenta. Si ya existía, le
+        // escribe cómo entrar. La persona entra desde /login; si el directorio
+        // exige confirmar el correo, lo hace antes.
         destination = reply.ok ? entryPath("/login", null, "signup")
           : entryPath("/signup", null, reply.status === 429 ? "retry" : reply.status === 400 ? "invalid" : "unavailable")
       }
@@ -131,6 +132,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ ste
       destination = reply.ok ? entryPath("/login", null, "password-changed")
         : entryPath("/forgot-password", null, reply.status === 400 ? "expired" : reply.status === 429 ? "retry" : "unavailable")
     }
+  } else if (step === "verification-email") {
+    // Core toma el destinatario de la sesión y el enlace vuelve a /login de este panel.
+    const reply = await coreFetch("/v1/session/verification-email", "POST")
+    return new Response(null, { status: reply.status, headers })
+  } else if (step === "logo-upload") {
+    const form = await readForm(request).catch(() => null)
+    const id = form?.get("business")
+    if (!isBusinessId(id)) return new Response(null, { status: 400, headers })
+    const reply = await coreFetch(`/v1/businesses/${id}/logo-upload`, "POST")
+    if (!reply.ok) return new Response(null, { status: reply.status, headers })
+    return Response.json(await reply.json(), { headers })
   } else if (step === "activate") {
     const form = await readForm(request).catch(() => null)
     const id = form?.get("business")

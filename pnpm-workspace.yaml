@@ -1,3 +1,6 @@
+# El adaptador de Amplify no puede empaquetar los enlaces simbólicos de pnpm.
+nodeLinker: hoisted
+
 allowBuilds:
   '@prisma/client': true
   '@prisma/engines': true

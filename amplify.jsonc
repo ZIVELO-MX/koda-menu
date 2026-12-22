@@ -1,0 +1,8 @@
+{
+  "name": "koda-menu",
+  "deploy": {
+    "install": "npx --yes pnpm@11.28.12 install --frozen-lockfile --config.node-linker=hoisted",
+    "build": "npx --yes @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  }
+}

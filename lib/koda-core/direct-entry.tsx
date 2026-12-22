@@ -2,10 +2,12 @@ import type { ReactNode } from "react"
 import { redirect } from "next/navigation"
 import { BookOpen, Store } from "lucide-react"
 import { MenuAccessLayout } from "@/components/auth/menu-access-layout"
+import type { AccountEmailData } from "@/components/koda-menu/account-email"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import type { MenuBusiness } from "@/lib/koda-menu/model"
 import { entryPath } from "./entry-paths"
+import { maskedEmail } from "./masked-email"
 import { coreFetch } from "./server"
 
 type AccountBusiness = { id: string; name: string; role: "admin" | "member"; products: string[] }
@@ -42,13 +44,13 @@ export async function DirectEntry({ query, render, register }: {
   query: { business?: string; auth?: string }
   /** La cuenta Koda aún no tiene negocio: el onboarding lo registra. */
   register: () => ReactNode
-  render: (profile: MenuBusiness, role: AccountBusiness["role"], needsActivation: boolean) => ReactNode
+  render: (profile: MenuBusiness, role: AccountBusiness["role"], needsActivation: boolean, account?: AccountEmailData) => ReactNode
 }) {
   const reply = await coreFetch("/v1/me")
   if (reply.status === 401) redirect(entryPath("/login", query.business))
   if (!reply.ok) return <Entry title="Koda Menu no está disponible" description="No pudimos verificar tu cuenta. Vuelve a intentarlo en unos minutos."><Support /></Entry>
 
-  const { businesses }: { businesses: AccountBusiness[] } = await reply.json()
+  const { user, businesses }: { user?: { email: string | null; emailVerified?: boolean }; businesses: AccountBusiness[] } = await reply.json()
   if (!businesses.length) return register()
   if (businesses.length !== 1) return <Entry title="Revisa el negocio vinculado" description="Koda Menu necesita un solo negocio asociado a tu cuenta. Contacta a soporte para corregir la vinculación."><Support /></Entry>
 
@@ -73,5 +75,5 @@ export async function DirectEntry({ query, render, register }: {
     )
   }
 
-  return render(record, business.role, needsActivation)
+  return render(record, business.role, needsActivation, user?.email ? { email: maskedEmail(user.email), verified: user.emailVerified } : undefined)
 }
