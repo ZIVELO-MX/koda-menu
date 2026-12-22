@@ -13,6 +13,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "test": "node --test local/koda-core-mock/signup.test.mjs",
     "remote:check": "node scripts/remote-check.mjs"
   },
   "dependencies": {

@@ -96,8 +96,9 @@ Core:
 Core también siembra `sellador.demo` y `cliente.demo`, pero son roles de
 Fidelity: Menu no los ofrece. Para cambiar de perfil, usa **Cerrar Sesión** en
 el menú de perfil. `/signup` registra una cuenta en Core y Menu muestra el
-aviso de verificación, sin intentar entrar. Con el Core local llega un solo
-correo de verificación a su Mailpit; su enlace vuelve a `/login` y, después de
+mismo aviso exista o no la cuenta, sin intentar entrar. Con el Core local llega
+a su Mailpit un correo de verificación, o el de cómo entrar si la cuenta ya
+existe. El simulador escribe ese segundo aviso en su registro. En la verificación, su enlace vuelve a `/login` y, después de
 verificar, la cuenta entra a `/onboarding`.
 
 **Recuperar la contraseña.** En el paso de contraseña de `/login`, **¿Olvidaste

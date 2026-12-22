@@ -54,7 +54,7 @@ Revisión del 22 de diciembre de 2026 sobre Fidelity `1.3.0` (`561a9f9`, más el
 | Función | Comportamiento común |
 |---|---|
 | Inicio de sesión | `POST /v1/session/login`. 401 se muestra como credenciales inválidas y 429 como reintento. |
-| Registro | `POST /v1/session/signup`. Core responde 202 y envía la verificación. La app no intenta entrar antes de que se verifique el correo. |
+| Registro | `POST /v1/session/signup`. Core responde 202 exista o no la cuenta, y envía la verificación o el aviso «Ya tienes una cuenta». La pantalla es la misma en ambos casos. La app no intenta entrar antes de que se verifique el correo. |
 | Recuperación | `POST /v1/session/password-reset/request` con la URL de regreso propia, y luego `POST /v1/session/password-reset`. |
 | Cookie de sesión | Se reenvía cada `Set-Cookie` de Core al host del producto, con `HttpOnly`. |
 | Usuario actual | Se lee de `GET /v1/me` con la cookie, sin caché. |
