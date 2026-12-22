@@ -150,6 +150,8 @@ async function startCore(script) {
   const started = Date.now()
   core = spawn("npm", ["run", script], {
     cwd: coreRoot, stdio: "inherit", detached: true,
+    // Con KODA_MENU_ORIGIN, el arranque local de Core también acepta
+    // `${appUrl}/reset-password` como destino del enlace de recuperación.
     env: { ...process.env, KODA_DEMO_PORT: corePort, KODA_MENU_ORIGIN: appUrl, KODA_LOCAL_DEMO_PASSWORD: demoPassword },
   })
   let exited = false

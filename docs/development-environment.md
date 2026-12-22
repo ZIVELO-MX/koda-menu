@@ -60,7 +60,7 @@ perfiles al entrar. Como Core, exige un `Origin` de loopback en las escrituras
 y responde con `Cache-Control: private, no-store`.
 
 - **Registro:** `202 { ok: true }` sin cookie. Sin correo, da la cuenta por
-  verificada, así que Menu entra con ella y sigue a `/onboarding`.
+  verificada: después del aviso de Menu se puede entrar con ella.
 - **Recuperación:** la solicitud responde `202` y escribe en el registro del
   contenedor (`docker logs koda-menu-core-mock`) el enlace con un token de un
   solo uso que vence en una hora. `redirectTo` debe ser del mismo origen que
@@ -95,8 +95,19 @@ Core:
 
 Core también siembra `sellador.demo` y `cliente.demo`, pero son roles de
 Fidelity: Menu no los ofrece. Para cambiar de perfil, usa **Cerrar Sesión** en
-el menú de perfil. `/signup` registra una cuenta en Core; con el Core local
-llega un correo de verificación a su Mailpit. El demo heredado de Core
+el menú de perfil. `/signup` registra una cuenta en Core y Menu muestra el
+aviso de verificación, sin intentar entrar. Con el Core local llega un solo
+correo de verificación a su Mailpit; su enlace vuelve a `/login` y, después de
+verificar, la cuenta entra a `/onboarding`.
+
+**Recuperar la contraseña.** En el paso de contraseña de `/login`, **¿Olvidaste
+tu contraseña?** lleva a `/forgot-password`, que pide el enlace a Core. El
+correo vuelve a `/reset-password`, donde se elige la contraseña nueva; Core
+cierra las sesiones abiertas y Menu pide volver a entrar. Core solo acepta
+destinos registrados en `KODA_PASSWORD_RESET_REDIRECTS`. Si no se define, el
+arranque local de Core registra `<KODA_MENU_ORIGIN>/reset-password` (y la URL de
+Fidelity). Cuando Menu arranca Core le pasa su origen; un Core que ya estaba
+encendido cubre el 3001, el origen que le pasa Fidelity. El demo heredado de Core
 (`npm run demo`) rechaza el registro con `403 SIGNUP_DISABLED`, y Menu lleva
 entonces a **Demos → Alta nueva**.
 

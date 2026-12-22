@@ -99,13 +99,36 @@ export async function POST(request: Request, { params }: { params: Promise<{ ste
       if (reply.status === 403 && (await reply.json().catch(() => null))?.error === "SIGNUP_DISABLED") {
         destination = entryPath("/login", null, "demo-signup")
       } else {
-        // Core responde 202 sin cookie. Si la cuenta ya puede entrar (el simulador da
-        // el correo por verificado), sigue directo; si no, espera la verificación.
-        const session = reply.ok ? await coreFetch("/v1/session/login", "POST", credentials) : null
-        for (const cookie of session?.ok ? session.headers.getSetCookie() : []) headers.append("Set-Cookie", cookie)
-        destination = session?.ok ? "/" : reply.ok ? entryPath("/login", null, "signup")
+        // Core responde 202 sin cookie y envía el correo de verificación. Menu no
+        // intenta entrar: con el correo sin verificar, Core enviaría otro correo.
+        destination = reply.ok ? entryPath("/login", null, "signup")
           : entryPath("/signup", null, reply.status === 429 ? "retry" : reply.status === 400 ? "invalid" : "unavailable")
       }
+    }
+  } else if (step === "password-reset-request") {
+    // Core envía el correo con un enlace a /reset-password de este panel; esa URL
+    // tiene que estar en KODA_PASSWORD_RESET_REDIRECTS de Core.
+    const form = await readForm(request).catch(() => null)
+    if (!form) return new Response(null, { status: 400 })
+    const email = form.get("email")?.trim() ?? ""
+    const reply = await coreFetch("/v1/session/password-reset/request", "POST", {
+      email, redirectTo: new URL("/reset-password", origin).href,
+    })
+    // Core responde igual exista o no la cuenta.
+    destination = entryPath("/forgot-password", null,
+      reply.ok ? "sent" : reply.status === 429 ? "retry" : reply.status === 400 ? "invalid" : "unavailable")
+  } else if (step === "password-reset") {
+    const form = await readForm(request).catch(() => null)
+    if (!form) return new Response(null, { status: 400 })
+    const token = form.get("token") ?? ""
+    const newPassword = form.get("password") ?? ""
+    if (!token || newPassword !== form.get("confirm")) {
+      destination = entryPath("/forgot-password", null, "expired")
+    } else {
+      const reply = await coreFetch("/v1/session/password-reset", "POST", { token, newPassword })
+      // Core cierra las sesiones de la cuenta: hay que volver a entrar con la contraseña nueva.
+      destination = reply.ok ? entryPath("/login", null, "password-changed")
+        : entryPath("/forgot-password", null, reply.status === 400 ? "expired" : reply.status === 429 ? "retry" : "unavailable")
     }
   } else if (step === "activate") {
     const form = await readForm(request).catch(() => null)
