@@ -1,5 +1,7 @@
 "use client"
 
+import { LogoUploadTipProvider } from "./logo-upload-tip"
+
 import { useEffect, useRef, useState } from "react"
 import { Check, ChevronDown, Code2, Copy, ExternalLink, Eye, FileText, Pencil, Globe, Settings, Palette, Store, Users } from "lucide-react"
 import { DashboardShell } from "@/components/dashboard/dashboard-shell"
@@ -92,7 +94,7 @@ export function MenuWorkspace({ examples, development, onboarding, onboardingExa
       <MenuWorkspaceEditor key={newDraft ? "onboarding" : example.id} initialDraft={newDraft ?? (saved ? { ...saved.menu, products: [], announcements: saved.menu.announcement ? [saved.menu.announcement] : [] } : example.draft)}
         persistent={persistent} saved={saved} publicOrigin={publicOrigin}
         showExampleMetrics={development} businessId={example.id} initialEmail={example.email} initialTab={newDraft ? "design" : "content"} demoPath={demoPath}
-        signedIn={Boolean(sharedBusiness)} canPublish={canPublish} />
+        signedIn={Boolean(sharedBusiness)} hasUploadedLogo={sharedBusiness?.hasUploadedLogo} canPublish={canPublish} />
       {development ? (
         <div className="koda-admin-light fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 lg:bottom-4">
           <DropdownMenu>
@@ -135,7 +137,7 @@ export function MenuWorkspace({ examples, development, onboarding, onboardingExa
 
 const formatNames = { digital: "Menú digital", continuous: "Vertical", horizontal: "Horizontal", book: "Libro" }
 
-function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTab, demoPath, showExampleMetrics, persistent, saved, publicOrigin, signedIn, canPublish }: {
+function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTab, demoPath, showExampleMetrics, persistent, saved, publicOrigin, signedIn, hasUploadedLogo, canPublish }: {
   publicOrigin: string | null
   persistent: boolean
   saved?: ManagedPublication
@@ -146,6 +148,7 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
   initialTab: string
   demoPath?: string
   signedIn: boolean
+  hasUploadedLogo?: boolean
   canPublish: boolean
 }) {
   const logoutForm = useRef<HTMLFormElement>(null)
@@ -362,6 +365,7 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
   }
 
   return (
+    <LogoUploadTipProvider businessId={businessId} syncWithCore={signedIn} hasPriorUpload={Boolean(hasUploadedLogo || initialDraft.logoUrl)}>
     <div className="koda-admin-light min-h-screen bg-background">
       {signedIn && <>
         <form ref={logoutForm} method="post" action="/api/koda-core/session/logout" />
@@ -498,5 +502,6 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
         </div>
       </DashboardShell>
     </div>
+    </LogoUploadTipProvider>
   )
 }

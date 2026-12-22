@@ -4,8 +4,9 @@ import Image from "next/image"
 import { useRef, useState } from "react"
 import { ImagePlus, Pencil, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { resizePhoto } from "@/lib/koda-menu/files"
+import { resizePhotoWithDimensions } from "@/lib/koda-menu/files"
 import { cn } from "@/lib/utils"
+import { useLogoUploadTip } from "./logo-upload-tip"
 import { coverLogoCorners, type CoverLogoShape } from "./menu-cover-shape"
 
 export function MenuCoverLogo({ src, shape, onChange, onBusyChange }: {
@@ -14,6 +15,7 @@ export function MenuCoverLogo({ src, shape, onChange, onBusyChange }: {
   onChange: (src: string | null) => void
   onBusyChange: (busy: boolean) => void
 }) {
+  const onUploaded = useLogoUploadTip()
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
@@ -24,7 +26,9 @@ export function MenuCoverLogo({ src, shape, onChange, onBusyChange }: {
     setBusy(true)
     onBusyChange(true)
     try {
-      onChange(await resizePhoto(file))
+      const { url, width, height } = await resizePhotoWithDimensions(file, { allowSvg: true })
+      onChange(url)
+      onUploaded({ width, height })
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No se pudo cargar el logo.")
     } finally {
@@ -35,7 +39,7 @@ export function MenuCoverLogo({ src, shape, onChange, onBusyChange }: {
 
   return (
     <div className="space-y-2">
-      <input ref={input} type="file" hidden accept="image/jpeg,image/png,image/webp" onChange={event => {
+      <input ref={input} type="file" hidden accept="image/svg+xml,image/jpeg,image/png,image/webp" onChange={event => {
         const file = event.currentTarget.files?.[0]
         event.currentTarget.value = ""
         if (file) void upload(file)
@@ -53,7 +57,7 @@ export function MenuCoverLogo({ src, shape, onChange, onBusyChange }: {
         {src ? <Button variant="ghost" size="icon-sm" disabled={busy} aria-label="Eliminar logo"
           className="absolute top-1.5 right-1.5" onClick={() => { setError(""); onChange(null) }}><Trash2 aria-hidden /></Button> : null}
       </div>
-      <p className="text-xs text-muted-foreground">JPG, PNG o WebP. Proporción recomendada 1:1.</p>
+      <p className="text-xs text-muted-foreground">SVG, JPG, PNG o WebP. Proporción recomendada 1:1.</p>
       {busy ? <p role="status" className="text-xs text-muted-foreground">Preparando logo…</p> : null}
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
     </div>

@@ -220,14 +220,15 @@ createServer(async (request, response) => {
   // y con otro método, 405. Crear negocio y el reinicio demo solo existen como POST.
   const demoReset = request.method === "POST" && pathname === "/v1/demo/reset"
   const createsBusiness = request.method === "POST" && pathname === "/v1/businesses"
+  const logoUpload = /^\/v1\/businesses\/([A-Za-z0-9_-]{1,120})\/logo-upload$/.exec(pathname)
   const match = /^\/v1\/businesses\/([A-Za-z0-9_-]{1,120})(?:\/products\/([a-z]+))?$/.exec(pathname)
-  const [, businessId, product] = match ?? []
+  const [, businessId, product] = match ?? logoUpload ?? []
   if (!demoReset && !createsBusiness) {
-    if (pathname !== "/v1/me" && !match) return send(response, 404, { error: "NOT_FOUND" })
+    if (pathname !== "/v1/me" && !match && !logoUpload) return send(response, 404, { error: "NOT_FOUND" })
     if (product && !products.has(product)) return send(response, 404, { error: "NOT_FOUND" })
-    if (request.method !== (product ? "PUT" : "GET")) return send(response, 405, { error: "METHOD_NOT_ALLOWED" })
+    if (request.method !== (logoUpload ? "POST" : product ? "PUT" : "GET")) return send(response, 405, { error: "METHOD_NOT_ALLOWED" })
   }
-  if ((demoReset || createsBusiness || product) && !trustedOrigin(origin)) return send(response, 403, { error: "FORBIDDEN" })
+  if ((demoReset || createsBusiness || product || logoUpload) && !trustedOrigin(origin)) return send(response, 403, { error: "FORBIDDEN" })
 
   const email = state.sessions[sessionToken(request)]
   const account = email && state.accounts[email]
@@ -256,7 +257,7 @@ createServer(async (request, response) => {
       id: newId("biz"), name: body.name.trim(),
       category: typeof body.category === "string" && body.category ? body.category.slice(0, 80) : null,
       iconName: typeof body.iconName === "string" && body.iconName ? body.iconName.slice(0, 40) : null,
-      brandColor: "#ff6b35", products: [],
+      brandColor: "#ff6b35", products: [], hasUploadedLogo: body.hasUploadedLogo === true,
       logoUrl: typeof body.logo === "string" && body.logo.startsWith("data:image/") ? body.logo : null,
     }
     if (validName(body.ownerName)) account.name = body.ownerName.trim().slice(0, 120)
@@ -267,9 +268,15 @@ createServer(async (request, response) => {
   }
 
   if (!business || business.id !== businessId) return send(response, 404, { error: "NOT_FOUND" })
+  if (logoUpload) {
+    const firstUpload = !business.hasUploadedLogo && !business.logoUrl
+    business.hasUploadedLogo = true
+    save()
+    return send(response, 200, { firstUpload, hasUploadedLogo: true })
+  }
   if (!product) {
     const { id, name, brandColor, logoUrl, category, iconName } = business
-    return send(response, 200, { id, name, brandColor, logoUrl, ...(category && { category }), ...(iconName && { iconName }) })
+    return send(response, 200, { id, name, brandColor, logoUrl, hasUploadedLogo: Boolean(business.hasUploadedLogo || logoUrl), ...(category && { category }), ...(iconName && { iconName }) })
   }
   if (membership.role !== "admin") return send(response, 403, { error: "FORBIDDEN" })
   business.products = [...new Set([...business.products, product])]
