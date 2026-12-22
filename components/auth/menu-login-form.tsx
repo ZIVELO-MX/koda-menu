@@ -51,6 +51,7 @@ export function MenuLoginForm({ error, notice, business, signupEnabled }: { erro
               </div>
             </div>
             <Button className="min-h-11 w-full" type="submit">Iniciar sesión</Button>
+            <a href="/forgot-password" className="flex min-h-11 items-center justify-center text-sm font-medium text-primary hover:underline">¿Olvidaste tu contraseña?</a>
             <Button type="button" variant="ghost" className="min-h-11 w-full text-muted-foreground"
               onClick={() => { setPasswordStep(false); setShowPassword(false) }}>Usar otro correo</Button>
           </form>

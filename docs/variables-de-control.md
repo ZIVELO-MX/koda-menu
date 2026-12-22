@@ -17,7 +17,7 @@ publica el entorno de nuevo (redeploy) para que el cómputo tome el valor.
 
 | Variable | Qué controla | Valores | Por defecto | Aplicar un cambio |
 | --- | --- | --- | --- | --- |
-| `KODA_CORE_URL` | Origen HTTPS de Koda Core: sesión, cuenta, negocio y activación de Menu. En desarrollo admite el Core simulado en loopback por HTTP (`pnpm local:dev --core-mock`). | URL sin ruta | sin cuenta Koda: panel de ejemplo | Reiniciar; en Amplify, redeploy |
+| `KODA_CORE_URL` | Origen HTTPS de Koda Core: sesión, cuenta, negocio y activación de Menu. En desarrollo admite Core o el simulador en loopback por HTTP (`pnpm local:dev --core`). | URL sin ruta | sin cuenta Koda: panel de ejemplo | Reiniciar; en Amplify, redeploy |
 | `KODA_MENU_PANEL_ORIGIN` | Origen del panel. Las peticiones de sesión solo se aceptan desde él y, en producción, la raíz solo sirve el panel en ese host. | URL HTTPS sin ruta; HTTP solo en loopback | ninguno | Redeploy |
 | `KODA_MENU_ORIGIN` | Nombre anterior de `KODA_MENU_PANEL_ORIGIN`; se usa solo si esa falta. | URL | ninguno | Redeploy |
 | `KODA_MENU_PUBLIC_ORIGIN` | Origen de las cartas públicas (`/m/<slug>`): enlace y QR del panel. Si es distinto del panel, ese host no sirve el panel. En desarrollo admite una IP de red privada para abrir la carta desde el celular. | URL HTTPS sin ruta | `https://menu.holakoda.com` para la carta de ejemplo | Redeploy |
@@ -32,11 +32,12 @@ cómputo en Amplify, perfil o variables `AWS_*` en local).
 
 | Variable | Qué controla | Valores | Por defecto | Aplicar un cambio |
 | --- | --- | --- | --- | --- |
-| `KODA_MENU_LOCAL_DEMO_PASSWORD` | Contraseña de los perfiles Demos (Negocio y Onboarding) del Core simulado. Sin ella no se muestra **Demos**. Va en `.env.development.local`, fuera de git. | texto aleatorio | sin perfiles | `pnpm local:dev` de nuevo |
+| `KODA_LOCAL_DEMO_PASSWORD` | Contraseña de las cuentas demo de Core que usa **Demos**. Debe coincidir con la de Core y Fidelity. `scripts/local-dev.mjs` la pasa a la app como `KODA_MENU_LOCAL_DEMO_PASSWORD`. Puede ir en `.env.development.local`, fuera de git. | texto | `Koda1234!` | `pnpm local:dev` de nuevo |
 
 `scripts/local-dev.mjs` fija por su cuenta `KODA_MENU_PANEL_ORIGIN`,
-`KODA_MENU_PUBLIC_ORIGIN`, `KODA_MENU_LOCAL_STORE` y `KODA_CORE_URL`. El Core
-simulado lee además `PORT` (3101) y `STATE_FILE` (`/data/state.json`).
+`KODA_MENU_PUBLIC_ORIGIN`, `KODA_MENU_LOCAL_STORE` y `KODA_CORE_URL`, y lee
+`KODA_CORE_CHECKOUT` (por defecto `../koda-core`) y `KODA_CORE_PORT` (3100; solo para pruebas aisladas). El Core simulado lee además
+`PORT` (3100), `KODA_LOCAL_DEMO_PASSWORD` y `STATE_FILE` (`/data/state.json`).
 
 ## Modo remoto
 

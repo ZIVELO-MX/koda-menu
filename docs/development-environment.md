@@ -19,8 +19,8 @@ pnpm install --frozen-lockfile
 
 ```sh
 pnpm local:dev              # panel con los ejemplos, sin Koda Core
-pnpm local:dev --core       # Koda Core compartido con Fidelity
-pnpm local:dev --core-mock  # panel con el Koda Core simulado y los perfiles Demos
+pnpm local:dev --core       # panel con Koda Core y los perfiles Demos
+pnpm local:dev --core-mock  # igual, pero directo con el Koda Core simulado
 pnpm local:stop             # detiene el Core simulado y conserva sus datos
 ```
 
@@ -30,51 +30,92 @@ públicas en ese puerto y guarda las publicaciones en `.local/store`, así que
 no se pierden al recargar ni al reiniciar. Las cartas públicas abren en
 `/m/<slug>` del mismo origen.
 
-**Core compartido.** Primero arranca Fidelity con `pnpm local:dev --core`. Ese comando levanta Amplify en el puerto 3002, siembra las cuentas y arranca Core en el 3100. Después ejecuta `pnpm local:dev --core` en Menu (puerto 3001). Configura en ambos checkouts el mismo valor de contraseña demo. Menu admite `KODA_LOCAL_DEMO_PASSWORD` o `KODA_MENU_LOCAL_DEMO_PASSWORD`; Fidelity usa `FID_LOCAL_DEMO_PASSWORD`. Si Core está caído, Menu avisa y arranca su simulador en el puerto 3101.
+Sin `--core` ni `--core-mock`, Koda Core queda apagado: el panel muestra los
+negocios de ejemplo sin inicio de sesión.
 
-Con el Core compartido, Demos incluye Negocio, Sellador, Onboarding y Alta nueva. Para probar un alta desde cero, abre **Demos → Alta nueva**. El Core compartido local usa las cuentas precargadas. Sellador consulta Café Hola Koda y la publicación requiere el rol administrador. Al elegir Onboarding, Core desactiva Menu y Menu elimina el registro de la carta de prueba de ese negocio.
+**Koda Core en el 3100.** Con `--core`, Menu no depende de Fidelity. Busca
+Core en http://localhost:3100, en este orden:
 
-**Eventos.** Con el perfil Negocio, el panel muestra el botón **Eventos**, como en Fidelity. **Cambiar la carta** publica otra versión del PDF de Café Hola Koda con la misma liga y el mismo QR, como si alguien actualizara la carta. **Restablecer la carta** vuelve a la carta de ejemplo. Solo existe en modo local y para el administrador de `demo-negocio`.
+1. Si ya responde (Core o el simulador que levantó Fidelity), lo usa.
+2. Si no, arranca Core desde su checkout, `../koda-core` (o la ruta en
+   `KODA_CORE_CHECKOUT`), con `npm run local:dev`, o con `npm run demo` si ese
+   checkout aún no tiene `local:dev`.
+3. Si no hay checkout, si Core termina antes de responder o si no responde en
+   30 s (un solo plazo para sondas y pausas), levanta el simulador.
 
-Sin `--core` ni `--core-mock`, Koda Core queda apagado: el panel muestra los negocios de
-ejemplo sin inicio de sesión.
+Mientras Menu corre, revisa `/health` cada 5 s. Si Core deja de responder dos
+veces seguidas, levanta el simulador en el mismo puerto sin reiniciar Next.
+Las sesiones no pasan de uno a otro: hay que volver a entrar con **Demos**.
+El Core local (`npm run local:dev`) acepta cualquier origen HTTP de loopback,
+así que Menu funciona con otro `--port`. El demo heredado (`npm run demo`)
+solo acepta `KODA_MENU_ORIGIN`, http://localhost:3001 por defecto: cuando Menu
+lo arranca le pasa su origen, pero si ya estaba encendido hay que usar el 3001.
 
-**Koda Core simulado.** Con `--core-mock`, el comando levanta con
-`docker run` el contenedor `koda-menu-core-mock` en http://localhost:3101
-(`local/koda-core-mock/server.mjs`), y la app recibe `KODA_CORE_URL` con ese
-origen. Solo escucha en loopback. Imita lo que usa Menu: registro, inicio y
-cierre de sesión, `GET /v1/me`, `POST /v1/businesses`, el perfil del negocio y
-la activación de Menu. Las cuentas y negocios se guardan en el volumen
-`koda-menu-core-mock-data` y se conservan entre reinicios. El contenedor se
-recrea en cada arranque para tomar el código actual. El simulado da por
-confirmado el correo al registrar, porque la confirmación sigue pendiente.
-No valida identidades ni permisos reales: usa `--core` para probarlos con Amplify local.
+**Koda Core simulado.** Es el contenedor `koda-menu-core-mock`
+(`local/koda-core-mock/server.mjs`), que escucha en `127.0.0.1:3100`. Sigue el
+contrato v1 de Auth de Core (`docs/auth-contract.md` en koda-core): las mismas
+cuentas demo, `GET /v1/me` con `user` y `businesses`, el perfil del negocio,
+la activación de productos, `POST /v1/demo/reset` (`204`) y el reinicio de
+perfiles al entrar. Como Core, exige un `Origin` de loopback en las escrituras
+y responde con `Cache-Control: private, no-store`.
 
-Necesita `KODA_MENU_LOCAL_DEMO_PASSWORD` en `.env.development.local`:
+- **Registro:** `202 { ok: true }` sin cookie. Sin correo, da la cuenta por
+  verificada: después del aviso de Menu se puede entrar con ella.
+- **Recuperación:** la solicitud responde `202` y escribe en el registro del
+  contenedor (`docker logs koda-menu-core-mock`) el enlace con un token de un
+  solo uso que vence en una hora. `redirectTo` debe ser del mismo origen que
+  la solicitud. Un token inválido, vencido o reutilizado da
+  `400 INVALID_PASSWORD_RESET`.
 
-```sh
-printf 'KODA_MENU_LOCAL_DEMO_PASSWORD=%s\n' "$(openssl rand -hex 16)" >> .env.development.local
-```
+Los IDs de las cuentas demo son los subjects de Core. Si Core sirvió en ese
+arranque y luego cae, el simulador toma los que Core escribió en
+`.local/core-demo-subjects.json` de su checkout. Sin Core, usa los fijos de
+`local/koda-core-mock/demo-subjects.json`, los mismos que el simulador de
+Fidelity. Al arrancar, actualiza el ID de las cuentas demo ya guardadas.
 
-**Perfiles de prueba.** En `/login`, **Demos** entra con un perfil del Core
-simulado:
+Los negocios se guardan en el volumen
+`koda-menu-core-mock-data`. El contenedor se recrea en cada arranque para
+tomar el código actual. Si el 3100 ya tiene un simulador, por ejemplo el de
+Fidelity, Menu lo usa. No valida identidades reales: solo escucha en loopback.
+Fidelity usará el mismo contrato; si cambian rutas o respuestas, hay que
+avisar a quien mantiene su simulador.
+
+**Contraseña demo.** Las cuentas demo usan `Koda1234!`, el mismo valor que
+Core y Fidelity. Se cambia con `KODA_LOCAL_DEMO_PASSWORD` en el entorno o en
+`.env.development.local`; tiene que coincidir con la de Core.
+
+**Perfiles de prueba.** En `/login`, **Demos** entra con una cuenta demo de
+Core:
 
 | Perfil | Punto de partida |
 | --- | --- |
-| **Negocio** | Negocio con Menu activo y la carta de Café Hola Koda publicada. Entra directo al panel. |
-| **Onboarding** | Cuenta Koda sin negocio. Cada vez que se elige vuelve a empezar en `/onboarding`: Intro, Datos (registra el negocio), Carta, Cómo nos conociste y Plan. |
+| **Negocio** | Café Hola Koda, con Menu activo y su carta publicada. Entra directo al panel. |
+| **Onboarding** | Negocio Nuevo, con Fidelity activo y Menu pendiente. Cada vez que se elige, Core desactiva Menu, Menu borra la carta de prueba de ese negocio y el perfil empieza en `/onboarding`. |
+| **Alta nueva** | Cuenta Koda sin negocio. Cada vez que se elige, Core borra el negocio que haya creado, y el perfil registra uno desde cero en `/onboarding`. |
 
-Para cambiar de perfil, usa **Cerrar Sesión** en el menú de perfil. **Crea
-una cuenta** en `/login` lleva a `/signup`, que registra una cuenta nueva en
-el simulado y sigue directo a `/onboarding`.
+Core también siembra `sellador.demo` y `cliente.demo`, pero son roles de
+Fidelity: Menu no los ofrece. Para cambiar de perfil, usa **Cerrar Sesión** en
+el menú de perfil. `/signup` registra una cuenta en Core y Menu muestra el
+aviso de verificación, sin intentar entrar. Con el Core local llega un solo
+correo de verificación a su Mailpit; su enlace vuelve a `/login` y, después de
+verificar, la cuenta entra a `/onboarding`.
 
-Los perfiles solo existen en desarrollo, con el panel y Core en loopback y la
-contraseña definida (`lib/koda-core/local-demo.ts`).
+**Recuperar la contraseña.** En el paso de contraseña de `/login`, **¿Olvidaste
+tu contraseña?** lleva a `/forgot-password`, que pide el enlace a Core. El
+correo vuelve a `/reset-password`, donde se elige la contraseña nueva; Core
+cierra las sesiones abiertas y Menu pide volver a entrar. Core solo acepta
+destinos registrados en `KODA_PASSWORD_RESET_REDIRECTS`. Si no se define, el
+arranque local de Core registra `<KODA_MENU_ORIGIN>/reset-password` (y la URL de
+Fidelity). Cuando Menu arranca Core le pasa su origen; un Core que ya estaba
+encendido cubre el 3001, el origen que le pasa Fidelity. El demo heredado de Core
+(`npm run demo`) rechaza el registro con `403 SIGNUP_DISABLED`, y Menu lleva
+entonces a **Demos → Alta nueva**.
 
-**Con `--core-mock`, cada producto levanta su simulador:** el de Fidelity (`koda-fidelity-core-mock`, puerto 3100)
-y el de Menu (`koda-menu-core-mock`, puerto 3101). Una cuenta creada en uno
-no existe en el otro. Que Fidelity reconozca una cuenta Koda creada en Menu, y
-al revés, queda pendiente y fuera de v0.1.0.
+Los perfiles solo existen en desarrollo, con el panel y Core en loopback
+(`lib/koda-core/local-demo.ts`). Que Fidelity reconozca una cuenta Koda creada
+en Menu, y al revés, queda pendiente y fuera de v0.1.0.
+
+**Eventos.** Con el perfil Negocio, el panel muestra el botón **Eventos**, como en Fidelity. **Cambiar la carta** publica otra versión del PDF de Café Hola Koda con la misma liga y el mismo QR, como si alguien actualizara la carta. **Restablecer la carta** vuelve a la carta de ejemplo. Solo existe en modo local y para el administrador de `demo-negocio`.
 
 ### Remoto
 

@@ -17,7 +17,7 @@ Sin almacenamiento configurado, la administración usa perfiles de prueba y enla
 
 ### Modo local
 
-`pnpm local:dev` abre el panel en `http://localhost:3001` con datos que se conservan, y `pnpm local:dev --core-mock` agrega el Koda Core simulado con los perfiles **Demos** (Negocio y Onboarding). Los detalles están en [el entorno de desarrollo](docs/development-environment.md). `pnpm remote:check` comprueba que el despliegue responda. Las variables están en [variables de control](docs/variables-de-control.md).
+`pnpm local:dev` abre el panel en `http://localhost:3001` con datos que se conservan, y `pnpm local:dev --core` agrega Koda Core en el puerto 3100 (el que ya corre, el de `../koda-core` o el simulador) con los perfiles **Demos**: Negocio, Onboarding y Alta nueva. Los detalles están en [el entorno de desarrollo](docs/development-environment.md). `pnpm remote:check` comprueba que el despliegue responda. Las variables están en [variables de control](docs/variables-de-control.md).
 
 ## Publicación persistente
 

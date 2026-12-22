@@ -4,7 +4,7 @@ export function isBusinessId(value: unknown): value is string {
   return typeof value === "string" && businessId.test(value)
 }
 
-export function entryPath(path: "/" | "/login" | "/signup", business?: string | null, auth?: string) {
+export function entryPath(path: "/" | "/login" | "/signup" | "/forgot-password", business?: string | null, auth?: string) {
   const params = new URLSearchParams()
   if (isBusinessId(business)) params.set("business", business)
   if (auth) params.set("auth", auth)

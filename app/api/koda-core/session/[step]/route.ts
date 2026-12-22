@@ -1,5 +1,5 @@
 import { coreFetch, directAuthEnabled } from "@/lib/koda-core/server"
-import { localDemoEnabled, localDemoPassword, prepareLocalDemo, sharedLocalDemoEnabled } from "@/lib/koda-core/local-demo"
+import { localDemoEnabled, localDemoPassword, prepareLocalDemo } from "@/lib/koda-core/local-demo"
 import { isLocalDemoProfile, localDemoProfiles } from "@/lib/koda-core/local-demo-profiles"
 import { panelOrigin } from "@/lib/koda-menu/origins"
 import { entryPath, isBusinessId } from "@/lib/koda-core/entry-paths"
@@ -83,8 +83,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ ste
     if (!business) return new Response(null, { status: 400, headers })
     const reply = await coreFetch("/v1/businesses", "POST", business)
     return new Response(null, { status: reply.ok ? 201 : reply.status === 401 || reply.status === 403 ? reply.status : 502, headers })
-  } else if (step === "signup" && sharedLocalDemoEnabled()) {
-    destination = entryPath("/login", null, "demo-signup")
   } else if (step === "signup") {
     const form = await readForm(request).catch(() => null)
     if (!form) return new Response(null, { status: 400 })
@@ -97,15 +95,40 @@ export async function POST(request: Request, { params }: { params: Promise<{ ste
     } else {
       const credentials = { email, password: form.get("password") }
       const reply = await coreFetch("/v1/session/signup", "POST", { name, ...credentials })
+      // El demo heredado de Core (`npm run demo`) solo usa cuentas precargadas.
       if (reply.status === 403 && (await reply.json().catch(() => null))?.error === "SIGNUP_DISABLED") {
         destination = entryPath("/login", null, "demo-signup")
       } else {
-        // El simulador de respaldo permite entrar con la cuenta nueva de inmediato.
-        const session = reply.ok ? await coreFetch("/v1/session/login", "POST", credentials) : null
-        for (const cookie of session?.ok ? session.headers.getSetCookie() : []) headers.append("Set-Cookie", cookie)
-        destination = session?.ok ? "/" : reply.ok ? entryPath("/login", null, "signup")
+        // Core responde 202 sin cookie y envía el correo de verificación. Menu no
+        // intenta entrar: con el correo sin verificar, Core enviaría otro correo.
+        destination = reply.ok ? entryPath("/login", null, "signup")
           : entryPath("/signup", null, reply.status === 429 ? "retry" : reply.status === 400 ? "invalid" : "unavailable")
       }
+    }
+  } else if (step === "password-reset-request") {
+    // Core envía el correo con un enlace a /reset-password de este panel; esa URL
+    // tiene que estar en KODA_PASSWORD_RESET_REDIRECTS de Core.
+    const form = await readForm(request).catch(() => null)
+    if (!form) return new Response(null, { status: 400 })
+    const email = form.get("email")?.trim() ?? ""
+    const reply = await coreFetch("/v1/session/password-reset/request", "POST", {
+      email, redirectTo: new URL("/reset-password", origin).href,
+    })
+    // Core responde igual exista o no la cuenta.
+    destination = entryPath("/forgot-password", null,
+      reply.ok ? "sent" : reply.status === 429 ? "retry" : reply.status === 400 ? "invalid" : "unavailable")
+  } else if (step === "password-reset") {
+    const form = await readForm(request).catch(() => null)
+    if (!form) return new Response(null, { status: 400 })
+    const token = form.get("token") ?? ""
+    const newPassword = form.get("password") ?? ""
+    if (!token || newPassword !== form.get("confirm")) {
+      destination = entryPath("/forgot-password", null, "expired")
+    } else {
+      const reply = await coreFetch("/v1/session/password-reset", "POST", { token, newPassword })
+      // Core cierra las sesiones de la cuenta: hay que volver a entrar con la contraseña nueva.
+      destination = reply.ok ? entryPath("/login", null, "password-changed")
+        : entryPath("/forgot-password", null, reply.status === 400 ? "expired" : reply.status === 429 ? "retry" : "unavailable")
     }
   } else if (step === "activate") {
     const form = await readForm(request).catch(() => null)
