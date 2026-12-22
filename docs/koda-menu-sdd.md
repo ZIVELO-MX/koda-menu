@@ -9,7 +9,7 @@ El MVP gratuito permite que un negocio publique su carta PDF con su identidad y 
 - **Onboarding.** Con el perfil del establecimiento resuelto, la acción principal es «Subir PDF». El negocio valida y previsualiza el archivo, publica la carta, copia el enlace y descarga la pieza del QR en PNG, SVG o PDF. Puede reemplazar el archivo conservando el enlace y despublicarlo temporalmente. La v0.1.0 admite únicamente cartas PDF. La creación de cartas en Koda, el editor de platillos y las importaciones por CSV o POS quedan fuera del lanzamiento.
 - **Personalización.** Probar nombre, logotipo opcional y color básico. La vista previa muestra la identidad, el modo de lectura y el anuncio configurado. La carta pública muestra al pie el icono naranja de Koda y el texto «Publicado con Koda Menú» en una línea compacta con fondo transparente. La v0.1.0 incluye el carrusel opcional de portada, editable en **Menú → Diseño → Carrusel de portada**. El texto de bienvenida sigue disponible en la portada.
 - **Anuncios.** Un pop-up opcional del establecimiento, con imagen o texto y enlace HTTPS opcional. En Operación → Anuncios se puede filtrar por Todos, Activos e Inactivos. La creación y edición se realizan desde un panel lateral. El dueño puede previsualizarlo, reemplazarlo y desactivarlo. El plan gratuito admite un solo anuncio activo por establecimiento. La carta evalúa la vigencia al abrirse. El inicio y el fin son inclusivos en la zona horaria de Ciudad de México y cada fecha omitida deja abierto ese extremo. Si el anuncio está activo, vigente y habilitado por el interruptor global del menú, se muestra como máximo una vez por campaña y sesión. El diálogo entra con una animación que respeta la preferencia de movimiento reducido, ofrece un cierre independiente y centra «Ver carta». Los pilotos pueden explorar excepciones temporales por establecimiento y mostrar como máximo un pop-up por visita. La rotación, la biblioteca y la programación avanzada quedan pendientes de validación.
-- **Aviso al cargar un Logo.** Tras una carga exitosa, mostrar el aviso si es la primera carga del negocio o si el ancho y el alto originales difieren. Se aplica a SVG, JPG, PNG y WebP, en el alta, Configuración del negocio, diseño de portada y ambos espacios del editor QR. Los SVG se preparan como WebP para su uso en la carta. Elegir un ícono, reutilizar el Logo existente del negocio y cancelar o fallar una carga no activan el aviso. Una nueva carga rectangular sí lo activa, aunque el negocio ya haya cargado otros Logos.
+- **Aviso al cargar un Logo.** Tras una carga exitosa, mostrar el aviso si es la primera carga del negocio o si el ancho y el alto originales difieren. Se aplica a SVG, JPG, PNG y WebP, en el alta, Marca, diseño de portada y ambos espacios del editor QR. Los SVG se preparan como WebP para su uso en la carta. Elegir un ícono, reutilizar el Logo existente del negocio y cancelar o fallar una carga no activan el aviso. Una nueva carga rectangular sí lo activa, aunque el negocio ya haya cargado otros Logos.
 - **Presentación.** Se reutiliza el diálogo de anuncios, con el GIF de Logo e Isologo provisionales y un consejo para usar una versión cuadrada o el símbolo de la marca. El QR del GIF es un ejemplo válido para cualquier superficie, incluida la tarjeta de fidelidad. El archivo cargado queda seleccionado. «Entendido» cierra el aviso y la preferencia de movimiento reducido oculta el GIF.
 - **Estado compartido.** Koda Core conserva `hasUploadedLogo` por negocio. Registra la primera carga explícita antes de decidir si corresponde el aviso de bienvenida. Los negocios que ya tienen un Logo se consideran registrados, y la marca se conserva al quitarlo. Durante el alta se registra el indicador al crear el negocio. Fidelity usa el mismo contrato en Alta, Marca y ambos espacios del QR. Si Core está indisponible, Menu recuerda la primera carga en ese navegador y sigue mostrando el consejo al cargar un rectángulo.
 - **Acciones futuras para anuncios.** Permitir al negocio configurar el botón principal del pop-up en lugar de «Ver carta», por ejemplo «Agendar evento» con un enlace de calendario o «Reservar» con un enlace de reserva. Previsualizar la acción en el editor y conservar el cierre independiente para seguir consultando la carta.
@@ -258,26 +258,26 @@ El panel respondió por HTTPS con «No pudimos conectar con Koda». Falta public
 - Amplify desplegó el commit `a58796e` desde GitHub en `fjqoizexxp`. En Configuración, Core autorizó **Abrir Koda Menu** y el panel abrió el mismo negocio después de iniciar sesión.
 - Desde la landing en móvil, **Ver tarjeta de ejemplo** abrió la tarjeta pública sin sesión. Un cliente ficticio se inscribió y recibió un sello. La tarjeta mostró **1 de 8 sellos** después de recargar.
 
-## Ajustes de diseño pendientes de implementar
+## Paridad de diseño con Koda Fidelity
 
-Pedidos por Benji el 22 de diciembre de 2026, tras comparar Menu (`63df39a`) con Fidelity (`d4c536e`). Solo están documentados: el código no ha cambiado. Los ajustes que tocan Fidelity están en `docs/sdd/1.3.0-trazabilidad-diseno.md` del repositorio `koda-fidelity-module`, sección «Ajustes de diseño pendientes de implementar».
+Pedidos por Benji el 22 de diciembre de 2026, tras comparar Menu (`63df39a`) con Fidelity (`d4c536e`). Implementados el mismo día. Los ajustes que tocan Fidelity están en `docs/sdd/1.3.0-trazabilidad-diseno.md` del repositorio `koda-fidelity-module`, sección «Paridad de diseño con Koda Menu».
 
 | Pantalla | Cambio en Menu | Dónde |
 | --- | --- | --- |
 | Enlace enviado | Usar la pantalla de confirmación de Fidelity. | `app/forgot-password/page.tsx` y `components/auth/menu-password-reset-forms.tsx` |
 | Cómo nos conociste | Usar las opciones de Fidelity actualizadas y agregar íconos. | `sources` en `components/koda-menu/menu-onboarding.tsx` |
-| Marca | Separarla de Configuración en una sección propia. | `components/koda-menu/menu-navigation.tsx`, `menu-workspace.tsx` y `menu-settings.tsx` |
+| Marca | Separarla de Configuración en una sección propia. | `components/koda-menu/menu-brand.tsx`, `menu-navigation.tsx`, `menu-workspace.tsx` y `menu-settings.tsx` |
 
 ### Enlace enviado
 
-- Al enviar la solicitud, la tarjeta «Revisa tu correo» reemplaza al formulario. Hoy Menu muestra un aviso encima del mismo formulario.
+- Al enviar la solicitud, la tarjeta «Revisa tu correo» reemplaza al formulario.
 - Contiene el ícono de correo en un círculo, el texto «Si **correo** tiene una cuenta, le llegó un enlace para crear una contraseña nueva.», la nota «El enlace sirve una sola vez. Si no llega en unos minutos, revisa el correo no deseado.» y el enlace «Volver al inicio de sesión». Se conserva el panel de marca de Menu.
 - El mensaje es el mismo exista o no la cuenta.
-- Hoy la confirmación llega por redirección y la página no conoce el correo. Para mostrarlo, no debe viajar en la URL.
+- El formulario envía la solicitud sin salir de la página, así que el correo nunca viaja en la URL. Sin JavaScript, la ruta redirige a la misma confirmación sin mostrar el correo.
 
 ### Cómo nos conociste
 
-- Se conserva el aspecto actual de Menu, que Fidelity también adoptará. Cada opción lleva su ícono a la izquierda y la marca de selección a la derecha.
+- Se conserva el aspecto actual de Menu, que Fidelity también usa. Cada opción lleva su ícono a la izquierda y la marca de selección a la derecha.
 - Menu y Fidelity muestran las mismas opciones, en el mismo orden:
 
 | Orden | Opción | Ícono propuesto (Lucide) |
@@ -290,13 +290,13 @@ Pedidos por Benji el 22 de diciembre de 2026, tras comparar Menu (`63df39a`) con
 | 6 | El equipo de ventas hace buen trabajo | `Handshake` |
 | 7 | Otro | `Ellipsis` |
 
-«Soy usuario del ecosistema Koda» reemplaza a «Koda Fidelity». «El equipo de ventas hace buen trabajo» es nueva. Los íconos son una propuesta. Conviene usar los mismos valores internos que Fidelity; hoy la respuesta de Menu solo se guarda en el navegador.
+«Soy usuario del ecosistema Koda» reemplaza a «Koda Fidelity». «El equipo de ventas hace buen trabajo» es nueva. Los valores internos son los mismos que en Fidelity. La respuesta de Menu solo se guarda en el navegador.
 
 ### Marca como sección propia
 
 - **Marca** aparece en el grupo Negocio, como en Fidelity, en la barra lateral y en el menú de teléfono. Usa el ícono `Palette`.
-- Nombre, color de marca y logotipo pasan de Configuración a Marca y conservan su estilo actual, que Fidelity también adoptará.
-- Configuración conserva **Tus datos**. Se propone dejar ahí también el ID del negocio, en solo lectura.
+- Nombre, color de marca y logotipo pasan de Configuración a Marca y conservan su estilo actual, que Fidelity también usa.
+- Configuración conserva **Tus datos** y el ID del negocio, en solo lectura.
 - El aviso al cargar un Logo se mantiene en Marca.
 
 ## Pendientes para promover v0.1.0

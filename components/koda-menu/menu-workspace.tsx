@@ -28,6 +28,7 @@ import { takeOnboardingPdf } from "@/lib/koda-menu/onboarding-handoff"
 import { MenuOnboarding, type MenuOnboardingStep } from "./menu-onboarding"
 import { MenuAnnouncementSettings } from "./menu-announcement"
 import type { AccountEmailData } from "./account-email"
+import { MenuBrand } from "./menu-brand"
 import { MenuSettings } from "./menu-settings"
 import { MenuQrSection } from "./menu-qr-section"
 import { resolveCoverIconShape } from "./menu-cover-shape"
@@ -358,7 +359,8 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
     menu: { title: "Mi menú", description: formatNames[draft.format] },
     announcements: { title: "Anuncios", description: "Promociones y mensajes que se muestran en tu menú." },
     qr: { title: "Código QR del menú", description: "Elige un formato y personaliza la pieza para compartir tu menú." },
-    settings: { title: "Configuración", description: "Administra los datos del negocio y tu perfil." },
+    brand: { title: "Marca", description: "Nombre, color y logotipo de tu negocio." },
+    settings: { title: "Configuración", description: "Administra tu perfil y consulta los datos de tu cuenta." },
     team: { title: "Equipo", description: "Acceso al panel de tu negocio." },
   }[section]
   const navigation = {
@@ -421,7 +423,8 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
           ) : section === "qr" ? (
             <MenuQrSection business={business} iconName={draft.coverMark}
               logoShape={draft.coverMarkShape} iconShape={resolveCoverIconShape(draft.coverIconShape)} href={publication.href} onPublication={() => openMenuTab("publish")} />
-          ) : section === "settings" ? <MenuSettings business={business} profile={profile} account={account} onBusiness={updateBusiness}
+          ) : section === "brand" ? <MenuBrand business={business} onBusiness={updateBusiness} />
+          : section === "settings" ? <MenuSettings business={business} profile={profile} account={account}
             onProfile={patch => setProfile(current => ({ ...current, ...patch }))} /> : section === "announcements" ? (
             <MenuAnnouncementSettings announcements={announcements} onChange={announcements => update({ announcements })} />
           ) : section === "team" ? (

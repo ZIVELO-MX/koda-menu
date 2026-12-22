@@ -116,7 +116,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ ste
     const reply = await coreFetch("/v1/session/password-reset/request", "POST", {
       email, redirectTo: new URL("/reset-password", origin).href,
     })
-    // Core responde igual exista o no la cuenta.
+    // Core responde igual exista o no la cuenta. El formulario pide JSON para confirmar
+    // en la misma pantalla con el correo escrito, sin ponerlo en la URL.
+    if (request.headers.get("accept") === "application/json") {
+      return new Response(null, { status: reply.ok ? 204 : [400, 429].includes(reply.status) ? reply.status : 502, headers })
+    }
     destination = entryPath("/forgot-password", null,
       reply.ok ? "sent" : reply.status === 429 ? "retry" : reply.status === 400 ? "invalid" : "unavailable")
   } else if (step === "password-reset") {

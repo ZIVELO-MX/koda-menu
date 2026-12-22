@@ -4,7 +4,9 @@ import { LogoUploadTipProvider } from "./logo-upload-tip"
 
 import { useRef, useState } from "react"
 import Image from "next/image"
-import { ArrowLeft, ArrowRight, BookOpen, Check, FileText, ImageIcon, QrCode, Megaphone, Shapes } from "lucide-react"
+import {
+  ArrowLeft, ArrowRight, Blocks, BookOpen, CalendarDays, Check, Ellipsis, FileText, Handshake, ImageIcon, Megaphone, QrCode, Search, Shapes, Share2, Users,
+} from "lucide-react"
 import { ProgressSteps } from "@/components/onboarding/barra-de-pasos"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -28,12 +30,15 @@ const steps = [
   { id: "plan", etiqueta: "Plan", obligatorio: true },
 ] as const
 
+// Las mismas opciones, valores y orden que `ORIGENES` en Koda Fidelity.
 const sources = [
-  ["recommendation", "Recomendación de alguien"],
-  ["social", "Redes sociales"],
-  ["search", "Búsqueda en internet"],
-  ["fidelity", "Koda Fidelity"],
-  ["other", "Otro medio"],
+  { value: "REFERRAL", label: "Un conocido me lo recomendó", Icon: Users },
+  { value: "SOCIAL", label: "Lo vi en redes sociales", Icon: Share2 },
+  { value: "SEARCH", label: "Lo busqué en internet", Icon: Search },
+  { value: "KODA_POS", label: "Soy usuario del ecosistema Koda", Icon: Blocks },
+  { value: "EVENT", label: "Lo conocí en un evento", Icon: CalendarDays },
+  { value: "SALES_TEAM", label: "El equipo de ventas hace buen trabajo", Icon: Handshake },
+  { value: "OTHER", label: "Otro", Icon: Ellipsis },
 ] as const
 
 const categories = ["Café", "Restaurante", "Bar", "Panadería", "Comida rápida", "Retail", "Otro"]
@@ -277,11 +282,12 @@ export function MenuOnboarding({ businessId, businessName, brand, example, needs
               <p className="text-muted-foreground">Tu respuesta nos ayuda a saber cómo llegan otros negocios a Koda Menu.</p>
             </header>
             <div role="group" aria-labelledby="menu-source-title" className="space-y-2">
-              {sources.map(([value, label]) => (
+              {sources.map(({ value, label, Icon }) => (
                 <Button key={value} variant="outline" aria-pressed={source === value} onClick={() => setSource(value)}
-                  className={cn("w-full justify-between rounded-xl text-left", source === value && "border-primary bg-accent text-accent-foreground")}>
+                  className={cn("w-full justify-start gap-3 rounded-xl text-left", source === value && "border-primary bg-accent text-accent-foreground")}>
+                  <Icon className="text-primary" aria-hidden />
                   {label}
-                  {source === value && <Check aria-hidden />}
+                  {source === value && <Check className="ml-auto" aria-hidden />}
                 </Button>
               ))}
             </div>
