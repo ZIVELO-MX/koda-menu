@@ -7,13 +7,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { resizePhoto } from "@/lib/koda-menu/files"
 import type { MenuBusiness } from "@/lib/koda-menu/model"
+import { AccountEmail, type AccountEmailData } from "./account-email"
 import { MenuCoverLogo } from "./menu-cover-logo"
 import { MenuField } from "./menu-fields"
 import type { MenuProfile } from "./menu-navigation"
 
-export function MenuSettings({ business, profile, onBusiness, onProfile }: {
+export function MenuSettings({ business, profile, account, onBusiness, onProfile }: {
   business: MenuBusiness
   profile: MenuProfile
+  /** La cuenta Koda con sesión. Los ejemplos no la tienen y usan el correo del perfil. */
+  account?: AccountEmailData
   onBusiness: (patch: Partial<Omit<MenuBusiness, "id">>) => void
   onProfile: (patch: Partial<MenuProfile>) => void
 }) {
@@ -40,14 +43,16 @@ export function MenuSettings({ business, profile, onBusiness, onProfile }: {
         </CardContent>
       </Card>
       <Card>
-        <CardHeader><CardTitle>Perfil de administración</CardTitle><CardDescription>Estos datos se usan en el panel de Koda Menu.</CardDescription></CardHeader>
+        <CardHeader><CardTitle>Tus datos</CardTitle><CardDescription>Estos datos se usan en el panel de Koda Menu.</CardDescription></CardHeader>
         <CardContent className="space-y-4">
           <MenuField label="Nombre de perfil">
             {id => <Input id={id} maxLength={80} placeholder="Ej. María Flores" value={profile.name} onChange={event => onProfile({ name: event.currentTarget.value })} />}
           </MenuField>
-          <MenuField label="Correo electrónico">
-            {id => <Input id={id} type="email" readOnly placeholder="tu@negocio.com" value={profile.email} />}
-          </MenuField>
+          {account ? <AccountEmail {...account} /> : (
+            <MenuField label="Correo electrónico">
+              {id => <Input id={id} type="email" readOnly placeholder="tu@negocio.com" value={profile.email} />}
+            </MenuField>
+          )}
           <MenuField label="Foto de perfil" hint="JPG, PNG o WebP de hasta 10 MB.">
             {(id, hint) => <Input id={id} aria-describedby={hint} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={async event => {
               const file = event.currentTarget.files?.[0]

@@ -31,7 +31,7 @@ export default async function LoginPage({ searchParams }: {
 
   // El demo heredado de Core rechaza el registro: el alta se prueba con Demos.
   const notice = demoSignup ? "Para probar un alta desde cero en local, abre Demos y elige Alta nueva."
-    : query.auth === "signup" ? "Si tu cuenta es nueva, revisa tu correo para confirmar tu registro. Si ya tienes una cuenta Koda, inicia sesión con esa misma cuenta."
+    : query.auth === "signup" ? "Inicia sesión con tu correo y contraseña. Si ya tenías una cuenta Koda, usa la contraseña de siempre. Si recibiste un correo de confirmación, ábrelo primero."
     : query.auth === "confirmed" ? "Inicia sesión con tu cuenta Koda para continuar."
     : query.auth === "password-changed" ? "Cambiaste tu contraseña. Inicia sesión con la nueva." : undefined
   const demos = localDemoEnabled((await headers()).get("host"))
