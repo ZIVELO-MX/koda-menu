@@ -299,6 +299,22 @@ Pedidos por Benji el 22 de diciembre de 2026, tras comparar Menu (`63df39a`) con
 - Configuración conserva **Tus datos** y el ID del negocio, en solo lectura.
 - El aviso al cargar un Logo se mantiene en Marca.
 
+## Pendiente: despliegue automático al integrar
+
+Pedido por Benji el 22 de diciembre de 2026. Falta implementarlo.
+
+**Resultado esperado.** Al integrar un PR en `main`, Menu se publica solo en producción si pasaron sus comprobaciones. Si alguna falla, producción conserva la versión anterior.
+
+**Hoy.** El merge no publica nada: el despliegue se hace a mano con los comandos del [README](../README.md#despliegue). El repositorio no tiene CI propio, solo la vista previa de Vercel, y `main` no está protegida, así que un PR se puede integrar con comprobaciones fallidas.
+
+**Qué falta**
+
+1. Agregar un CI que corra tipos, pruebas y compilación en cada PR y en `main`.
+2. Proteger `main` para que exija ese CI antes de integrar.
+3. Publicar producción desde `main` solo con el CI aprobado. Fidelity ya publica con cada push a `1.3.0`; hay que decidir si Menu usa ese mismo mecanismo o un paso del CI.
+4. Probarlo con un PR correcto y con uno que falle, y documentar cómo volver a la versión anterior.
+5. Actualizar el README, que hoy pide la aprobación de Benji antes de cada despliegue a producción.
+
 ## Pendientes para promover v0.1.0
 
 **Responsables y alcance.** Las pruebas y la revisión de seguridad de Menu las lleva Raúl. El reconocimiento de cuentas entre Menu y Fidelity, en ambos sentidos, queda fuera de v0.1.0.

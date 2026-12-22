@@ -21,7 +21,7 @@ Sin almacenamiento configurado, la administración usa perfiles de prueba y enla
 
 ### Despliegue
 
-`amplify.jsonc` define la instalación y el build de Amplify Gen 3. Desde un checkout limpio de `main`, ejecuta `aws amplifygen3 deploy --app koda-menu -e preview`. Después de revisarlo, repite con `-e production`, con la aprobación de Benji. Las variables se configuran en cada entorno de Amplify.
+`amplify.jsonc` define la instalación y el build de Amplify Gen 3. Desde un checkout limpio de `main`, ejecuta `aws amplifygen3 deploy --app koda-menu -e preview`. Después de revisarlo, repite con `-e production`, con la aprobación de Benji. Las variables se configuran en cada entorno de Amplify. El [despliegue automático al integrar](docs/koda-menu-sdd.md#pendiente-despliegue-automático-al-integrar) está pendiente.
 
 ## Publicación persistente
 
