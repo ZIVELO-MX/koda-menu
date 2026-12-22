@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import { ArrowLeft, BookOpen, ExternalLink, House, LogOut, Megaphone, Menu, PanelLeftClose, PanelLeftOpen, QrCode, Settings, Users } from "lucide-react"
+import { ArrowLeft, BookOpen, ExternalLink, House, LogOut, Megaphone, Menu, Palette, PanelLeftClose, PanelLeftOpen, QrCode, Settings, Users } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { SidebarProfile } from "@/components/dashboard/sidebar-profile"
 import { Button } from "@/components/ui/button"
@@ -11,7 +11,7 @@ import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTri
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
-export type MenuSection = "dashboard" | "menu" | "announcements" | "qr" | "settings" | "team"
+export type MenuSection = "dashboard" | "menu" | "announcements" | "qr" | "brand" | "settings" | "team"
 export type MenuProfile = { name: string; email: string; photo: string | null }
 
 type NavigationProps = {
@@ -27,6 +27,7 @@ const sections = [
   { value: "menu", label: "Menú", icon: BookOpen },
   { value: "announcements", label: "Anuncios", icon: Megaphone },
   { value: "qr", label: "Código QR", icon: QrCode },
+  { value: "brand", label: "Marca", icon: Palette },
   { value: "settings", label: "Configuración", icon: Settings },
   { value: "team", label: "Equipo", icon: Users },
 ] as const
@@ -52,7 +53,7 @@ function NavigationLinks({ section, onNavigate, collapsed }: Pick<NavigationProp
           </Tooltip>
         ) : (
           <div key={value}>
-            {value === "dashboard" || value === "settings" ? <p className="px-3 py-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{value === "dashboard" ? "Operación" : "Negocio"}</p> : null}
+            {value === "dashboard" || value === "brand" ? <p className="px-3 py-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{value === "dashboard" ? "Operación" : "Negocio"}</p> : null}
             {control}
           </div>
         )
@@ -144,7 +145,7 @@ function MobileNavigation({ section, business, profile, onNavigate, onSignOut }:
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <button type="button" aria-label="Abrir menú" className={cn("flex min-h-11 flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-medium",
-              section === "team" || section === "announcements" || section === "qr" ? "text-[#a13b16]" : "text-muted-foreground")}>
+              section !== "dashboard" && section !== "menu" ? "text-[#a13b16]" : "text-muted-foreground")}>
               <Menu className="size-5" aria-hidden /> Menú
             </button>
           </SheetTrigger>
