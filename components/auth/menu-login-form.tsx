@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
-export function MenuLoginForm({ error, notice, business }: { error?: string; notice?: string; business?: string }) {
+export function MenuLoginForm({ error, notice, business, signupEnabled }: { error?: string; notice?: string; business?: string; signupEnabled: boolean }) {
   const [email, setEmail] = useState("")
   const [passwordStep, setPasswordStep] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
@@ -66,7 +66,7 @@ export function MenuLoginForm({ error, notice, business }: { error?: string; not
           </form>
         )}
       </CardContent>
-      {!passwordStep && <CardFooter className="flex-col gap-2 text-sm text-muted-foreground">
+      {!passwordStep && signupEnabled && <CardFooter className="flex-col gap-2 text-sm text-muted-foreground">
         <span>
           ¿Tu negocio aún no usa Koda Menu?{" "}
           <a href="/signup" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">Crea una cuenta</a>

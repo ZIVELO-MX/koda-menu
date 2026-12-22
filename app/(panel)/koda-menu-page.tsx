@@ -25,7 +25,7 @@ export default async function KodaMenuPage({ searchParams }: { searchParams: Pro
       if (role === "admin" && needsActivation) redirect("/onboarding")
       async function BusinessWorkspace() {
         const record = await load(profile.id)
-        return <MenuWorkspace key={profile.id} examples={[]} development={false} onboarding={false} needsActivation={needsActivation} {...publicUrls}
+        return <MenuWorkspace key={profile.id} examples={[]} development={false} onboarding={false} needsActivation={needsActivation} canPublish={role === "admin"} {...publicUrls}
           sharedBusiness={profile} persistent publications={record ? { [profile.id]: record } : undefined} />
       }
       return <BusinessWorkspace />

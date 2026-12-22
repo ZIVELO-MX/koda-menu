@@ -1,3 +1,5 @@
+import { readdir, readFile, rm } from "node:fs/promises"
+import { join } from "node:path"
 import { randomUUID } from "node:crypto"
 import { loadExamplePublication } from "@/lib/koda-menu/examples"
 import type { PdfPublication } from "@/lib/koda-menu/managed-publication"
@@ -17,6 +19,10 @@ export function localDemoEnabled(host: string | null) {
   return new URL(panel).host === host.toLowerCase()
 }
 
+export function sharedLocalDemoEnabled() {
+  return process.env.NODE_ENV === "development" && process.env.KODA_LOCAL_SHARED_CORE === "true"
+}
+
 export function localDemoPassword() {
   return process.env.KODA_MENU_LOCAL_DEMO_PASSWORD ?? ""
 }
@@ -28,8 +34,19 @@ export function localDemoPassword() {
 export async function prepareLocalDemo(profile: LocalDemoProfile) {
   const store = publicationStore()
   if (!store || !("directory" in store)) return
-  // Onboarding no necesita limpieza: el Core simulado le quita el negocio y el
-  // siguiente que registre tendrá un ID nuevo, sin publicación.
+  if (profile === "onboarding" && process.env.KODA_LOCAL_SHARED_CORE === "true") {
+    // Core reinicia la activación; aquí se borra la carta de prueba completa:
+    // su registro, sus archivos y la liga pública que apunta a ella.
+    const slug = publicationSlug("demo-onboarding")
+    const aliases = join(store.directory, "publications", "aliases")
+    for (const alias of await readdir(aliases).catch(() => [])) {
+      const path = join(aliases, alias)
+      if ((await readFile(path, "utf8").catch(() => "")) === slug) await rm(path, { force: true })
+    }
+    await rm(join(store.directory, "media", slug), { recursive: true, force: true })
+    await rm(join(store.directory, "publications", `${slug}.json`), { force: true })
+    return
+  }
   const businessId = localDemoProfiles[profile].businessId
   if (!businessId) return
   const slug = publicationSlug(businessId)

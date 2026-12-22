@@ -1,5 +1,5 @@
 import { coreFetch, directAuthEnabled } from "@/lib/koda-core/server"
-import { localDemoEnabled, localDemoPassword, prepareLocalDemo } from "@/lib/koda-core/local-demo"
+import { localDemoEnabled, localDemoPassword, prepareLocalDemo, sharedLocalDemoEnabled } from "@/lib/koda-core/local-demo"
 import { isLocalDemoProfile, localDemoProfiles } from "@/lib/koda-core/local-demo-profiles"
 import { panelOrigin } from "@/lib/koda-menu/origins"
 import { entryPath, isBusinessId } from "@/lib/koda-core/entry-paths"
@@ -61,7 +61,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ ste
     if (!localDemoEnabled(request.headers.get("host"))) return new Response(null, { status: 404, headers })
     const form = await readForm(request).catch(() => null)
     const profile = form?.get("profile")
-    if (!isLocalDemoProfile(profile)) return new Response(null, { status: 400, headers })
+    if (!isLocalDemoProfile(profile) || (process.env.KODA_LOCAL_SHARED_CORE !== "true" && profile !== "negocio" && profile !== "onboarding")) return new Response(null, { status: 400, headers })
     await coreFetch("/v1/session/logout", "POST")
     const reply = await coreFetch("/v1/session/login", "POST", { email: localDemoProfiles[profile].email, password: localDemoPassword() })
     for (const cookie of reply.headers.getSetCookie()) headers.append("Set-Cookie", cookie)
@@ -83,6 +83,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ ste
     if (!business) return new Response(null, { status: 400, headers })
     const reply = await coreFetch("/v1/businesses", "POST", business)
     return new Response(null, { status: reply.ok ? 201 : reply.status === 401 || reply.status === 403 ? reply.status : 502, headers })
+  } else if (step === "signup" && sharedLocalDemoEnabled()) {
+    destination = entryPath("/login", null, "demo-signup")
   } else if (step === "signup") {
     const form = await readForm(request).catch(() => null)
     if (!form) return new Response(null, { status: 400 })
@@ -95,11 +97,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ ste
     } else {
       const credentials = { email, password: form.get("password") }
       const reply = await coreFetch("/v1/session/signup", "POST", { name, ...credentials })
-      // Si Core ya permite entrar con la cuenta nueva, sigue directo al registro del negocio.
-      const session = reply.ok ? await coreFetch("/v1/session/login", "POST", credentials) : null
-      for (const cookie of session?.ok ? session.headers.getSetCookie() : []) headers.append("Set-Cookie", cookie)
-      destination = session?.ok ? "/" : reply.ok ? entryPath("/login", null, "signup")
-        : entryPath("/signup", null, reply.status === 429 ? "retry" : reply.status === 400 ? "invalid" : "unavailable")
+      if (reply.status === 403 && (await reply.json().catch(() => null))?.error === "SIGNUP_DISABLED") {
+        destination = entryPath("/login", null, "demo-signup")
+      } else {
+        // El simulador de respaldo permite entrar con la cuenta nueva de inmediato.
+        const session = reply.ok ? await coreFetch("/v1/session/login", "POST", credentials) : null
+        for (const cookie of session?.ok ? session.headers.getSetCookie() : []) headers.append("Set-Cookie", cookie)
+        destination = session?.ok ? "/" : reply.ok ? entryPath("/login", null, "signup")
+          : entryPath("/signup", null, reply.status === 429 ? "retry" : reply.status === 400 ? "invalid" : "unavailable")
+      }
     }
   } else if (step === "activate") {
     const form = await readForm(request).catch(() => null)
