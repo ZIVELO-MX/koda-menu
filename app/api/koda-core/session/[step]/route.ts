@@ -100,8 +100,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ ste
       if (reply.status === 403 && (await reply.json().catch(() => null))?.error === "SIGNUP_DISABLED") {
         destination = entryPath("/login", null, "demo-signup")
       } else {
-        // Core responde 202 sin cookie, exista o no la cuenta. La persona entra
-        // desde /login; si el directorio exige confirmar el correo, lo hace antes.
+        // Core responde 202 sin cookie, exista o no la cuenta. Si ya existía, le
+        // escribe cómo entrar. La persona entra desde /login; si el directorio
+        // exige confirmar el correo, lo hace antes.
         destination = reply.ok ? entryPath("/login", null, "signup")
           : entryPath("/signup", null, reply.status === 429 ? "retry" : reply.status === 400 ? "invalid" : "unavailable")
       }
