@@ -258,6 +258,47 @@ El panel respondió por HTTPS con «No pudimos conectar con Koda». Falta public
 - Amplify desplegó el commit `a58796e` desde GitHub en `fjqoizexxp`. En Configuración, Core autorizó **Abrir Koda Menu** y el panel abrió el mismo negocio después de iniciar sesión.
 - Desde la landing en móvil, **Ver tarjeta de ejemplo** abrió la tarjeta pública sin sesión. Un cliente ficticio se inscribió y recibió un sello. La tarjeta mostró **1 de 8 sellos** después de recargar.
 
+## Ajustes de diseño pendientes de implementar
+
+Pedidos por Benji el 22 de diciembre de 2026, tras comparar Menu (`63df39a`) con Fidelity (`d4c536e`). Solo están documentados: el código no ha cambiado. Los ajustes que tocan Fidelity están en `docs/sdd/1.3.0-trazabilidad-diseno.md` del repositorio `koda-fidelity-module`, sección «Ajustes de diseño pendientes de implementar».
+
+| Pantalla | Cambio en Menu | Dónde |
+| --- | --- | --- |
+| Enlace enviado | Usar la pantalla de confirmación de Fidelity. | `app/forgot-password/page.tsx` y `components/auth/menu-password-reset-forms.tsx` |
+| Cómo nos conociste | Usar las opciones de Fidelity actualizadas y agregar íconos. | `sources` en `components/koda-menu/menu-onboarding.tsx` |
+| Marca | Separarla de Configuración en una sección propia. | `components/koda-menu/menu-navigation.tsx`, `menu-workspace.tsx` y `menu-settings.tsx` |
+
+### Enlace enviado
+
+- Al enviar la solicitud, la tarjeta «Revisa tu correo» reemplaza al formulario. Hoy Menu muestra un aviso encima del mismo formulario.
+- Contiene el ícono de correo en un círculo, el texto «Si **correo** tiene una cuenta, le llegó un enlace para crear una contraseña nueva.», la nota «El enlace sirve una sola vez. Si no llega en unos minutos, revisa el correo no deseado.» y el enlace «Volver al inicio de sesión». Se conserva el panel de marca de Menu.
+- El mensaje es el mismo exista o no la cuenta.
+- Hoy la confirmación llega por redirección y la página no conoce el correo. Para mostrarlo, no debe viajar en la URL.
+
+### Cómo nos conociste
+
+- Se conserva el aspecto actual de Menu, que Fidelity también adoptará. Cada opción lleva su ícono a la izquierda y la marca de selección a la derecha.
+- Menu y Fidelity muestran las mismas opciones, en el mismo orden:
+
+| Orden | Opción | Ícono propuesto (Lucide) |
+| --- | --- | --- |
+| 1 | Un conocido me lo recomendó | `Users` |
+| 2 | Lo vi en redes sociales | `Share2` |
+| 3 | Lo busqué en internet | `Search` |
+| 4 | Soy usuario del ecosistema Koda | `Blocks` |
+| 5 | Lo conocí en un evento | `CalendarDays` |
+| 6 | El equipo de ventas hace buen trabajo | `Handshake` |
+| 7 | Otro | `Ellipsis` |
+
+«Soy usuario del ecosistema Koda» reemplaza a «Koda Fidelity». «El equipo de ventas hace buen trabajo» es nueva. Los íconos son una propuesta. Conviene usar los mismos valores internos que Fidelity; hoy la respuesta de Menu solo se guarda en el navegador.
+
+### Marca como sección propia
+
+- **Marca** aparece en el grupo Negocio, como en Fidelity, en la barra lateral y en el menú de teléfono. Usa el ícono `Palette`.
+- Nombre, color de marca y logotipo pasan de Configuración a Marca y conservan su estilo actual, que Fidelity también adoptará.
+- Configuración conserva **Tus datos**. Se propone dejar ahí también el ID del negocio, en solo lectura.
+- El aviso al cargar un Logo se mantiene en Marca.
+
 ## Pendientes para promover v0.1.0
 
 **Responsables y alcance.** Las pruebas y la revisión de seguridad de Menu las lleva Raúl. El reconocimiento de cuentas entre Menu y Fidelity, en ambos sentidos, queda fuera de v0.1.0.
