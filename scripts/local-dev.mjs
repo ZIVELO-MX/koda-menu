@@ -26,6 +26,10 @@ const coreStartTimeout = 30_000
 const healthInterval = 5_000
 const mockContainer = "koda-menu-core-mock"
 const mockVolume = "koda-menu-core-mock-data"
+// Core escribe aquí los subjects de las cuentas demo. Si Core ya sirvió en este
+// arranque y luego cae, el simulador los toma para que las cuentas conserven sus IDs.
+const coreSubjectsFile = resolve(coreRoot, ".local/core-demo-subjects.json")
+let coreSubjects = false
 
 function run(command, commandArgs) {
   const result = spawnSync(command, commandArgs, { stdio: "inherit" })
@@ -98,6 +102,7 @@ async function startCoreMock() {
   spawnSync("docker", ["rm", "--force", mockContainer], { stdio: "ignore" })
   const started = spawnSync("docker", ["run", "--detach", "--name", mockContainer, "--publish", `127.0.0.1:${corePort}:${corePort}`,
     "--env", `PORT=${corePort}`, "--env", `KODA_LOCAL_DEMO_PASSWORD=${demoPassword}`,
+    ...(coreSubjects && existsSync(coreSubjectsFile) ? ["--env", `KODA_DEMO_SUBJECTS=${readFileSync(coreSubjectsFile, "utf8")}`] : []),
     "--volume", `${resolve("local/koda-core-mock")}:/app:ro`,
     "--volume", `${mockVolume}:/data`, "node:22-alpine", "node", "/app/server.mjs"], { encoding: "utf8" })
   if (started.status !== 0) {
@@ -179,6 +184,7 @@ if (useCore || coreMock) {
     await startCoreMock()
     source = "simulador"
   }
+  coreSubjects = source === "core"
   env.KODA_CORE_URL = coreUrl
   // Core y el simulador siguen el mismo contrato y las mismas cuentas demo.
   env.KODA_LOCAL_SHARED_CORE = "true"

@@ -67,6 +67,12 @@ y responde con `Cache-Control: private, no-store`.
   la solicitud. Un token inválido, vencido o reutilizado da
   `400 INVALID_PASSWORD_RESET`.
 
+Los IDs de las cuentas demo son los subjects de Core. Si Core sirvió en ese
+arranque y luego cae, el simulador toma los que Core escribió en
+`.local/core-demo-subjects.json` de su checkout. Sin Core, usa los fijos de
+`local/koda-core-mock/demo-subjects.json`, los mismos que el simulador de
+Fidelity. Al arrancar, actualiza el ID de las cuentas demo ya guardadas.
+
 Los negocios se guardan en el volumen
 `koda-menu-core-mock-data`. El contenedor se recrea en cada arranque para
 tomar el código actual. Si el 3100 ya tiene un simulador, por ejemplo el de

@@ -6,6 +6,11 @@
 // primero que ocupa el puerto 3100 sirve a las dos apps.
 // Corre en Docker, solo en loopback, y guarda su estado en /data. No valida
 // identidades reales.
+//
+// Los IDs de las cuentas demo son los subjects de Core (KODA_DEMO_SUBJECTS, el
+// contenido de .local/core-demo-subjects.json de koda-core), para que Fidelity y
+// Menu reconozcan a los mismos usuarios al pasar de Core al simulador. Sin Core,
+// usa los de demo-subjects.json, los mismos que el simulador de Fidelity.
 import { createServer } from "node:http"
 import { createHash, randomBytes } from "node:crypto"
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs"
@@ -15,8 +20,11 @@ const port = Number(process.env.PORT ?? 3100)
 // Solo para las cuentas demo, igual que en Core.
 const demoPassword = process.env.KODA_LOCAL_DEMO_PASSWORD || "Koda1234!"
 const stateFile = process.env.STATE_FILE ?? "/data/state.json"
+const subjects = JSON.parse(process.env.KODA_DEMO_SUBJECTS
+  || readFileSync(new URL("./demo-subjects.json", import.meta.url), "utf8"))
 const cookieName = "amplifygen3.session_token"
 const products = new Set(["fidelity", "menu"])
+const sessionPaths = new Set(["/v1/session/login", "/v1/session/logout", "/v1/session/signup", "/v1/session/password-reset/request", "/v1/session/password-reset"])
 const hash = value => createHash("sha256").update(String(value)).digest("hex")
 const newId = prefix => `${prefix}-${randomBytes(8).toString("hex")}`
 
@@ -39,11 +47,11 @@ const demoBusinesses = {
   "demo-onboarding": { id: "demo-onboarding", name: "Negocio Nuevo", category: null, iconName: null, brandColor: "#ff6b35", logoUrl: null, products: ["fidelity"] },
 }
 const demos = {
-  "admin.demo@example.com": { id: "local-demo-owner", name: "Administración Demo", membership: { businessId: "demo-negocio", role: "admin" } },
-  "sellador.demo@example.com": { id: "local-demo-member", name: "Sellador Demo", membership: { businessId: "demo-negocio", role: "member" } },
-  "cliente.demo@example.com": { id: "local-demo-customer", name: "Cliente Demo", membership: null },
-  "onboarding.demo@example.com": { id: "local-demo-onboarding", name: "Onboarding Demo", membership: { businessId: "demo-onboarding", role: "admin" } },
-  "alta.demo@example.com": { id: "local-demo-signup", name: "Alta Demo", membership: null },
+  "admin.demo@example.com": { id: subjects["admin.demo@example.com"], name: "Administración Demo", membership: { businessId: "demo-negocio", role: "admin" } },
+  "sellador.demo@example.com": { id: subjects["sellador.demo@example.com"], name: "Sellador Demo", membership: { businessId: "demo-negocio", role: "member" } },
+  "cliente.demo@example.com": { id: subjects["cliente.demo@example.com"], name: "Cliente Demo", membership: null },
+  "onboarding.demo@example.com": { id: subjects["onboarding.demo@example.com"], name: "Onboarding Demo", membership: { businessId: "demo-onboarding", role: "admin" } },
+  "alta.demo@example.com": { id: subjects["alta.demo@example.com"], name: "Alta Demo", membership: null },
 }
 // Menu llama Negocio al administrador; es la misma cuenta.
 const aliases = { "negocio.demo@example.com": "admin.demo@example.com" }
@@ -60,7 +68,10 @@ function load() {
 const state = load()
 for (const [id, business] of Object.entries(demoBusinesses)) state.businesses[id] ??= structuredClone(business)
 for (const [email, demo] of Object.entries(demos)) {
+  if (!demo.id) throw new Error(`Falta el subject de ${email}`)
   state.accounts[email] ??= { ...structuredClone(demo), passwordHash: null }
+  // Los subjects cambian si Core recrea su directorio.
+  state.accounts[email].id = demo.id
   state.accounts[email].demo = true
 }
 function save() {
@@ -132,9 +143,10 @@ function absoluteUrl(value) {
 createServer(async (request, response) => {
   const { pathname } = new URL(request.url ?? "/", "http://localhost")
   if (request.method === "GET" && pathname === "/health") return send(response, 200, { ok: true, mock: true })
+  // Como Core: las rutas de sesión solo admiten POST, y eso se revisa antes que el origen.
+  if (sessionPaths.has(pathname) && request.method !== "POST") return send(response, 405, { error: "METHOD_NOT_ALLOWED" })
   const origin = request.headers.origin
-  const writes = request.method !== "GET" && /^\/v1\/(?:session|businesses|demo)\//.test(`${pathname}/`)
-  if (writes && !trustedOrigin(origin)) return send(response, 403, { error: "FORBIDDEN" })
+  if (sessionPaths.has(pathname) && !trustedOrigin(origin)) return send(response, 403, { error: "FORBIDDEN" })
 
   if (request.method === "POST" && pathname === "/v1/session/signup") {
     const body = await readJson(request)
@@ -203,7 +215,19 @@ createServer(async (request, response) => {
     return send(response, 200, { ok: true })
   }
 
-  if (pathname.startsWith("/v1/session/")) return send(response, 404, { error: "NOT_FOUND" })
+  // Como Core, la ruta y el método se revisan antes que el origen y la sesión:
+  // fuera de /v1/me y /v1/businesses/{id}[/products/{producto}] responde 404,
+  // y con otro método, 405. Crear negocio y el reinicio demo solo existen como POST.
+  const demoReset = request.method === "POST" && pathname === "/v1/demo/reset"
+  const createsBusiness = request.method === "POST" && pathname === "/v1/businesses"
+  const match = /^\/v1\/businesses\/([A-Za-z0-9_-]{1,120})(?:\/products\/([a-z]+))?$/.exec(pathname)
+  const [, businessId, product] = match ?? []
+  if (!demoReset && !createsBusiness) {
+    if (pathname !== "/v1/me" && !match) return send(response, 404, { error: "NOT_FOUND" })
+    if (product && !products.has(product)) return send(response, 404, { error: "NOT_FOUND" })
+    if (request.method !== (product ? "PUT" : "GET")) return send(response, 405, { error: "METHOD_NOT_ALLOWED" })
+  }
+  if ((demoReset || createsBusiness || product) && !trustedOrigin(origin)) return send(response, 403, { error: "FORBIDDEN" })
 
   const email = state.sessions[sessionToken(request)]
   const account = email && state.accounts[email]
@@ -211,20 +235,19 @@ createServer(async (request, response) => {
   const membership = account.membership
   const business = membership ? state.businesses[membership.businessId] : undefined
 
-  if (request.method === "POST" && pathname === "/v1/demo/reset") {
+  if (demoReset) {
     if (account.demo) resetDemo(email)
     return send(response, 204)
   }
 
-  if (request.method === "GET" && pathname === "/v1/me") {
+  if (pathname === "/v1/me") {
     return send(response, 200, {
       user: { id: account.id, email, name: account.name ?? null },
       businesses: business ? [{ id: business.id, name: business.name, role: membership.role, products: [...business.products].sort() }] : [],
     })
   }
 
-  if (pathname === "/v1/businesses") {
-    if (request.method !== "POST") return send(response, 405, { error: "METHOD_NOT_ALLOWED" })
+  if (createsBusiness) {
     const body = await readJson(request)
     // Si la cuenta ya tiene negocio, Core devuelve su membresía.
     if (business) return send(response, 200, { id: business.id, role: membership.role })
@@ -243,11 +266,6 @@ createServer(async (request, response) => {
     return send(response, 200, { id: created.id, role: "admin" })
   }
 
-  const match = /^\/v1\/businesses\/([A-Za-z0-9_-]{1,120})(?:\/products\/([a-z]+))?$/.exec(pathname)
-  if (!match) return send(response, 404, { error: "NOT_FOUND" })
-  const [, businessId, product] = match
-  if (product && !products.has(product)) return send(response, 404, { error: "NOT_FOUND" })
-  if (request.method !== (product ? "PUT" : "GET")) return send(response, 405, { error: "METHOD_NOT_ALLOWED" })
   if (!business || business.id !== businessId) return send(response, 404, { error: "NOT_FOUND" })
   if (!product) {
     const { id, name, brandColor, logoUrl, category, iconName } = business
