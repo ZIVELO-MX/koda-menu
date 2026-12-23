@@ -18,6 +18,7 @@ publica el entorno de nuevo (redeploy) para que el cómputo tome el valor.
 | Variable | Qué controla | Valores | Por defecto | Aplicar un cambio |
 | --- | --- | --- | --- | --- |
 | `KODA_CORE_URL` | Origen HTTPS de Koda Core: sesión, cuenta, negocio y activación de Menu. En desarrollo admite Core o el simulador en loopback por HTTP (`pnpm local:dev --core`). | URL sin ruta | sin cuenta Koda: panel de ejemplo | Reiniciar; en Amplify, redeploy |
+| `KODA_MENU_APP_TOKEN` | Clave con la que el servidor de Menu se identifica ante Core en las rutas de sesión y le informa la IP de la persona. Secreto: el mismo valor en Core y Menu, distinto del de Fidelity. Core cuenta los intentos y responde 429. | 32 bytes en base64url | ninguno: Core no recibe la IP | Redeploy |
 | `KODA_MENU_PANEL_ORIGIN` | Origen del panel. Las peticiones de sesión solo se aceptan desde él y, en producción, la raíz solo sirve el panel en ese host. | URL HTTPS sin ruta; HTTP solo en loopback | ninguno | Redeploy |
 | `KODA_MENU_ORIGIN` | Nombre anterior de `KODA_MENU_PANEL_ORIGIN`; se usa solo si esa falta. | URL | ninguno | Redeploy |
 | `KODA_MENU_PUBLIC_ORIGIN` | Origen de las cartas públicas (`/m/<slug>`): enlace y QR del panel. Si es distinto del panel, ese host no sirve el panel. En desarrollo admite una IP de red privada para abrir la carta desde el celular. | URL HTTPS sin ruta | `https://menu.holakoda.com` para la carta de ejemplo | Redeploy |

@@ -1,4 +1,5 @@
-import { cookies } from "next/headers"
+import { cookies, headers as requestHeaders } from "next/headers"
+import { clientIp } from "@/lib/koda-core/client-ip"
 import { coreOrigin, panelOrigin } from "@/lib/koda-menu/origins"
 
 const sessionNames = new Set([
@@ -22,6 +23,14 @@ export async function coreFetch(path: string, method = "GET", body?: object) {
   const headers = new Headers({ Origin: origin })
   if (cookie && !["/v1/session/login", "/v1/session/signup"].includes(path)) headers.set("Cookie", cookie)
   if (body) headers.set("Content-Type", "application/json")
+  // Core cuenta los intentos de todos los productos. La clave prueba que llama el
+  // servidor de Menu; sin ella Core no usa la IP de la persona.
+  const appToken = process.env.KODA_MENU_APP_TOKEN
+  if (appToken && path.startsWith("/v1/session/")) {
+    headers.set("X-Api-Key", appToken)
+    const ip = clientIp(await requestHeaders())
+    if (ip) headers.set("X-Koda-Client-IP", ip)
+  }
   try {
     return await fetch(new URL(path, core), {
       method, headers, body: body && JSON.stringify(body), cache: "no-store",
