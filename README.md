@@ -32,6 +32,7 @@ La plantilla [de almacenamiento](infra/menu-storage.yml) prepara un bucket priva
 | Variable | Valor |
 | --- | --- |
 | `KODA_CORE_URL` | Origen de la API de Core. |
+| `KODA_MENU_APP_TOKEN` | Clave de Menu ante Core. Secreto, igual en los dos. |
 | `KODA_MENU_PANEL_ORIGIN` | Origen del panel, `https://app.menu.holakoda.com`. En Core, usar el mismo valor en `KODA_MENU_ORIGIN`. En Menu, la variable anterior `KODA_MENU_ORIGIN` sigue disponible para el panel. |
 | `KODA_MENU_PUBLIC_ORIGIN` | Origen de los enlaces y QR públicos, `https://menu.holakoda.com`. Debe coincidir con `MenuOrigin` de la plantilla. |
 | `PanelOrigin` (parámetro de la plantilla) | Origen del panel que carga archivos de CloudFront. Debe coincidir con `KODA_MENU_PANEL_ORIGIN`. |
