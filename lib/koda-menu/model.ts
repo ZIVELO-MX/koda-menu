@@ -155,7 +155,7 @@ export type MenuDraft = z.infer<typeof menuFields> & {
   colorMode?: "brand" | "custom"
 }
 
-export type MenuCoverPatch = Partial<Pick<MenuDraft, "intro" | "accent" | "colorMode" | "gallery" | "logoUrl" | "coverMark" | "coverMarkMode" | "coverPattern" | "coverMarkShape" | "coverIconShape" | "coverVisibility">>
+export type MenuCoverPatch = Partial<Pick<MenuDraft, "intro" | "accent" | "colorMode" | "gallery" | "logoUrl" | "coverMark" | "coverMarkMode" | "coverPattern" | "coverMarkShape" | "coverIconShape" | "coverVisibility" | "pageButtons">>
 
 export function getCoverVisibility(menu: Pick<PublishedMenu, "coverVisibility" | "coverMark" | "intro" | "gallery" | "logoUrl">) {
   if (menu.coverVisibility) return menu.coverVisibility

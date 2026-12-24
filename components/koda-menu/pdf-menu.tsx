@@ -6,7 +6,7 @@ import type { PageFlip as Flipbook } from "@gullabs/flipbook-core"
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist"
 import { Button } from "@/components/ui/button"
 import { MAX_PDF_PAGES } from "@/lib/koda-menu/model"
-import { openMenuPdf, readPageText } from "@/lib/koda-menu/pdf"
+import { hasSmallText, openMenuPdf, readPageText } from "@/lib/koda-menu/pdf"
 import { MenuLoader } from "./menu-loader"
 import { MenuStatus } from "./menu-status"
 import { PageCarousel, PageControls } from "./page-carousel"
@@ -214,7 +214,7 @@ export default function PdfMenu({ data, format, gap, pageBorder = 1, pageRadius 
   )
 }
 
-export function PdfThumbnail({ data, onPages }: { data: string; onPages: (pages: number) => void }) {
+export function PdfThumbnail({ data, onPages, onSmallText }: { data: string; onPages: (pages: number) => void; onSmallText: (small: boolean) => void }) {
   const [pdf, setPdf] = useState<PDFDocumentProxy>()
   const [failed, setFailed] = useState(false)
   useEffect(() => {
@@ -224,13 +224,14 @@ export function PdfThumbnail({ data, onPages }: { data: string; onPages: (pages:
       if (current) {
         setPdf(document)
         onPages(document.numPages)
+        void hasSmallText(document).then(small => { if (current) onSmallText(small) }, () => {})
       }
     }).catch(() => { if (current) setFailed(true) })
     return () => {
       current = false
       void request.destroy().catch(() => {})
     }
-  }, [data, onPages])
+  }, [data, onPages, onSmallText])
 
   if (failed) return <p className="p-2 text-xs text-muted-foreground">Vista previa no disponible</p>
   return pdf ? <PdfPage document={pdf} pageNumber={1} eager readable={false} /> : <div className="aspect-[3/4] animate-pulse bg-muted motion-reduce:animate-none" />

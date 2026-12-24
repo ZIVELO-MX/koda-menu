@@ -54,7 +54,7 @@ export function AnnouncementDialog({ announcement, open, onOpenChange, dismissLa
           {/^https:\/\//i.test(announcement.link) ? (
             <Button variant="outline" asChild><a href={announcement.link} target="_blank" rel="noreferrer">Más información</a></Button>
           ) : null}
-          <DialogClose asChild><Button className={wideGif ? undefined : "bg-[#c2410c] hover:bg-[#9a3412]"}>{dismissLabel}</Button></DialogClose>
+          <DialogClose asChild><Button>{dismissLabel}</Button></DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>

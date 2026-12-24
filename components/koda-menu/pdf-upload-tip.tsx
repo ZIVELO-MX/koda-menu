@@ -3,7 +3,10 @@
 import { createContext, useContext, useRef, useState, type ReactNode } from "react"
 import { AnnouncementDialog } from "./announcement-dialog"
 
-const PdfUploadContext = createContext<(smallText: boolean) => void>(() => {})
+const PdfUploadContext = createContext<{ onUploaded: (smallText: boolean) => void; showSmallTextTip: () => void }>({
+  onUploaded: () => {},
+  showSmallTextTip: () => {},
+})
 
 const tip = {
   id: "carta-en-celular",
@@ -38,7 +41,12 @@ export function PdfUploadTipProvider({ children, businessId, hasPriorUpload = fa
   const [smallText, setSmallText] = useState(false)
   const uploaded = useRef(hasPriorUpload)
 
-  function onPdfUploaded(small: boolean) {
+  function show(small: boolean) {
+    setSmallText(small)
+    setOpen(true)
+  }
+
+  function onUploaded(small: boolean) {
     const key = `koda-menu:has-uploaded-pdf:${businessId}`
     let known = uploaded.current
     uploaded.current = true
@@ -48,13 +56,11 @@ export function PdfUploadTipProvider({ children, businessId, hasPriorUpload = fa
     } catch {
       // Sin almacenamiento, la sesión abierta recuerda la carga.
     }
-    if (known && !small) return
-    setSmallText(small)
-    setOpen(true)
+    if (!known || small) show(small)
   }
 
   return (
-    <PdfUploadContext.Provider value={onPdfUploaded}>
+    <PdfUploadContext.Provider value={{ onUploaded, showSmallTextTip: () => show(true) }}>
       {children}
       <AnnouncementDialog announcement={smallText ? smallTextTip : firstUploadTip} open={open} onOpenChange={setOpen} dismissLabel="Entendido" wideGif />
     </PdfUploadContext.Provider>

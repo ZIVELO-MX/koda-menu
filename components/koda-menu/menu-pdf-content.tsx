@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react"
 import dynamic from "next/dynamic"
-import { Download, Ellipsis, FileUp, Replace, Trash2 } from "lucide-react"
+import { Download, Ellipsis, FileUp, Replace, Trash2, TriangleAlert } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -17,7 +17,7 @@ const PdfThumbnail = dynamic(() => import("./pdf-menu").then(module => module.Pd
 
 export function MenuPdfContent({ pdf, onChange }: { pdf: MenuDraft["pdf"]; onChange: (pdf: MenuDraft["pdf"]) => void }) {
   const input = useRef<HTMLInputElement>(null)
-  const onUploaded = usePdfUploadTip()
+  const { onUploaded } = usePdfUploadTip()
   const [busy, setBusy] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [error, setError] = useState("")
@@ -85,16 +85,26 @@ export function MenuPdfContent({ pdf, onChange }: { pdf: MenuDraft["pdf"]; onCha
 
 export function MenuPdfSummary({ pdf }: { pdf: NonNullable<MenuDraft["pdf"]> }) {
   const [pages, setPages] = useState<number>()
+  const [smallText, setSmallText] = useState(false)
+  const { showSmallTextTip } = usePdfUploadTip()
   const bytes = "bytes" in pdf ? pdf.bytes : Math.floor(pdf.data.length * 3 / 4) - (pdf.data.match(/=+$/)?.[0].length ?? 0)
   const size = bytes >= 1024 ** 2 ? `${(bytes / 1024 ** 2).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`
 
   return (
     <div className="flex items-start gap-4">
       <div className="w-20 shrink-0 overflow-hidden rounded-md border bg-muted sm:w-24">
-        <PdfThumbnail key={menuPdfSource(pdf)} data={menuPdfSource(pdf)} onPages={setPages} />
+        <PdfThumbnail key={menuPdfSource(pdf)} data={menuPdfSource(pdf)} onPages={setPages} onSmallText={setSmallText} />
       </div>
       <div className="min-w-0 space-y-2">
-        <p className="break-all font-medium">{pdf.name}</p>
+        <div className="flex items-start gap-1">
+          <p className="min-w-0 break-all font-medium">{pdf.name}</p>
+          {smallText ? (
+            <Button variant="ghost" size="icon" className="-my-2.5 size-11 shrink-0 text-amber-600 hover:bg-amber-50 hover:text-amber-700"
+              aria-label="Letra pequeña en celular: ver consejo" title="Letra pequeña en celular" onClick={showSmallTextTip}>
+              <TriangleAlert className="size-5" aria-hidden />
+            </Button>
+          ) : null}
+        </div>
         <p className="text-sm text-muted-foreground">{pages ? `${pages} ${pages === 1 ? "página" : "páginas"} · ` : ""}{size}</p>
         {pdf.updatedAt ? <p className="text-xs text-muted-foreground">Actualizado el {new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeZone: "America/Mexico_City" }).format(new Date(pdf.updatedAt))}</p> : null}
       </div>

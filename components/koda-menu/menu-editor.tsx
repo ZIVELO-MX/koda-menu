@@ -29,7 +29,7 @@ export function PdfFields({ draft, update, onboarding = false }: {
   update: (patch: Partial<MenuDraft>) => void
   onboarding?: boolean
 }) {
-  const onUploaded = usePdfUploadTip()
+  const { onUploaded } = usePdfUploadTip()
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
   return (
