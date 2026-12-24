@@ -25,14 +25,19 @@ async function loadCafeExample() {
   const name = "cafe-hola-koda.pdf"
   const info = await stat(path.join(process.cwd(), "public", "koda-menu", name))
   const draft: MenuDraft = {
-    format: "continuous", name: "Café Hola Koda", intro: "Café y pan recién horneado.", accent: "#ff6b35",
-    products: [], gallery: ["/koda-menu/cafe-hola-koda-latte.webp", "/koda-menu/cafe-hola-koda-pan.webp"],
-    colorMode: "brand", coverMark: "waving-hand", coverMarkMode: "icon", coverIconShape: "circle", coverPattern: true,
-    gap: 24, pageRadius: 20, pageWidth: 94,
+    format: "continuous", name: "Café Hola Koda", intro: "Café rico y pan recién horneado.", accent: "#ff6b35",
+    products: [], gallery: ["hola", "combo", "fidelity", "menu"].map(photo => `/koda-menu/cafe-hola-koda-${photo}.webp`),
+    colorMode: "brand", logoUrl: "/koda-menu/cafe-hola-koda-logo.webp", coverMark: "logo", coverMarkMode: "logo",
+    coverMarkShape: "circle", coverPattern: true,
+    gap: 16, pageRadius: 20, pageWidth: 100,
     announcements: [{
-      id: "cafe-hola-koda-combo", enabled: true, title: "Café y concha",
-      description: "Americano y concha de vainilla.",
-      photo: "/koda-menu/cafe-hola-koda-combo.webp", link: "", price: 69, originalPrice: 80,
+      id: "cafe-hola-koda-combo", enabled: true, title: "Tu café ya tiene pareja",
+      description: "Americano y concha de vainilla, recién salidos para ti.",
+      photo: "/koda-menu/cafe-hola-koda-anuncio.webp", link: "", price: 69, originalPrice: 80,
+    }, {
+      id: "cafe-hola-koda-familia", enabled: false, title: "Únete a la familia Koda",
+      description: "Sube tu carta, ponle tu marca y compártela con un QR.",
+      photo: "/koda-menu/cafe-hola-koda-menu.webp", link: "https://menu.holakoda.com/",
     }],
     pdf: { name, url: `/koda-menu/${name}`, bytes: info.size, updatedAt: info.mtime.toISOString() },
   }
