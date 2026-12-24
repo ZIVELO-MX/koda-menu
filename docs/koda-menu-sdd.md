@@ -12,6 +12,7 @@ El MVP gratuito permite que un negocio publique su carta PDF con su identidad y 
 - **Aviso al cargar un Logo.** Tras una carga exitosa, mostrar el aviso si es la primera carga del negocio o si el ancho y el alto originales difieren. Se aplica a SVG, JPG, PNG y WebP, en el alta, Marca, diseño de portada y ambos espacios del editor QR. Los SVG se preparan como WebP para su uso en la carta. Elegir un ícono, reutilizar el Logo existente del negocio y cancelar o fallar una carga no activan el aviso. Una nueva carga rectangular sí lo activa, aunque el negocio ya haya cargado otros Logos.
 - **Presentación.** Se reutiliza el diálogo de anuncios, con el GIF de Logo e Isologo provisionales y un consejo para usar una versión cuadrada o el símbolo de la marca. El QR del GIF es un ejemplo válido para cualquier superficie, incluida la tarjeta de fidelidad. El archivo cargado queda seleccionado. «Entendido» cierra el aviso y la preferencia de movimiento reducido oculta el GIF.
 - **Estado compartido.** Koda Core conserva `hasUploadedLogo` por negocio. Registra la primera carga explícita antes de decidir si corresponde el aviso de bienvenida. Los negocios que ya tienen un Logo se consideran registrados, y la marca se conserva al quitarlo. Durante el alta se registra el indicador al crear el negocio. Fidelity usa el mismo contrato en Alta, Marca y ambos espacios del QR. Si Core está indisponible, Menu recuerda la primera carga en ese navegador y sigue mostrando el consejo al cargar un rectángulo.
+- **Aviso al cargar la carta.** Tras cargar un PDF válido, se muestra en la primera carga del negocio y cada vez que más de un tercio del texto mediría menos de 8 px en un celular de 375 px. Usa el mismo diálogo que el aviso del Logo, con un GIF propio y la marca Koda. Aparece en el alta y en **Menú → Contenido**, al subir o reemplazar. La carta queda cargada y no se bloquea la publicación. Si ya hay una carta, no cuenta como primera carga. Ese dato se guarda en el navegador, no en Koda Core, así que el consejo de bienvenida puede repetirse en otro dispositivo si el negocio aún no publica. En una carta escaneada no se puede medir la letra.
 - **Acciones futuras para anuncios.** Permitir al negocio configurar el botón principal del pop-up en lugar de «Ver carta», por ejemplo «Agendar evento» con un enlace de calendario o «Reservar» con un enlace de reserva. Previsualizar la acción en el editor y conservar el cierre independiente para seguir consultando la carta.
 - **Pro futuro.** Se desbloquearía con una suscripción activa de Fidelity para el mismo establecimiento. Quedan por definir los niveles elegibles y sus derechos. El QR y una carta principal seguirían disponibles bajo Free.
 
@@ -149,8 +150,10 @@ El tamaño de la carta controla el ancho del visor como porcentaje del espacio d
 | Formato | Ajustes disponibles | Comportamiento |
 | --- | --- | --- |
 | Vertical | Tamaño 60–100 %, separación 0–48 px y redondeo 0–24 px. | Apila las páginas y las carga conforme se acercan al área visible. |
-| Horizontal | Tamaño 60–100 %, separación 0–48 px y redondeo 0–24 px. | Muestra una página por posición con deslizamiento lateral, botones, número de página y navegación por teclado. |
-| Libro | Tamaño 60–100 %, sujeto al ancho máximo del visor de libro. | Prepara las páginas antes de abrir el libro y las muestra con vuelta de página. |
+| Horizontal | Tamaño 60–100 %, separación 0–48 px y redondeo 0–24 px. | Muestra una página por posición con deslizamiento lateral, número de página, botones opcionales y navegación por teclado. |
+| Libro | Tamaño 60–100 %, sujeto al ancho máximo del visor de libro. | Prepara las páginas antes de abrir el libro y las muestra con vuelta de página y botones opcionales. |
+
+**Botones para cambiar de página** se activa o desactiva en **Menú → Diseño** para Horizontal y Libro. Está activado de forma predeterminada. Al desactivarlo, el número de página sigue visible. Si el libro no puede mostrar la animación, los botones aparecen de todos modos porque son la única forma de avanzar.
 
 ## Dominios y rutas de Menu
 
@@ -324,10 +327,10 @@ Cambios hechos a partir de la evaluación del 23 de diciembre de 2026, en local 
 | El anuncio se abría antes de que cargara la carta. | Se abre cuando la primera página ya se ve. Si la carta falla, no aparece. Conserva su vigencia y el límite de una vez por campaña y sesión. |
 | El cliente descargaba el PDF completo y su lector. | Las cartas verticales y horizontales publicadas se muestran como imágenes. |
 | Cada página se dibujaba con 1200 px como máximo en su lado mayor. | Las imágenes miden 2160 px de ancho y siguen nítidas al ampliar. |
-| El dueño no sabía que su letra sería ilegible en un celular. | El panel avisa cuando más de un tercio del texto mediría menos de 8 px en un celular de 375 px. |
+| El dueño no sabía que su letra sería ilegible en un celular. | Al cargar la carta, un aviso con un ejemplo animado recomienda una versión vertical con letra más grande. |
 | Un enlace inexistente mostraba el 404 en inglés. | Muestra «Carta no disponible». La respuesta sigue siendo 404. |
 | Si el PDF fallaba, no había forma de volver a intentarlo. | Muestra «Reintentar» y sugiere pedir la carta al personal. |
-| Horizontal no indicaba que había más páginas. | Muestra «Página 1 de 4» y botones, como Libro. |
+| Horizontal no indicaba que había más páginas. | Muestra «Página 1 de 4» y, si el dueño los deja activos, botones como los de Libro. |
 | Un lector de pantalla no podía leer la carta. | Cada página incluye su texto. |
 | La pestaña y la pausa no mostraban el negocio. | Muestran su nombre. |
 | El anuncio tenía una X pequeña, poco contraste y el precio sin centrar. | La X mide 44 px, el botón usa un naranja más oscuro (`#c2410c`) y el precio se centra en celular. |
@@ -344,9 +347,46 @@ Con red lenta simulada (1.6 Mbps y procesador reducido) en el servidor de desarr
 
 ### Límites y validación pendiente
 
-- El ancho de la carta sigue siendo el que elige el dueño en Diseño. Por eso el aviso recomienda 100 %, en vez de ignorar su ajuste en celular.
+- El ancho de la carta sigue siendo el que elige el dueño en Diseño, también en celular.
 - El texto para lectores de pantalla sigue el orden interno del PDF. En algunas cartas los precios quedan separados de su platillo, y una carta escaneada no tiene texto.
 - Falta probar en iPhone (Safari) y Android reales, escanear un QR impreso y publicar contra S3 y CloudFront reales.
+
+## Propuesta: dos versiones de un mismo menú
+
+**Estado: por definir. No hay código.** Queda fuera de v0.1.0, que admite un PDF activo por establecimiento.
+
+**Problema.** Una carta diseñada para imprimirse suele tener varias columnas y letra pequeña. En un celular obliga a acercarla. Hoy el negocio tiene que elegir entre su carta original y una adaptada.
+
+**Propuesta.** Un menú puede tener dos PDF con el mismo contenido: **Carta completa** y **Versión para celular**. Comparten el enlace, el QR, la portada y el anuncio.
+
+### Experiencia
+
+- **Cliente.** Al abrir el enlace en un celular ve la versión para celular. En una pantalla más ancha ve la carta completa. Un botón permite cambiar entre las dos y la elección se conserva durante la visita.
+- **Dueño.** En **Menú → Contenido** sube la carta completa y, si quiere, agrega la versión para celular. Cada una se reemplaza o elimina por separado. La vista previa de **Móvil** y **Escritorio** muestra la que corresponde.
+- **Aviso de letra pequeña.** Ofrece «Agregar versión para celular». Si esa versión ya existe, solo se revisa la letra de esa.
+- **Una sola versión.** La carta funciona como hoy, sin botón para cambiar.
+
+### Datos y publicación
+
+- La publicación conserva `pdf` como carta completa y agrega un campo opcional para la versión para celular, con la misma forma: nombre, archivo, peso y `pages`. Las cartas publicadas siguen siendo válidas sin migración.
+- Las dos versiones se publican juntas en una misma revisión. Si falla la carga de una, no cambia ninguna.
+- La pausa, el enlace y el conteo de aperturas son del menú, no de cada versión.
+- El visor descarga solo la versión que muestra. La otra se descarga cuando el cliente la pide.
+- Cada archivo respeta los límites actuales de 10 MB y 40 páginas, lo que duplica el almacenamiento máximo por negocio.
+
+### Decisiones pendientes
+
+1. Confirmar que las dos versiones son para celular y pantalla grande. Idiomas, horarios o sucursales necesitan otro diseño, porque su contenido no es el mismo.
+2. Definir si se incluye en el plan gratuito, que hoy permite un PDF activo, o en Pro.
+3. Definir si formato, tamaño y separación se ajustan por versión o se comparten.
+4. Decidir cómo avisar al dueño cuando actualiza una versión y la otra queda con precios anteriores.
+
+### Criterios de aceptación
+
+- El mismo QR abre la versión para celular en un teléfono y la carta completa en una computadora.
+- Cambiar de versión no recarga la página ni vuelve a mostrar el anuncio.
+- Quitar la versión para celular y publicar deja la carta completa en todos los dispositivos.
+- Una carta publicada antes de este cambio se abre igual que antes.
 
 ## Pendientes para promover v0.1.0
 
