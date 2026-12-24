@@ -13,6 +13,7 @@ export const metadata: Metadata = { title: "Inicia sesión | Koda Menu", robots:
 
 const messages = {
   invalid: "Revisa tu correo y contraseña e inténtalo de nuevo.",
+  verify: "Confirma tu correo con el enlace que te enviamos y vuelve a entrar.",
   retry: "Espera un momento antes de intentarlo de nuevo.",
   unavailable: "No pudimos completar la solicitud. Inténtalo de nuevo.",
 }
