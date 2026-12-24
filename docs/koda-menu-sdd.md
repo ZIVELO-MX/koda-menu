@@ -404,7 +404,7 @@ Con red lenta simulada (1.6 Mbps y procesador reducido) en el servidor de desarr
 **Al aplicarlo**
 
 - Ocultar el módulo en Diseño y rechazar fotos de portada nuevas en el servidor. Ocultarlo solo en el panel no evita el costo.
-- Quitar las fotos de portada de la carta de ejemplo Café Hola Koda.
+- Conservar el carrusel en la carta de ejemplo Café Hola Koda. Son cuatro imágenes propias de Koda, incluidas en el repositorio, y muestran la función sin abrirla a los negocios.
 - Conservar los datos y el código del carrusel para poder activarlo por plan.
 
 **Por definir**
