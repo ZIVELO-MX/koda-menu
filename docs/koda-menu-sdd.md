@@ -395,6 +395,23 @@ Con red lenta simulada (1.6 Mbps y procesador reducido) en el servidor de desarr
 - Quitar la versión para celular y publicar deja la carta completa en todos los dispositivos.
 - Una carta publicada antes de este cambio se abre igual que antes.
 
+## Decisión: carrusel de portada fuera de la versión inicial
+
+**Estado: decidido, sin aplicar.** El carrusel no se ofrecerá en la versión inicial. Hoy el código todavía lo permite: en **Menú → Diseño → Configuración de portada → Carrusel de portada**, el dueño puede activarlo y subir hasta cinco fotos. Esta decisión prevalece sobre las menciones al carrusel como parte de v0.1.0 en este documento.
+
+**Motivo.** Koda Menu es gratuito y cada foto suma almacenamiento y descarga en cada visita. Falta evaluar ese costo. El carrusel también empuja la carta hacia abajo en un celular. Puede volver como función de un plan Pro.
+
+**Al aplicarlo**
+
+- Ocultar el módulo en Diseño y rechazar fotos de portada nuevas en el servidor. Ocultarlo solo en el panel no evita el costo.
+- Quitar las fotos de portada de la carta de ejemplo Café Hola Koda.
+- Conservar los datos y el código del carrusel para poder activarlo por plan.
+
+**Por definir**
+
+1. Qué pasa con las cartas ya publicadas que tienen fotos: conservarlas o retirarlas al volver a publicar.
+2. Costo mensual por negocio con cinco fotos, y si justifica incluirlo en Pro.
+
 ## Pendientes para promover v0.1.0
 
 **Responsables y alcance.** Las pruebas y la revisión de seguridad de Menu las lleva Raúl. El reconocimiento de cuentas entre Menu y Fidelity, en ambos sentidos, queda fuera de v0.1.0.
