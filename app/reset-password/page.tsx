@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation"
 import { connection } from "next/server"
 import { MenuAccessLayout } from "@/components/auth/menu-access-layout"
 import { MenuResetPasswordForm } from "@/components/auth/menu-password-reset-forms"
+import { readPasswordRules } from "@/lib/koda-core/auth-policy"
 import { directAuthEnabled } from "@/lib/koda-core/server"
 
 // El enlace del correo trae el token en la URL: next.config.ts evita que viaje como
@@ -16,5 +17,5 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
   if (!directAuthEnabled()) notFound()
   const { token } = await searchParams
   if (typeof token !== "string" || !token || token.length > 512) redirect("/forgot-password?auth=expired")
-  return <MenuAccessLayout><MenuResetPasswordForm token={token} /></MenuAccessLayout>
+  return <MenuAccessLayout><MenuResetPasswordForm token={token} passwordRules={await readPasswordRules()} /></MenuAccessLayout>
 }

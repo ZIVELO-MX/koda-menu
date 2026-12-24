@@ -15,6 +15,7 @@ import { createServer } from "node:http"
 import { createHash, randomBytes } from "node:crypto"
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs"
 import { dirname } from "node:path"
+import { authPolicy, teamReply } from "./team.mjs"
 
 const port = Number(process.env.PORT ?? 3100)
 // Solo para las cuentas demo, igual que en Core.
@@ -147,6 +148,15 @@ function absoluteUrl(value) {
 createServer(async (request, response) => {
   const { pathname } = new URL(request.url ?? "/", "http://localhost")
   if (request.method === "GET" && pathname === "/health") return send(response, 200, { ok: true, mock: true })
+  if (request.method === "GET" && pathname === "/v1/auth-policy") return send(response, 200, authPolicy)
+  if (/^\/v1\/(?:invitations\/|businesses\/[^/]+\/(?:members|invitations)(?:\/|$))/.test(pathname)) {
+    const email = state.sessions[sessionToken(request)]
+    const reply = teamReply({
+      method: request.method, pathname, trusted: trustedOrigin(request.headers.origin), email, account: email && state.accounts[email],
+      body: ["POST", "PUT"].includes(request.method) ? await readJson(request) : null, state, save,
+    })
+    return reply ? send(response, reply.status, reply.body) : send(response, 404, { error: "NOT_FOUND" })
+  }
   // Como Core: las rutas de sesión solo admiten POST, y eso se revisa antes que el origen.
   if (sessionPaths.has(pathname) && request.method !== "POST") return send(response, 405, { error: "METHOD_NOT_ALLOWED" })
   const origin = request.headers.origin

@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { resetErrors } from "@/lib/koda-core/reset-errors"
-import { cumpleLasReglas } from "@/lib/reglas-de-contrasena"
+import { cumpleLasReglas, type ReglaDeContrasena } from "@/lib/reglas-de-contrasena"
 import { cn } from "@/lib/utils"
 
 const cardClass = "auth-card-enter w-full max-w-md rounded-[14px] border-border/60 shadow-[0_12px_32px_rgba(28,27,23,0.12),0_2px_4px_rgba(28,27,23,0.04)]"
@@ -97,13 +97,13 @@ export function MenuForgotPasswordForm({ sent, error: initialError }: { sent?: b
 }
 
 // Aplica el token del correo con la contraseña nueva, con las mismas reglas del registro.
-export function MenuResetPasswordForm({ token }: { token: string }) {
+export function MenuResetPasswordForm({ token, passwordRules }: { token: string; passwordRules: ReglaDeContrasena[] }) {
   // El token queda solo en el formulario: sale de la dirección y del historial.
   useEffect(() => { window.history.replaceState(null, "", "/reset-password") }, [])
   const [password, setPassword] = useState("")
   const [confirm, setConfirm] = useState("")
   const [pending, setPending] = useState(false)
-  const allRequirementsMet = password.length > 0 && cumpleLasReglas(password)
+  const allRequirementsMet = password.length > 0 && cumpleLasReglas(passwordRules, password)
   const passwordsMatch = confirm.length > 0 && password === confirm
   const passwordsDoNotMatch = confirm.length > 0 && password !== confirm
 
@@ -126,7 +126,7 @@ export function MenuResetPasswordForm({ token }: { token: string }) {
               className={cn("transition-colors", password.length > 0 && allRequirementsMet && "border-primary",
                 password.length > 0 && !allRequirementsMet && "border-destructive/50")} />
             <div className={cn("pw-req-container", password.length > 0 && "is-open")}>
-              <div className="pw-req-inner pt-1"><PasswordRequirements password={password} /></div>
+              <div className="pw-req-inner pt-1"><PasswordRequirements password={password} rules={passwordRules} /></div>
             </div>
           </div>
           <div className="space-y-2">
