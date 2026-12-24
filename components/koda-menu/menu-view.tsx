@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import Image from "next/image"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronLeft, ChevronRight, Utensils } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { getCoverVisibility, menuPdfSource, mxn, type Product, type PublishedMenu } from "@/lib/koda-menu/model"
@@ -20,11 +20,14 @@ const PdfMenu = dynamic(() => import("./pdf-menu"), {
   loading: () => <MenuLoader />,
 })
 
-export function PhotoCarousel({ photos, name, contain }: { photos: string[]; name: string; contain?: boolean }) {
-  const [selection, setSelection] = useState({ photos, index: 0 })
+export function PhotoCarousel({ photos: allPhotos, name, contain }: { photos: string[]; name: string; contain?: boolean }) {
+  // Una foto que no carga se quita del carrusel; si fallan todas, el carrusel no se muestra.
+  const [failed, setFailed] = useState<string[]>([])
+  const photos = useMemo(() => allPhotos.filter(photo => !failed.includes(photo)), [allPhotos, failed])
+  const [selection, setSelection] = useState({ photos: allPhotos, index: 0 })
   const swipeStart = useRef<{ id: number; x: number; y: number } | null>(null)
-  const current = Math.min(selection.photos === photos ? selection.index : 0, photos.length - 1)
-  const setIndex = (index: number) => setSelection({ photos, index })
+  const current = Math.min(selection.photos === allPhotos ? selection.index : 0, photos.length - 1)
+  const setIndex = (index: number) => setSelection({ photos: allPhotos, index })
   if (current < 0) return null
   return (
     <div className="relative aspect-video touch-pan-y touch-pinch-zoom overflow-hidden rounded-xl bg-muted" role="group" aria-label={`Fotos de ${name}`}
@@ -47,6 +50,7 @@ export function PhotoCarousel({ photos, name, contain }: { photos: string[]; nam
         }
       }}>
       <Image key={photos[current]} src={photos[current]} alt={`${name} · foto ${current + 1}`} loading="eager" unoptimized fill sizes="(max-width: 720px) 100vw, 700px"
+        onError={() => setFailed(urls => [...urls, photos[current]])}
         className={`motion-safe:animate-[menu-photo-in_240ms_ease-out] ${contain ? "object-contain p-3" : "object-cover"}`} />
       {photos.length > 1 ? (
         <>
@@ -133,13 +137,16 @@ export function MenuCover({ menu, preview = false, compact = false }: {
 }) {
   const Heading = preview ? "h2" : "h1"
   const visibility = getCoverVisibility(menu)
-  const logo = visibility.logo ? menu.logoUrl : undefined
+  const [failedLogo, setFailedLogo] = useState<string>()
+  const logoUrl = visibility.logo ? menu.logoUrl : undefined
+  const logo = logoUrl !== failedLogo ? logoUrl : undefined
   const selectedIcon = getCardIcon(menu.coverMark)?.Icon
-  const Icon = !logo && visibility.icon ? selectedIcon : undefined
+  // Sin logo que mostrar, el mismo ícono de restaurante que usa el loader.
+  const Icon = logoUrl ? (logo ? undefined : Utensils) : visibility.icon ? selectedIcon : undefined
   const logoShape = menu.coverMarkShape ?? "square"
   const accent = visibility.color ? menu.accent : undefined
   const rectangularLogo = menu.coverMarkShape === "rectangle"
-  const iconShape = resolveCoverIconShape(menu.coverIconShape)
+  const iconShape = resolveCoverIconShape(logoUrl ? menu.coverMarkShape : menu.coverIconShape)
   const markWidth = (rectangular: boolean) => rectangular
     ? (compact ? "w-14 @min-[560px]:w-24" : "w-24")
     : (compact ? "w-9 @min-[560px]:w-14" : "w-14")
@@ -149,7 +156,7 @@ export function MenuCover({ menu, preview = false, compact = false }: {
       <div className="flex items-stretch gap-3">
         {logo ? (
           <div data-menu-cover-mark className={`relative shrink-0 overflow-hidden ${coverLogoCorners[logoShape]} ${rectangularLogo ? markWidth(true) : compact ? "size-9 self-center @min-[560px]:size-14" : "size-14 self-center"}`}>
-            <Image src={logo} alt="" unoptimized fill sizes={rectangularLogo ? "96px" : "56px"} className="object-contain" />
+            <Image src={logo} alt="" unoptimized fill sizes={rectangularLogo ? "96px" : "56px"} className="object-contain" onError={() => setFailedLogo(logo)} />
           </div>
         ) : null}
         {Icon ? (

@@ -15,10 +15,13 @@ export function AnnouncementDialog({ announcement, open, onOpenChange, dismissLa
   wideGif?: boolean
 }) {
   const content = useRef<HTMLDivElement>(null)
+  const [failedPhoto, setFailedPhoto] = useState<string>()
+  const photo = announcement.photo !== failedPhoto ? announcement.photo : null
+  const hasText = Boolean(announcement.title.trim() || announcement.description.trim())
   const close = (
     <DialogClose asChild>
       <Button variant="ghost" size="icon" aria-label="Cerrar"
-        className={`absolute top-1 right-1 z-10 size-11 rounded-full focus-visible:ring-0 focus-visible:outline-current! ${announcement.photo && !wideGif ? "bg-black/55 text-white hover:bg-black/70 hover:text-white" : "bg-transparent text-foreground hover:bg-transparent hover:text-foreground"}`}>
+        className={`absolute top-1 right-1 z-10 size-11 rounded-full focus-visible:ring-0 focus-visible:outline-current! ${photo && !wideGif ? "bg-black/55 text-white hover:bg-black/70 hover:text-white" : "bg-transparent text-foreground hover:bg-transparent hover:text-foreground"}`}>
         <X className="size-5" aria-hidden />
       </Button>
     </DialogClose>
@@ -31,16 +34,20 @@ export function AnnouncementDialog({ announcement, open, onOpenChange, dismissLa
           content.current?.focus({ preventScroll: true })
         }}
         className="menu-announcement-dialog max-h-[90dvh] overflow-y-auto focus:outline-none! motion-reduce:animate-none">
-        {announcement.photo ? (
+        {photo ? (
           <div className={wideGif ? "relative motion-reduce:hidden" : "relative"}>
-            <Image src={announcement.photo} alt="" width={wideGif ? 1000 : 800} height={wideGif ? 400 : 450} unoptimized
-              className={wideGif ? "aspect-[5/2] w-full rounded-lg object-contain" : "aspect-video w-full rounded-lg object-cover"} />
+            <Image src={photo} alt="" width={wideGif ? 1000 : 800} height={wideGif ? 400 : 450} unoptimized
+              onError={() => {
+                setFailedPhoto(photo)
+                // Un anuncio de solo imagen no tiene nada más que mostrar.
+                if (!hasText) onOpenChange(false)
+              }}
+              className={wideGif ? "aspect-[5/2] w-full rounded-lg object-contain" : "aspect-video w-full rounded-lg bg-muted object-cover"} />
             {wideGif ? null : close}
           </div>
         ) : null}
-        {!announcement.photo || wideGif ? close : null}
-        <DialogHeader className={!announcement.title.trim() && !announcement.description.trim()
-          ? "sr-only" : announcement.photo && !wideGif ? undefined : "pr-10"}>
+        {!photo || wideGif ? close : null}
+        <DialogHeader className={!hasText ? "sr-only" : photo && !wideGif ? undefined : "pr-10"}>
           <DialogTitle className={!announcement.title.trim() ? "sr-only" : undefined}>{announcement.title.trim() || "Anuncio"}</DialogTitle>
           <DialogDescription className={!announcement.description.trim() ? "sr-only" : undefined}>
             {announcement.description.trim() || "Anuncio del establecimiento"}

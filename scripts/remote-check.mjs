@@ -18,6 +18,16 @@ const checks = [
   ...(core ? [{ name: "Koda Core responde en /v1/me", url: new URL("/v1/me", core), ok: status => status === 401 }] : []),
 ]
 
+// La carta de ejemplo pide sus archivos al dominio público, que los reenvía a
+// Menu: si falta una regla en la landing, la página abre pero sin imágenes.
+const demo = new URL("/m/cafe-hola-koda", publicSite)
+const demoPage = await fetch(demo, { signal: AbortSignal.timeout(10_000) }).then(response => response.text(), () => "")
+const demoFiles = [...new Set(demoPage.match(/\/koda-menu\/[\w-]+\.(?:webp|pdf|svg)/g))]
+checks.push(
+  { name: "La carta de ejemplo incluye sus archivos", url: demo, ok: status => status === 200 && demoFiles.length > 0 },
+  ...demoFiles.map(file => ({ name: `La carta de ejemplo carga ${file}`, url: new URL(file, publicSite), ok: status => status === 200 })),
+)
+
 let failed = false
 for (const check of checks) {
   const started = Date.now()
