@@ -98,6 +98,15 @@ export function MenuAppearance({ draft, preview, update, brandColor, onSaveCover
                 </MenuField>
               </>
             ) : null}
+            {draft.format === "horizontal" || draft.format === "book" ? (
+              <div className="flex items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <p className="text-sm font-medium">Botones para cambiar de página</p>
+                  <p className="text-sm text-muted-foreground">Sin ellos, la página se cambia al deslizar. El número de página sigue visible.</p>
+                </div>
+                <Switch label="Botones para cambiar de página" checked={draft.pageButtons ?? true} onCheckedChange={pageButtons => update({ pageButtons })} />
+              </div>
+            ) : null}
           </CardContent>
         </Card>
         <MenuCoverEditor draft={coverDraft} brandColor={brandColor}

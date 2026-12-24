@@ -193,8 +193,8 @@ export function MenuView({ menu, publicView = false }: {
           ? <DigitalMenu products={menu.products} accent={accent ?? "var(--border)"} />
           : <div className={`border-t py-3 @min-[560px]:p-8 ${patternLogo || patternIcon ? "px-3" : "px-1.5"}`}>
             {pages && menu.format !== "book"
-              ? <PdfPageImages pages={pages} format={menu.format} gap={menu.gap} pageBorder={menu.pageBorder} pageRadius={menu.pageRadius} pageWidth={menu.pageWidth} onReady={showFirstPage} />
-              : <PdfMenu key={menuPdfSource(menu.pdf)} data={menuPdfSource(menu.pdf)} gap={menu.gap} pageBorder={menu.pageBorder} pageRadius={menu.pageRadius} pageWidth={menu.pageWidth} format={menu.format} onReady={showFirstPage} />}
+              ? <PdfPageImages pages={pages} format={menu.format} gap={menu.gap} pageBorder={menu.pageBorder} pageRadius={menu.pageRadius} pageWidth={menu.pageWidth} pageButtons={menu.pageButtons} onReady={showFirstPage} />
+              : <PdfMenu key={menuPdfSource(menu.pdf)} data={menuPdfSource(menu.pdf)} gap={menu.gap} pageBorder={menu.pageBorder} pageRadius={menu.pageRadius} pageWidth={menu.pageWidth} pageButtons={menu.pageButtons} format={menu.format} onReady={showFirstPage} />}
           </div>}
       </div>
       {publicView ? (

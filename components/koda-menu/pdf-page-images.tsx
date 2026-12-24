@@ -31,13 +31,14 @@ function PageImage({ page, number, border, radius, onReady }: {
   )
 }
 
-export function PdfPageImages({ pages, format, gap, pageBorder = 1, pageRadius = 4, pageWidth = 100, onReady }: {
+export function PdfPageImages({ pages, format, gap, pageBorder = 1, pageRadius = 4, pageWidth = 100, pageButtons, onReady }: {
   pages: PdfPageImage[]
   format: "continuous" | "horizontal"
   gap: number
   pageBorder?: number
   pageRadius?: number
   pageWidth?: number
+  pageButtons?: boolean
   onReady: () => void
 }) {
   const renderPage = (index: number) => (
@@ -46,7 +47,7 @@ export function PdfPageImages({ pages, format, gap, pageBorder = 1, pageRadius =
   return (
     <section className="mx-auto max-w-3xl" style={{ width: `${pageWidth}%` }} aria-label="Carta en PDF">
       {format === "horizontal"
-        ? <PageCarousel count={pages.length} gap={gap} renderPage={renderPage} />
+        ? <PageCarousel count={pages.length} gap={gap} buttons={pageButtons} renderPage={renderPage} />
         : <div className="grid" style={{ gap }}>{pages.map((_, index) => renderPage(index))}</div>}
     </section>
   )

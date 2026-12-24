@@ -131,6 +131,7 @@ export const pdfPublicationSchema = menuFields.extend({
   pageBorder: z.number().int().min(0).max(4).optional(),
   pageRadius: z.number().int().min(0).max(24).optional(),
   pageWidth: z.number().int().min(60).max(100).optional(),
+  pageButtons: z.boolean().optional(),
 })
 
 export const publishedMenuSchema = z.discriminatedUnion("format", [
@@ -150,6 +151,7 @@ export type MenuDraft = z.infer<typeof menuFields> & {
   pageBorder?: number
   pageRadius?: number
   pageWidth?: number
+  pageButtons?: boolean
   colorMode?: "brand" | "custom"
 }
 

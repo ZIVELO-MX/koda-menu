@@ -1,6 +1,7 @@
 "use client"
 
 import { LogoUploadTipProvider } from "./logo-upload-tip"
+import { PdfUploadTipProvider } from "./pdf-upload-tip"
 
 import { useEffect, useRef, useState } from "react"
 import { Check, ChevronDown, Code2, Copy, ExternalLink, Eye, FileText, Pencil, Globe, Settings, Palette, Store, Users } from "lucide-react"
@@ -397,6 +398,7 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
 
   return (
     <LogoUploadTipProvider businessId={businessId} syncWithCore={signedIn} hasPriorUpload={Boolean(hasUploadedLogo || initialDraft.logoUrl)}>
+    <PdfUploadTipProvider businessId={businessId} hasPriorUpload={Boolean(initialDraft.pdf)}>
     <div className="koda-admin-light min-h-screen bg-background">
       {signedIn && <>
         <form ref={logoutForm} method="post" action="/api/koda-core/session/logout" />
@@ -534,6 +536,7 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
         </div>
       </DashboardShell>
     </div>
+    </PdfUploadTipProvider>
     </LogoUploadTipProvider>
   )
 }

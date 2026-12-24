@@ -6,7 +6,7 @@ import type { PageFlip as Flipbook } from "@gullabs/flipbook-core"
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist"
 import { Button } from "@/components/ui/button"
 import { MAX_PDF_PAGES } from "@/lib/koda-menu/model"
-import { hasSmallText, openMenuPdf, readPageText } from "@/lib/koda-menu/pdf"
+import { openMenuPdf, readPageText } from "@/lib/koda-menu/pdf"
 import { MenuSkeleton } from "./menu-skeleton"
 import { MenuStatus } from "./menu-status"
 import { PageCarousel, PageControls } from "./page-carousel"
@@ -57,7 +57,7 @@ function PdfPage({ document, pageNumber, eager, pageBorder = 1, pageRadius = 4, 
   )
 }
 
-function PdfBook({ pdf, onReady }: { pdf: PDFDocumentProxy; onReady?: () => void }) {
+function PdfBook({ pdf, pageButtons = true, onReady }: { pdf: PDFDocumentProxy; pageButtons?: boolean; onReady?: () => void }) {
   const host = useRef<HTMLDivElement>(null)
   const reader = useRef<Flipbook | null>(null)
   const [page, setPage] = useState(1)
@@ -157,7 +157,8 @@ function PdfBook({ pdf, onReady }: { pdf: PDFDocumentProxy; onReady?: () => void
 
   return (
     <div className="space-y-4">
-      <PageControls page={page} count={pdf.numPages} disabled={status === "loading" || flipping} onTurn={turn} />
+      {/* Sin la animación del libro, los botones son la única forma de cambiar de página. */}
+      <PageControls page={page} count={pdf.numPages} buttons={pageButtons || status === "static"} disabled={status === "loading" || flipping} onTurn={turn} />
       {status === "loading" ? <MenuSkeleton pdf /> : null}
       <div ref={host} className="mx-auto w-full max-w-[440px] overflow-hidden" />
       {status === "static" ? <PdfPage key={page} document={pdf} pageNumber={page} eager onReady={onReady} /> : null}
@@ -165,7 +166,7 @@ function PdfBook({ pdf, onReady }: { pdf: PDFDocumentProxy; onReady?: () => void
   )
 }
 
-export default function PdfMenu({ data, format, gap, pageBorder = 1, pageRadius = 4, pageWidth = 100, onReady }: { data: string; format: "continuous" | "horizontal" | "book"; gap: number; pageBorder?: number; pageRadius?: number; pageWidth?: number; onReady?: () => void }) {
+export default function PdfMenu({ data, format, gap, pageBorder = 1, pageRadius = 4, pageWidth = 100, pageButtons, onReady }: { data: string; format: "continuous" | "horizontal" | "book"; gap: number; pageBorder?: number; pageRadius?: number; pageWidth?: number; pageButtons?: boolean; onReady?: () => void }) {
   const [document, setDocument] = useState<PDFDocumentProxy>()
   const [error, setError] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -194,9 +195,9 @@ export default function PdfMenu({ data, format, gap, pageBorder = 1, pageRadius 
   return (
     <section className="mx-auto max-w-3xl" style={{ width: `${pageWidth}%` }} aria-label="Carta en PDF">
       {format === "book" ? (
-        <PdfBook key={document.fingerprints[0]} pdf={document} onReady={onReady} />
+        <PdfBook key={document.fingerprints[0]} pdf={document} pageButtons={pageButtons} onReady={onReady} />
       ) : format === "horizontal" ? (
-        <PageCarousel count={document.numPages} gap={gap} renderPage={index => (
+        <PageCarousel count={document.numPages} gap={gap} buttons={pageButtons} renderPage={index => (
           <PdfPage document={document} pageNumber={index + 1} pageBorder={pageBorder} pageRadius={pageRadius} fillWidth eager onReady={index === 0 ? onReady : undefined} />
         )} />
       ) : (
@@ -208,7 +209,7 @@ export default function PdfMenu({ data, format, gap, pageBorder = 1, pageRadius 
   )
 }
 
-export function PdfThumbnail({ data, onPages, onSmallText }: { data: string; onPages: (pages: number) => void; onSmallText: (small: boolean) => void }) {
+export function PdfThumbnail({ data, onPages }: { data: string; onPages: (pages: number) => void }) {
   const [pdf, setPdf] = useState<PDFDocumentProxy>()
   const [failed, setFailed] = useState(false)
   useEffect(() => {
@@ -218,14 +219,13 @@ export function PdfThumbnail({ data, onPages, onSmallText }: { data: string; onP
       if (current) {
         setPdf(document)
         onPages(document.numPages)
-        void hasSmallText(document).then(small => { if (current) onSmallText(small) }, () => {})
       }
     }).catch(() => { if (current) setFailed(true) })
     return () => {
       current = false
       void request.destroy().catch(() => {})
     }
-  }, [data, onPages, onSmallText])
+  }, [data, onPages])
 
   if (failed) return <p className="p-2 text-xs text-muted-foreground">Vista previa no disponible</p>
   return pdf ? <PdfPage document={pdf} pageNumber={1} eager readable={false} /> : <div className="aspect-[3/4] animate-pulse bg-muted motion-reduce:animate-none" />

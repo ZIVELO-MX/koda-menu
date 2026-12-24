@@ -4,22 +4,23 @@ import { useRef, useState, type ReactNode } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
-export function PageControls({ page, count, disabled = false, onTurn }: {
+export function PageControls({ page, count, disabled = false, buttons = true, onTurn }: {
   page: number
   count: number
   disabled?: boolean
+  buttons?: boolean
   onTurn: (direction: "previous" | "next") => void
 }) {
   return (
-    <div className="flex items-center justify-between gap-2">
-      <Button variant="outline" aria-label="Página anterior" disabled={disabled || page === 1} onClick={() => onTurn("previous")}><ChevronLeft aria-hidden /></Button>
+    <div className={`flex items-center gap-2 ${buttons ? "justify-between" : "justify-center"}`}>
+      {buttons ? <Button variant="outline" aria-label="Página anterior" disabled={disabled || page === 1} onClick={() => onTurn("previous")}><ChevronLeft aria-hidden /></Button> : null}
       <p aria-live="polite" className="text-sm tabular-nums">Página {page} de {count}</p>
-      <Button variant="outline" aria-label="Página siguiente" disabled={disabled || page === count} onClick={() => onTurn("next")}><ChevronRight aria-hidden /></Button>
+      {buttons ? <Button variant="outline" aria-label="Página siguiente" disabled={disabled || page === count} onClick={() => onTurn("next")}><ChevronRight aria-hidden /></Button> : null}
     </div>
   )
 }
 
-export function PageCarousel({ count, gap, renderPage }: { count: number; gap: number; renderPage: (index: number) => ReactNode }) {
+export function PageCarousel({ count, gap, buttons, renderPage }: { count: number; gap: number; buttons?: boolean; renderPage: (index: number) => ReactNode }) {
   const track = useRef<HTMLDivElement>(null)
   const [page, setPage] = useState(1)
 
@@ -31,7 +32,7 @@ export function PageCarousel({ count, gap, renderPage }: { count: number; gap: n
 
   return (
     <div className="space-y-3">
-      {count > 1 ? <PageControls page={page} count={count} onTurn={direction => goTo(page + (direction === "next" ? 1 : -1))} /> : null}
+      {count > 1 ? <PageControls page={page} count={count} buttons={buttons} onTurn={direction => goTo(page + (direction === "next" ? 1 : -1))} /> : null}
       <div ref={track} style={{ columnGap: gap }} tabIndex={0} role="region" aria-label="Páginas del PDF en horizontal"
         className="flex snap-x snap-mandatory items-start overflow-x-auto overscroll-x-contain bg-muted/30 focus-visible:outline-2 focus-visible:outline-ring"
         onScroll={event => {
