@@ -4,7 +4,7 @@ import { dirname, isAbsolute, join } from "node:path"
 import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3"
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post"
 import { isPublicSlug, isReservedPublicSlug } from "./urls"
-import { MAX_PDF_SIZE } from "./model"
+import { MAX_PAGE_IMAGE_SIZE, MAX_PDF_SIZE } from "./model"
 import { managedFilePattern, managedSlugPattern, type ManagedPublication } from "./managed-publication"
 
 type Store = { bucket: string; cdn: string } | { directory: string }
@@ -180,31 +180,38 @@ export function readAsset(store: Store, slug: string, file: string) {
   if (bytes) return { bytes, type: contentTypes[file.split(".")[1]] }
 }
 
-function pdfUploadKey(slug: string, uploadId: string) {
-  return `uploads/${slug}/${uploadId}.pdf`
+const uploadKinds = {
+  pdf: { extension: "pdf", types: ["application/pdf"], maxBytes: MAX_PDF_SIZE },
+  page: { extension: "page", types: ["image/webp", "image/jpeg"], maxBytes: MAX_PAGE_IMAGE_SIZE },
+} as const
+
+function uploadKey(kind: keyof typeof uploadKinds, slug: string, uploadId: string) {
+  return `uploads/${slug}/${uploadId}.${uploadKinds[kind].extension}`
 }
 
-export async function createPdfUpload(store: Store, slug: string) {
+export async function createUpload(store: Store, slug: string, kind: keyof typeof uploadKinds, type: string) {
   if ("directory" in store) return null
+  const { types, maxBytes } = uploadKinds[kind]
+  if (!types.some(allowed => allowed === type)) throw new Error("Tipo de archivo no admitido.")
   const uploadId = randomUUID()
   const upload = await createPresignedPost(s3(), {
     Bucket: store.bucket,
-    Key: pdfUploadKey(slug, uploadId),
+    Key: uploadKey(kind, slug, uploadId),
     Expires: 300,
-    Fields: { "Content-Type": "application/pdf" },
+    Fields: { "Content-Type": type },
     Conditions: [
-      ["eq", "$Content-Type", "application/pdf"],
-      ["content-length-range", 1, MAX_PDF_SIZE],
+      ["eq", "$Content-Type", type],
+      ["content-length-range", 1, maxBytes],
     ],
   })
   return { ...upload, uploadId }
 }
 
-export async function readPdfUpload(store: Store, slug: string, uploadId: string) {
+export async function readUpload(store: Store, slug: string, kind: keyof typeof uploadKinds, uploadId: string) {
   if ("directory" in store) return
   try {
     const { Body } = await s3().send(new GetObjectCommand({
-      Bucket: store.bucket, Key: pdfUploadKey(slug, uploadId),
+      Bucket: store.bucket, Key: uploadKey(kind, slug, uploadId),
     }))
     if (Body) return Buffer.from(await Body.transformToByteArray())
   } catch (error) {

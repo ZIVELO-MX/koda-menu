@@ -8,10 +8,11 @@ El MVP gratuito permite que un negocio publique su carta PDF con su identidad y 
 
 - **Onboarding.** Con el perfil del establecimiento resuelto, la acción principal es «Subir PDF». El negocio valida y previsualiza el archivo, publica la carta, copia el enlace y descarga la pieza del QR en PNG, SVG o PDF. Puede reemplazar el archivo conservando el enlace y despublicarlo temporalmente. La v0.1.0 admite únicamente cartas PDF. La creación de cartas en Koda, el editor de platillos y las importaciones por CSV o POS quedan fuera del lanzamiento.
 - **Personalización.** Probar nombre, logotipo opcional y color básico. La vista previa muestra la identidad, el modo de lectura y el anuncio configurado. La carta pública muestra al pie el icono naranja de Koda y el texto «Publicado con Koda Menú» en una línea compacta con fondo transparente. La v0.1.0 incluye el carrusel opcional de portada, editable en **Menú → Diseño → Carrusel de portada**. El texto de bienvenida sigue disponible en la portada.
-- **Anuncios.** Un pop-up opcional del establecimiento, con imagen o texto y enlace HTTPS opcional. En Operación → Anuncios se puede filtrar por Todos, Activos e Inactivos. La creación y edición se realizan desde un panel lateral. El dueño puede previsualizarlo, reemplazarlo y desactivarlo. El plan gratuito admite un solo anuncio activo por establecimiento. La carta evalúa la vigencia al abrirse. El inicio y el fin son inclusivos en la zona horaria de Ciudad de México y cada fecha omitida deja abierto ese extremo. Si el anuncio está activo, vigente y habilitado por el interruptor global del menú, se muestra como máximo una vez por campaña y sesión. El diálogo entra con una animación que respeta la preferencia de movimiento reducido, ofrece un cierre independiente y centra «Ver carta». Los pilotos pueden explorar excepciones temporales por establecimiento y mostrar como máximo un pop-up por visita. La rotación, la biblioteca y la programación avanzada quedan pendientes de validación.
+- **Anuncios.** Un pop-up opcional del establecimiento, con imagen o texto y enlace HTTPS opcional. En Operación → Anuncios se puede filtrar por Todos, Activos e Inactivos. La creación y edición se realizan desde un panel lateral. El dueño puede previsualizarlo, reemplazarlo y desactivarlo. El plan gratuito admite un solo anuncio activo por establecimiento. La carta evalúa la vigencia al abrirse. El inicio y el fin son inclusivos en la zona horaria de Ciudad de México y cada fecha omitida deja abierto ese extremo. Si el anuncio está activo, vigente y habilitado por el interruptor global del menú, se muestra como máximo una vez por campaña y sesión, cuando la primera página de la carta ya es visible. El diálogo entra con una animación que respeta la preferencia de movimiento reducido, ofrece un cierre independiente y centra «Ver carta». Los pilotos pueden explorar excepciones temporales por establecimiento y mostrar como máximo un pop-up por visita. La rotación, la biblioteca y la programación avanzada quedan pendientes de validación.
 - **Aviso al cargar un Logo.** Tras una carga exitosa, mostrar el aviso si es la primera carga del negocio o si el ancho y el alto originales difieren. Se aplica a SVG, JPG, PNG y WebP, en el alta, Marca, diseño de portada y ambos espacios del editor QR. Los SVG se preparan como WebP para su uso en la carta. Elegir un ícono, reutilizar el Logo existente del negocio y cancelar o fallar una carga no activan el aviso. Una nueva carga rectangular sí lo activa, aunque el negocio ya haya cargado otros Logos.
 - **Presentación.** Se reutiliza el diálogo de anuncios, con el GIF de Logo e Isologo provisionales y un consejo para usar una versión cuadrada o el símbolo de la marca. El QR del GIF es un ejemplo válido para cualquier superficie, incluida la tarjeta de fidelidad. El archivo cargado queda seleccionado. «Entendido» cierra el aviso y la preferencia de movimiento reducido oculta el GIF.
 - **Estado compartido.** Koda Core conserva `hasUploadedLogo` por negocio. Registra la primera carga explícita antes de decidir si corresponde el aviso de bienvenida. Los negocios que ya tienen un Logo se consideran registrados, y la marca se conserva al quitarlo. Durante el alta se registra el indicador al crear el negocio. Fidelity usa el mismo contrato en Alta, Marca y ambos espacios del QR. Si Core está indisponible, Menu recuerda la primera carga en ese navegador y sigue mostrando el consejo al cargar un rectángulo.
+- **Aviso al cargar la carta.** Tras cargar un PDF válido, se muestra en la primera carga del negocio y cada vez que más de un tercio del texto mediría menos de 8 px en un celular de 375 px. Usa el mismo diálogo que el aviso del Logo, con un GIF propio y la marca Koda. Aparece en el alta y en **Menú → Contenido**, al subir o reemplazar. La carta queda cargada y no se bloquea la publicación. Mientras la letra sea pequeña, junto al nombre del PDF hay un ícono de advertencia, en **Panel** y en **Contenido**, que vuelve a abrir el aviso. Si ya hay una carta, no cuenta como primera carga. Ese dato se guarda en el navegador, no en Koda Core, así que el consejo de bienvenida puede repetirse en otro dispositivo si el negocio aún no publica. En una carta escaneada no se puede medir la letra.
 - **Acciones futuras para anuncios.** Permitir al negocio configurar el botón principal del pop-up en lugar de «Ver carta», por ejemplo «Agendar evento» con un enlace de calendario o «Reservar» con un enlace de reserva. Previsualizar la acción en el editor y conservar el cierre independiente para seguir consultando la carta.
 - **Pro futuro.** Se desbloquearía con una suscripción activa de Fidelity para el mismo establecimiento. Quedan por definir los niveles elegibles y sus derechos. El QR y una carta principal seguirían disponibles bajo Free.
 
@@ -148,9 +149,11 @@ El tamaño de la carta controla el ancho del visor como porcentaje del espacio d
 
 | Formato | Ajustes disponibles | Comportamiento |
 | --- | --- | --- |
-| Vertical | Tamaño 60–100 %, separación 0–48 px y redondeo 0–24 px. | Apila las páginas y las renderiza conforme se acercan al área visible. |
-| Horizontal | Tamaño 60–100 %, separación 0–48 px y redondeo 0–24 px. | Muestra una página por posición con deslizamiento lateral y navegación por teclado. |
-| Libro | Tamaño 60–100 %, sujeto al ancho máximo del visor de libro. | Prepara las páginas antes de abrir el libro y las muestra con vuelta de página. |
+| Vertical | Tamaño 60–100 %, separación 0–48 px y redondeo 0–24 px. | Apila las páginas y las carga conforme se acercan al área visible. |
+| Horizontal | Tamaño 60–100 %, separación 0–48 px y redondeo 0–24 px. | Muestra una página por posición con deslizamiento lateral, número de página, botones opcionales y navegación por teclado. |
+| Libro | Tamaño 60–100 %, sujeto al ancho máximo del visor de libro. | Prepara las páginas antes de abrir el libro y las muestra con vuelta de página y botones opcionales. |
+
+**Botones de página** se activa o desactiva en **Menú → Diseño → Configuración de portada** para Horizontal y Libro, y se ve en la vista previa. Se aplica con **Guardar cambios**, como el resto de la portada. Está activado de forma predeterminada. Al desactivarlo, el número de página sigue visible. Si el libro no puede mostrar la animación, los botones aparecen de todos modos porque son la única forma de avanzar.
 
 ## Dominios y rutas de Menu
 
@@ -314,6 +317,100 @@ Pedido por Benji el 22 de diciembre de 2026. Falta implementarlo.
 3. Publicar producción desde `main` solo con el CI aprobado. Fidelity ya publica con cada push a `1.3.0`; hay que decidir si Menu usa ese mismo mecanismo o un paso del CI.
 4. Probarlo con un PR correcto y con uno que falle, y documentar cómo volver a la versión anterior.
 5. Actualizar el README, que hoy pide la aprobación de Benji antes de cada despliegue a producción.
+
+## Experiencia del cliente que escanea el QR
+
+Cambios hechos a partir de la evaluación del 23 de diciembre de 2026, en local con tamaño móvil y en la demo de producción.
+
+| Antes | Ahora |
+| --- | --- |
+| El anuncio se abría antes de que cargara la carta. | Se abre cuando la primera página ya se ve. Si la carta falla, no aparece. Conserva su vigencia y el límite de una vez por campaña y sesión. |
+| El cliente descargaba el PDF completo y su lector. | Las cartas verticales y horizontales publicadas se muestran como imágenes. |
+| Cada página se dibujaba con 1200 px como máximo en su lado mayor. | Las imágenes miden 2160 px de ancho y siguen nítidas al ampliar. |
+| El dueño no sabía que su letra sería ilegible en un celular. | Al cargar la carta, un aviso con un ejemplo animado recomienda una versión vertical con letra más grande. |
+| Un enlace inexistente mostraba el 404 en inglés. | Muestra «Carta no disponible». La respuesta sigue siendo 404. |
+| Si el PDF fallaba, no había forma de volver a intentarlo. | Muestra «Reintentar» y sugiere pedir la carta al personal. |
+| Mientras cargaba, se veía un rectángulo gris. | Se ve el logo del negocio con una barra en el color de la carta. Si la carta no tiene logo, o el dueño lo ocultó, se ven unos cubiertos. |
+| Horizontal no indicaba que había más páginas. | Muestra «Página 1 de 4» y, si el dueño los deja activos, botones como los de Libro. |
+| Un lector de pantalla no podía leer la carta. | Cada página incluye su texto. |
+| La pestaña y la pausa no mostraban el negocio. | Muestran su nombre. |
+| El anuncio tenía una X pequeña, difícil de ver sobre la foto, y el precio sin centrar. | La X mide 44 px, el botón conserva el naranja de Koda con texto blanco y el precio se centra en celular. |
+
+### Páginas como imágenes
+
+- Al publicar, el navegador del dueño convierte cada página y la sube directo a S3, como el PDF. Usa WebP, o JPG si el navegador no puede crearlo.
+- El servidor comprueba el tipo y las medidas en los bytes de cada imagen, su peso (hasta 4 MB) y que haya una por página del PDF. Guarda las imágenes como archivos inmutables y las registra en `pdf.pages`, con su texto.
+- Si falla la conversión o la subida, no se publica y la carta anterior queda intacta.
+- Las cartas publicadas antes no tienen `pdf.pages`: se leen desde el PDF hasta que se vuelvan a publicar. Libro y las cartas de ejemplo también siguen con el PDF.
+- El QR y el enlace no cambian.
+
+Con red lenta simulada (1.6 Mbps y procesador reducido) en el servidor de desarrollo, la primera página de Café Jolgorio pasó de 51 s a 9 s.
+
+### Límites y validación pendiente
+
+- El ancho de la carta sigue siendo el que elige el dueño en Diseño, también en celular.
+- El texto para lectores de pantalla sigue el orden interno del PDF. En algunas cartas los precios quedan separados de su platillo, y una carta escaneada no tiene texto.
+- Falta probar en iPhone (Safari) y Android reales, escanear un QR impreso y publicar contra S3 y CloudFront reales.
+
+## Propuesta: dos versiones de un mismo menú
+
+**Estado: en evaluación. No hay código.** Queda fuera de v0.1.0, que admite un PDF activo por establecimiento. Koda Menu es gratuito, así que antes de construirlo hay que comprobar que la función sirve y que su costo se justifica.
+
+**Problema.** Una carta diseñada para imprimirse suele tener varias columnas y letra pequeña. En un celular obliga a acercarla. Hoy el negocio tiene que elegir entre su carta original y una adaptada.
+
+**Propuesta.** Un menú puede tener dos PDF con el mismo contenido: **Carta completa** y **Versión para celular**. Comparten el enlace, el QR, la portada y el anuncio. El alcance es solo ese par. No incluye más versiones, idiomas, horarios ni sucursales.
+
+### Experiencia
+
+- **Cliente.** Al abrir el enlace en un celular ve la versión para celular. En una pantalla más ancha ve la carta completa. Un botón permite cambiar entre las dos y la elección se conserva durante la visita.
+- **Dueño.** En **Menú → Contenido** sube la carta completa y, si quiere, agrega la versión para celular. Cada una se reemplaza o elimina por separado. La vista previa de **Móvil** y **Escritorio** muestra la que corresponde.
+- **Aviso de letra pequeña.** Ofrece «Agregar versión para celular». Si esa versión ya existe, solo se revisa la letra de esa.
+- **Una sola versión.** La carta funciona como hoy, sin botón para cambiar.
+
+### Datos y publicación
+
+- La publicación conserva `pdf` como carta completa y agrega un campo opcional para la versión para celular, con la misma forma: nombre, archivo, peso y `pages`. Las cartas publicadas siguen siendo válidas sin migración.
+- Las dos versiones se publican juntas en una misma revisión. Si falla la carga de una, no cambia ninguna.
+- La pausa, el enlace y el conteo de aperturas son del menú, no de cada versión.
+- El visor descarga solo la versión que muestra. La otra se descarga cuando el cliente la pide.
+- Cada archivo respeta los límites actuales de 10 MB y 40 páginas, lo que duplica el almacenamiento máximo por negocio.
+
+### Evaluación antes de construir
+
+- **Eficacia.** Medir cuántas cartas nuevas tienen letra pequeña y cuántos negocios suben otra versión después del aviso. Si la mayoría corrige su único PDF, la segunda versión aporta poco. Hoy no se registra ninguno de esos datos.
+- **Costo.** Calcular el costo mensual por negocio con un PDF y con dos. El almacenamiento puede llegar al doble. La descarga por visita casi no cambia, porque el visor abre una sola versión.
+- **Precio.** Si el costo no se justifica en el plan gratuito, ofrecerla como función de un plan de pago e incluirla después en la página de precios.
+
+### Decisiones pendientes
+
+1. Decidir, con esa evaluación, si se construye.
+2. Definir si va en el plan gratuito, que hoy permite un PDF activo, o en uno de pago.
+3. Definir si formato, tamaño y separación se ajustan por versión o se comparten.
+4. Decidir cómo avisar al dueño cuando actualiza una versión y la otra queda con precios anteriores.
+
+### Criterios de aceptación
+
+- El mismo QR abre la versión para celular en un teléfono y la carta completa en una computadora.
+- Cambiar de versión no recarga la página ni vuelve a mostrar el anuncio.
+- Quitar la versión para celular y publicar deja la carta completa en todos los dispositivos.
+- Una carta publicada antes de este cambio se abre igual que antes.
+
+## Decisión: carrusel de portada fuera de la versión inicial
+
+**Estado: decidido, sin aplicar.** El carrusel no se ofrecerá en la versión inicial. Hoy el código todavía lo permite: en **Menú → Diseño → Configuración de portada → Carrusel de portada**, el dueño puede activarlo y subir hasta cinco fotos. Esta decisión prevalece sobre las menciones al carrusel como parte de v0.1.0 en este documento.
+
+**Motivo.** Koda Menu es gratuito y cada foto suma almacenamiento y descarga en cada visita. Falta evaluar ese costo. El carrusel también empuja la carta hacia abajo en un celular. Puede volver como función de un plan Pro.
+
+**Al aplicarlo**
+
+- Ocultar el módulo en Diseño y rechazar fotos de portada nuevas en el servidor. Ocultarlo solo en el panel no evita el costo.
+- Conservar el carrusel en la carta de ejemplo Café Hola Koda. Son cuatro imágenes propias de Koda, incluidas en el repositorio, y muestran la función sin abrirla a los negocios.
+- Conservar los datos y el código del carrusel para poder activarlo por plan.
+
+**Por definir**
+
+1. Qué pasa con las cartas ya publicadas que tienen fotos: conservarlas o retirarlas al volver a publicar.
+2. Costo mensual por negocio con cinco fotos, y si justifica incluirlo en Pro.
 
 ## Pendientes para promover v0.1.0
 

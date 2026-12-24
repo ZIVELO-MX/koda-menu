@@ -13,6 +13,7 @@ import { MAX_PDF_PAGES, mxn, newProduct, type MenuDraft, type Product } from "@/
 import { cn } from "@/lib/utils"
 import { MenuField, PhotoFields } from "./menu-fields"
 import { MenuImport } from "./menu-import"
+import { usePdfUploadTip } from "./pdf-upload-tip"
 
 type EditorProps = {
   inventory: InventoryExport
@@ -28,6 +29,7 @@ export function PdfFields({ draft, update, onboarding = false }: {
   update: (patch: Partial<MenuDraft>) => void
   onboarding?: boolean
 }) {
+  const { onUploaded } = usePdfUploadTip()
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
   return (
@@ -43,7 +45,9 @@ export function PdfFields({ draft, update, onboarding = false }: {
               setError("")
               setBusy(true)
               try {
-                update({ pdf: await readMenuPdf(file) })
+                const { pdf, smallText } = await readMenuPdf(file)
+                update({ pdf })
+                onUploaded(smallText)
               } catch (error) {
                 setError(error instanceof Error ? error.message : "No se pudo revisar el PDF.")
               } finally {

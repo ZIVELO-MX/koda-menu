@@ -26,6 +26,9 @@ const config: NextConfig = {
       { source: "/reset-password", headers: [{ key: "Referrer-Policy", value: "strict-origin" }] },
     ]
   },
+  // En local la carta viaja en el cuerpo de la solicitud y `proxy.ts` lo recorta a 10 MB
+  // por omisión. En producción los archivos suben directo a S3.
+  experimental: process.env.NODE_ENV === "development" ? { proxyClientMaxBodySize: "22mb" } : undefined,
 }
 
 export default config

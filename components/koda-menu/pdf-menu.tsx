@@ -1,17 +1,22 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { FileWarning } from "lucide-react"
 import type { PageFlip as Flipbook } from "@gullabs/flipbook-core"
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist"
 import { Button } from "@/components/ui/button"
 import { MAX_PDF_PAGES } from "@/lib/koda-menu/model"
-import { openMenuPdf } from "@/lib/koda-menu/pdf"
-import { MenuSkeleton } from "./menu-skeleton"
+import { hasSmallText, openMenuPdf, readPageText } from "@/lib/koda-menu/pdf"
+import { MenuLoader } from "./menu-loader"
+import { MenuStatus } from "./menu-status"
+import { PageCarousel, PageControls } from "./page-carousel"
 
-function PdfPage({ document, pageNumber, eager, pageBorder = 1, pageRadius = 4, fillWidth = false }: { document: PDFDocumentProxy; pageNumber: number; eager?: boolean; pageBorder?: number; pageRadius?: number; fillWidth?: boolean }) {
+function PdfPage({ document, pageNumber, eager, pageBorder = 1, pageRadius = 4, fillWidth = false, readable = true, onReady }: { document: PDFDocumentProxy; pageNumber: number; eager?: boolean; pageBorder?: number; pageRadius?: number; fillWidth?: boolean; readable?: boolean; onReady?: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [failed, setFailed] = useState(false)
+  const [text, setText] = useState("")
+  const [drawn, setDrawn] = useState(false)
+  const waiting = readable && !drawn
 
   useEffect(() => {
     const element = canvas.current
@@ -26,7 +31,8 @@ function PdfPage({ document, pageNumber, eager, pageBorder = 1, pageRadius = 4, 
         canvas.width = viewport.width
         canvas.height = viewport.height
         render = page.render({ canvas, viewport })
-        return render.promise
+        void readPageText(page).then(value => { if (!cancelled) setText(value) }, () => {})
+        return render.promise.then(() => { if (cancelled) return; setDrawn(true); onReady?.() })
       }).catch(() => { if (!cancelled) setFailed(true) })
     }
     const observer = new IntersectionObserver(entries => {
@@ -41,18 +47,22 @@ function PdfPage({ document, pageNumber, eager, pageBorder = 1, pageRadius = 4, 
       observer.disconnect()
       render?.cancel()
     }
-  }, [document, pageNumber, eager])
+  }, [document, pageNumber, eager, onReady])
 
   return (
-    <figure>
+    <figure className="relative">
       {failed
         ? <p role="alert" className="rounded-lg border bg-card p-4">No se pudo mostrar la página {pageNumber}.</p>
-        : <canvas ref={canvas} className={`mx-auto block h-auto max-w-full rounded-sm border border-border bg-white shadow-sm ${fillWidth ? "w-full" : ""}`} style={{ borderWidth: pageBorder, borderRadius: pageRadius }} role="img" aria-label={`Página ${pageNumber} del PDF de la carta`} />}
+        : <>
+          {waiting ? <MenuLoader /> : null}
+          <canvas ref={canvas} className={`rounded-sm border border-border bg-white shadow-sm ${waiting ? "absolute inset-0 size-full opacity-0" : `mx-auto block h-auto max-w-full ${fillWidth ? "w-full" : ""}`}`} style={{ borderWidth: pageBorder, borderRadius: pageRadius }} role="img" aria-label={`Página ${pageNumber} del PDF de la carta`} />
+        </>}
+      {readable && text ? <figcaption className="sr-only">{text}</figcaption> : null}
     </figure>
   )
 }
 
-function PdfBook({ pdf }: { pdf: PDFDocumentProxy }) {
+function PdfBook({ pdf, pageButtons = true, onReady }: { pdf: PDFDocumentProxy; pageButtons?: boolean; onReady?: () => void }) {
   const host = useRef<HTMLDivElement>(null)
   const reader = useRef<Flipbook | null>(null)
   const [page, setPage] = useState(1)
@@ -113,7 +123,11 @@ function PdfBook({ pdf }: { pdf: PDFDocumentProxy }) {
       reader.current = book
       book.on("flip", event => { if (active) setPage(event.data.page + 1) })
       book.on("changeState", event => { if (active) setFlipping(event.data.state === FlippingState.FLIPPING) })
-      book.on("ready", () => { if (active) setStatus("ready") })
+      book.on("ready", () => {
+        if (!active) return
+        setStatus("ready")
+        onReady?.()
+      })
       book.loadFromHTML(leaves)
     }
 
@@ -134,7 +148,7 @@ function PdfBook({ pdf }: { pdf: PDFDocumentProxy }) {
       setFlipping(false)
     })
     return dispose
-  }, [pdf])
+  }, [pdf, onReady])
 
   function turn(direction: "previous" | "next") {
     const book = reader.current
@@ -148,52 +162,19 @@ function PdfBook({ pdf }: { pdf: PDFDocumentProxy }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <Button variant="outline" aria-label="Página anterior" disabled={status === "loading" || flipping || page === 1} onClick={() => turn("previous")}><ChevronLeft aria-hidden /></Button>
-        <p aria-live="polite" className="text-sm tabular-nums">Página {page} de {pdf.numPages}</p>
-        <Button variant="outline" aria-label="Página siguiente" disabled={status === "loading" || flipping || page === pdf.numPages} onClick={() => turn("next")}><ChevronRight aria-hidden /></Button>
-      </div>
-      {status === "loading" ? <MenuSkeleton pdf /> : null}
+      {/* Sin la animación del libro, los botones son la única forma de cambiar de página. */}
+      <PageControls page={page} count={pdf.numPages} buttons={pageButtons || status === "static"} disabled={status === "loading" || flipping} onTurn={turn} />
+      {status === "loading" ? <MenuLoader className="mx-auto max-w-[440px]" /> : null}
       <div ref={host} className="mx-auto w-full max-w-[440px] overflow-hidden" />
-      {status === "static" ? <PdfPage key={page} document={pdf} pageNumber={page} eager /> : null}
+      {status === "static" ? <PdfPage key={page} document={pdf} pageNumber={page} eager onReady={onReady} /> : null}
     </div>
   )
 }
 
-function PdfHorizontal({ pdf, gap, pageBorder, pageRadius }: { pdf: PDFDocumentProxy; gap: number; pageBorder: number; pageRadius: number }) {
-  const track = useRef<HTMLDivElement>(null)
-  const [page, setPage] = useState(1)
-
-  function goTo(next: number) {
-    const viewport = track.current
-    if (!viewport || next < 1 || next > pdf.numPages) return
-    viewport.scrollTo({ left: (next - 1) * (viewport.clientWidth + gap) })
-  }
-
-  return (
-    <div ref={track} style={{ columnGap: gap }} tabIndex={0} role="region" aria-label="Páginas del PDF en horizontal"
-      className="flex snap-x snap-mandatory items-start overflow-x-auto overscroll-x-contain bg-muted/30 focus-visible:outline-2 focus-visible:outline-ring"
-      onScroll={event => {
-        const { scrollLeft, clientWidth } = event.currentTarget
-        if (clientWidth) setPage(Math.min(pdf.numPages, Math.max(1, Math.round(scrollLeft / (clientWidth + gap)) + 1)))
-      }}
-      onKeyDown={event => {
-        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return
-        event.preventDefault()
-        goTo(page + (event.key === "ArrowRight" ? 1 : -1))
-      }}>
-      {Array.from({ length: pdf.numPages }, (_, index) => (
-        <div key={index} className="w-full shrink-0 snap-start" aria-hidden={page !== index + 1}>
-          {Math.abs(index + 1 - page) <= 1 ? <PdfPage document={pdf} pageNumber={index + 1} pageBorder={pageBorder} pageRadius={pageRadius} fillWidth eager /> : null}
-        </div>
-      ))}
-    </div>
-  )
-}
-
-export default function PdfMenu({ data, format, gap, pageBorder = 1, pageRadius = 4, pageWidth = 100 }: { data: string; format: "continuous" | "horizontal" | "book"; gap: number; pageBorder?: number; pageRadius?: number; pageWidth?: number }) {
+export default function PdfMenu({ data, format, gap, pageBorder = 1, pageRadius = 4, pageWidth = 100, pageButtons, onReady }: { data: string; format: "continuous" | "horizontal" | "book"; gap: number; pageBorder?: number; pageRadius?: number; pageWidth?: number; pageButtons?: boolean; onReady?: () => void }) {
   const [document, setDocument] = useState<PDFDocumentProxy>()
   const [error, setError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     const loading = openMenuPdf(data)
@@ -207,26 +188,33 @@ export default function PdfMenu({ data, format, gap, pageBorder = 1, pageRadius 
       active = false
       void loading.destroy().catch(() => {})
     }
-  }, [data])
+  }, [data, attempt])
 
-  if (error) return <p role="alert">No se pudo abrir el PDF.</p>
-  if (!document) return <MenuSkeleton pdf />
+  if (error) return (
+    <MenuStatus icon={FileWarning} title="No pudimos mostrar la carta" className="mx-1.5 my-3"
+      description="Revisa tu conexión e inténtalo de nuevo. Si continúa, pide la carta al personal.">
+      <Button variant="outline" onClick={() => { setError(false); setAttempt(current => current + 1) }}>Reintentar</Button>
+    </MenuStatus>
+  )
+  if (!document) return <div className="mx-auto max-w-3xl" style={{ width: `${pageWidth}%` }}><MenuLoader className={format === "book" ? "mx-auto max-w-[440px]" : undefined} /></div>
   return (
     <section className="mx-auto max-w-3xl" style={{ width: `${pageWidth}%` }} aria-label="Carta en PDF">
       {format === "book" ? (
-        <PdfBook key={document.fingerprints[0]} pdf={document} />
+        <PdfBook key={document.fingerprints[0]} pdf={document} pageButtons={pageButtons} onReady={onReady} />
       ) : format === "horizontal" ? (
-        <PdfHorizontal pdf={document} gap={gap} pageBorder={pageBorder} pageRadius={pageRadius} />
+        <PageCarousel count={document.numPages} gap={gap} buttons={pageButtons} renderPage={index => (
+          <PdfPage document={document} pageNumber={index + 1} pageBorder={pageBorder} pageRadius={pageRadius} fillWidth eager onReady={index === 0 ? onReady : undefined} />
+        )} />
       ) : (
         <div className="grid" style={{ gap }}>
-          {Array.from({ length: document.numPages }, (_, index) => <PdfPage key={index} document={document} pageNumber={index + 1} pageBorder={pageBorder} pageRadius={pageRadius} fillWidth />)}
+          {Array.from({ length: document.numPages }, (_, index) => <PdfPage key={index} document={document} pageNumber={index + 1} pageBorder={pageBorder} pageRadius={pageRadius} fillWidth onReady={index === 0 ? onReady : undefined} />)}
         </div>
       )}
     </section>
   )
 }
 
-export function PdfThumbnail({ data, onPages }: { data: string; onPages: (pages: number) => void }) {
+export function PdfThumbnail({ data, onPages, onSmallText }: { data: string; onPages: (pages: number) => void; onSmallText: (small: boolean) => void }) {
   const [pdf, setPdf] = useState<PDFDocumentProxy>()
   const [failed, setFailed] = useState(false)
   useEffect(() => {
@@ -236,14 +224,15 @@ export function PdfThumbnail({ data, onPages }: { data: string; onPages: (pages:
       if (current) {
         setPdf(document)
         onPages(document.numPages)
+        void hasSmallText(document).then(small => { if (current) onSmallText(small) }, () => {})
       }
     }).catch(() => { if (current) setFailed(true) })
     return () => {
       current = false
       void request.destroy().catch(() => {})
     }
-  }, [data, onPages])
+  }, [data, onPages, onSmallText])
 
   if (failed) return <p className="p-2 text-xs text-muted-foreground">Vista previa no disponible</p>
-  return pdf ? <PdfPage document={pdf} pageNumber={1} eager /> : <div className="aspect-[3/4] animate-pulse bg-muted motion-reduce:animate-none" />
+  return pdf ? <PdfPage document={pdf} pageNumber={1} eager readable={false} /> : <div className="aspect-[3/4] animate-pulse bg-muted motion-reduce:animate-none" />
 }

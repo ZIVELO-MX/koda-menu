@@ -1,6 +1,7 @@
 "use client"
 
 import { LogoUploadTipProvider } from "./logo-upload-tip"
+import { PdfUploadTipProvider } from "./pdf-upload-tip"
 
 import { useRef, useState } from "react"
 import Image from "next/image"
@@ -155,6 +156,7 @@ export function MenuOnboarding({ businessId, businessName, brand, example, needs
 
   return (
     <LogoUploadTipProvider onUpload={() => { uploadedLogo.current = true }}>
+    <PdfUploadTipProvider businessId={businessId}>
     <div className="forced-light landing min-h-dvh">
       <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <header className="space-y-5">
@@ -339,6 +341,7 @@ export function MenuOnboarding({ businessId, businessName, brand, example, needs
         </footer>
       </div>
     </div>
+    </PdfUploadTipProvider>
     </LogoUploadTipProvider>
   )
 }
