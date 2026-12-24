@@ -101,7 +101,7 @@ async function startCoreMock() {
   // Se recrea para tomar el código y la contraseña actuales; el estado vive en un volumen.
   spawnSync("docker", ["rm", "--force", mockContainer], { stdio: "ignore" })
   const started = spawnSync("docker", ["run", "--detach", "--name", mockContainer, "--publish", `127.0.0.1:${corePort}:${corePort}`,
-    "--env", `PORT=${corePort}`, "--env", `KODA_LOCAL_DEMO_PASSWORD=${demoPassword}`,
+    "--env", `PORT=${corePort}`, "--env", "HOST=0.0.0.0", "--env", `KODA_LOCAL_DEMO_PASSWORD=${demoPassword}`,
     ...(coreSubjects && existsSync(coreSubjectsFile) ? ["--env", `KODA_DEMO_SUBJECTS=${readFileSync(coreSubjectsFile, "utf8")}`] : []),
     "--volume", `${resolve("local/koda-core-mock")}:/app:ro`,
     "--volume", `${mockVolume}:/data`, "node:22-alpine", "node", "/app/server.mjs"], { encoding: "utf8" })

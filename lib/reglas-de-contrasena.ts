@@ -1,10 +1,8 @@
-// Las reglas de la contraseña de una cuenta Koda, iguales a las de Koda Fidelity.
-export const REGLAS_DE_CONTRASENA: { etiqueta: string; cumple: (clave: string) => boolean }[] = [
-  { etiqueta: "Mínimo 8 caracteres", cumple: (c) => c.length >= 8 },
-  { etiqueta: "Una letra mayúscula (A–Z)", cumple: (c) => /[A-Z]/.test(c) },
-  { etiqueta: "Un carácter especial (!@#$%...)", cumple: (c) => /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(c) },
-]
+/** Una regla de contraseña tal como la publica Core (`lib/koda-core/auth-policy.ts`). */
+export type ReglaDeContrasena = { label: string; pattern: string }
 
-export function cumpleLasReglas(clave: string): boolean {
-  return REGLAS_DE_CONTRASENA.every((regla) => regla.cumple(clave))
+export const cumpleLaRegla = (regla: ReglaDeContrasena, clave: string) => new RegExp(regla.pattern).test(clave)
+
+export function cumpleLasReglas(reglas: ReglaDeContrasena[], clave: string): boolean {
+  return reglas.every(regla => cumpleLaRegla(regla, clave))
 }

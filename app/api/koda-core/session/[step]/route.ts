@@ -76,7 +76,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ ste
     } : undefined)
     for (const cookie of reply.headers.getSetCookie()) headers.append("Set-Cookie", cookie)
     const invalid = step === "login" && [400, 401].includes(reply.status)
-    const error = reply.ok ? undefined : invalid ? "invalid" : reply.status === 429 ? "retry" : "unavailable"
+    // Core solo lo responde con la contraseña correcta.
+    const verify = step === "login" && reply.status === 403 && (await reply.json().catch(() => null))?.error === "VERIFY_EMAIL"
+    const error = reply.ok ? undefined : invalid ? "invalid" : verify ? "verify" : reply.status === 429 ? "retry" : "unavailable"
     destination = entryPath(step === "login" && reply.ok ? "/" : "/login", form?.get("business"), error)
   } else if (step === "business") {
     // Lo llama el paso «Tu negocio» del onboarding y responde sin redirigir.

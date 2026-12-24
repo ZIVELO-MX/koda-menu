@@ -6,17 +6,17 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { cumpleLasReglas } from "@/lib/reglas-de-contrasena"
+import { cumpleLasReglas, type ReglaDeContrasena } from "@/lib/reglas-de-contrasena"
 import { cn } from "@/lib/utils"
 
 // Registro de la cuenta Koda con la misma forma que Koda Fidelity: correo,
 // contraseña con sus reglas a la vista y confirmación. Menu solo da de alta
 // negocios, así que no tiene el paso «¿Cómo usarás…?» de Fidelity.
-export function MenuSignupForm({ error }: { error?: string }) {
+export function MenuSignupForm({ error, passwordRules }: { error?: string; passwordRules: ReglaDeContrasena[] }) {
   const [password, setPassword] = useState("")
   const [confirm, setConfirm] = useState("")
   const [pending, setPending] = useState(false)
-  const allRequirementsMet = password.length > 0 && cumpleLasReglas(password)
+  const allRequirementsMet = password.length > 0 && cumpleLasReglas(passwordRules, password)
   const passwordsMatch = confirm.length > 0 && password === confirm
   const passwordsDoNotMatch = confirm.length > 0 && password !== confirm
 
@@ -46,7 +46,7 @@ export function MenuSignupForm({ error }: { error?: string }) {
               className={cn("transition-colors", password.length > 0 && allRequirementsMet && "border-primary",
                 password.length > 0 && !allRequirementsMet && "border-destructive/50")} />
             <div className={cn("pw-req-container", password.length > 0 && "is-open")}>
-              <div className="pw-req-inner pt-1"><PasswordRequirements password={password} /></div>
+              <div className="pw-req-inner pt-1"><PasswordRequirements password={password} rules={passwordRules} /></div>
             </div>
           </div>
           <div className="space-y-2">

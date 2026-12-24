@@ -4,6 +4,8 @@ import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
+import { cumpleLasReglas } from "../../lib/reglas-de-contrasena.ts"
+import { authPolicy } from "./team.mjs"
 
 test("el simulador responde igual a un correo nuevo y a uno con cuenta", async t => {
   const directory = await mkdtemp(join(tmpdir(), "koda-core-mock-"))
@@ -21,7 +23,7 @@ test("el simulador responde igual a un correo nuevo y a uno con cuenta", async t
   while (!log.includes("Koda Core simulado")) await new Promise(done => setTimeout(done, 20))
 
   const signup = async headers => {
-    const reply = await fetch(`http://localhost:${port}/v1/session/signup`, {
+    const reply = await fetch(`http://127.0.0.1:${port}/v1/session/signup`, {
       method: "POST", headers: { Origin: origin, ...headers },
       body: JSON.stringify({ email: "ana@example.test", name: "Ana", password: "Clave-Segura1" }),
     })
@@ -31,4 +33,10 @@ test("el simulador responde igual a un correo nuevo y a uno con cuenta", async t
   assert.deepEqual(await signup(), [202, { ok: true }])
   assert.deepEqual(await signup({ Authorization: "Bearer prueba" }), [202, { ok: true, created: false }])
   assert.match(log, /Ya tienes una cuenta de Koda con ana@example\.test/)
+})
+
+test("las pantallas aplican las reglas de contraseña que publica Core", () => {
+  const cumple = clave => cumpleLasReglas(authPolicy.passwordRules, clave)
+  assert.deepEqual(["Clave-Segura1", "corta1!", "clave-segura1", "ClaveSegura1", ""].map(cumple), [true, false, false, false, false])
+  assert.equal(cumpleLasReglas([], "corta"), true)
 })
