@@ -330,6 +330,7 @@ Cambios hechos a partir de la evaluación del 23 de diciembre de 2026, en local 
 | El dueño no sabía que su letra sería ilegible en un celular. | Al cargar la carta, un aviso con un ejemplo animado recomienda una versión vertical con letra más grande. |
 | Un enlace inexistente mostraba el 404 en inglés. | Muestra «Carta no disponible». La respuesta sigue siendo 404. |
 | Si el PDF fallaba, no había forma de volver a intentarlo. | Muestra «Reintentar» y sugiere pedir la carta al personal. |
+| Mientras cargaba, se veía un rectángulo gris. | Se ve el logo del negocio con una barra en el color de la carta. Si la carta no tiene logo, o el dueño lo ocultó, se ven unos cubiertos. |
 | Horizontal no indicaba que había más páginas. | Muestra «Página 1 de 4» y, si el dueño los deja activos, botones como los de Libro. |
 | Un lector de pantalla no podía leer la carta. | Cada página incluye su texto. |
 | La pestaña y la pausa no mostraban el negocio. | Muestran su nombre. |
@@ -353,11 +354,11 @@ Con red lenta simulada (1.6 Mbps y procesador reducido) en el servidor de desarr
 
 ## Propuesta: dos versiones de un mismo menú
 
-**Estado: por definir. No hay código.** Queda fuera de v0.1.0, que admite un PDF activo por establecimiento.
+**Estado: en evaluación. No hay código.** Queda fuera de v0.1.0, que admite un PDF activo por establecimiento. Koda Menu es gratuito, así que antes de construirlo hay que comprobar que la función sirve y que su costo se justifica.
 
 **Problema.** Una carta diseñada para imprimirse suele tener varias columnas y letra pequeña. En un celular obliga a acercarla. Hoy el negocio tiene que elegir entre su carta original y una adaptada.
 
-**Propuesta.** Un menú puede tener dos PDF con el mismo contenido: **Carta completa** y **Versión para celular**. Comparten el enlace, el QR, la portada y el anuncio.
+**Propuesta.** Un menú puede tener dos PDF con el mismo contenido: **Carta completa** y **Versión para celular**. Comparten el enlace, el QR, la portada y el anuncio. El alcance es solo ese par. No incluye más versiones, idiomas, horarios ni sucursales.
 
 ### Experiencia
 
@@ -374,10 +375,16 @@ Con red lenta simulada (1.6 Mbps y procesador reducido) en el servidor de desarr
 - El visor descarga solo la versión que muestra. La otra se descarga cuando el cliente la pide.
 - Cada archivo respeta los límites actuales de 10 MB y 40 páginas, lo que duplica el almacenamiento máximo por negocio.
 
+### Evaluación antes de construir
+
+- **Eficacia.** Medir cuántas cartas nuevas tienen letra pequeña y cuántos negocios suben otra versión después del aviso. Si la mayoría corrige su único PDF, la segunda versión aporta poco. Hoy no se registra ninguno de esos datos.
+- **Costo.** Calcular el costo mensual por negocio con un PDF y con dos. El almacenamiento puede llegar al doble. La descarga por visita casi no cambia, porque el visor abre una sola versión.
+- **Precio.** Si el costo no se justifica en el plan gratuito, ofrecerla como función de un plan de pago e incluirla después en la página de precios.
+
 ### Decisiones pendientes
 
-1. Confirmar que las dos versiones son para celular y pantalla grande. Idiomas, horarios o sucursales necesitan otro diseño, porque su contenido no es el mismo.
-2. Definir si se incluye en el plan gratuito, que hoy permite un PDF activo, o en Pro.
+1. Decidir, con esa evaluación, si se construye.
+2. Definir si va en el plan gratuito, que hoy permite un PDF activo, o en uno de pago.
 3. Definir si formato, tamaño y separación se ajustan por versión o se comparten.
 4. Decidir cómo avisar al dueño cuando actualiza una versión y la otra queda con precios anteriores.
 
