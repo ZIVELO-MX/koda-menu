@@ -1,6 +1,6 @@
 "use client"
 
-import { Grid2X2, ImageIcon, Images, Palette, Type } from "lucide-react"
+import { ArrowLeftRight, Grid2X2, ImageIcon, Images, Palette, Type } from "lucide-react"
 import { BrandColorField } from "@/components/ui/brand-color-field"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
@@ -85,6 +85,10 @@ export function MenuCoverEditor({ draft, brandColor, onChange, onGalleryBusy, on
             </figure>
           ) : null}
         </MenuOptionalSection>
+        {draft.format === "horizontal" || draft.format === "book" ? (
+          <MenuOptionalSection icon={ArrowLeftRight} title="Botones de página" description="Cambian de página en la carta."
+            enabled={draft.pageButtons ?? true} onToggle={pageButtons => onChange({ pageButtons })}>{null}</MenuOptionalSection>
+        ) : null}
       </CardContent>
     </Card>
   )

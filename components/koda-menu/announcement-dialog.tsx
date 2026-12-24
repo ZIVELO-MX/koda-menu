@@ -17,9 +17,9 @@ export function AnnouncementDialog({ announcement, open, onOpenChange, dismissLa
   const content = useRef<HTMLDivElement>(null)
   const close = (
     <DialogClose asChild>
-      <Button variant="ghost" size="icon-sm" aria-label="Cerrar"
-        className={`absolute top-2 right-2 z-10 rounded-full bg-transparent hover:bg-transparent focus-visible:ring-0 focus-visible:outline-current! ${announcement.photo && !wideGif ? "text-white hover:text-white" : "text-foreground hover:text-foreground"}`}>
-        <X className={`size-4 ${announcement.photo && !wideGif ? "drop-shadow-[0_1px_2px_#000]" : ""}`} aria-hidden />
+      <Button variant="ghost" size="icon" aria-label="Cerrar"
+        className={`absolute top-1 right-1 z-10 size-11 rounded-full focus-visible:ring-0 focus-visible:outline-current! ${announcement.photo && !wideGif ? "bg-black/55 text-white hover:bg-black/70 hover:text-white" : "bg-transparent text-foreground hover:bg-transparent hover:text-foreground"}`}>
+        <X className="size-5" aria-hidden />
       </Button>
     </DialogClose>
   )
@@ -46,7 +46,7 @@ export function AnnouncementDialog({ announcement, open, onOpenChange, dismissLa
             {announcement.description.trim() || "Anuncio del establecimiento"}
           </DialogDescription>
         </DialogHeader>
-        {announcement.price !== undefined ? <p className="flex items-baseline gap-2 text-lg font-semibold">
+        {announcement.price !== undefined ? <p className="flex items-baseline justify-center gap-2 text-lg sm:justify-start font-semibold">
           {mxn.format(announcement.price)}
           {announcement.originalPrice !== undefined ? <s className="text-sm font-normal text-muted-foreground">{mxn.format(announcement.originalPrice)}</s> : null}
         </p> : null}

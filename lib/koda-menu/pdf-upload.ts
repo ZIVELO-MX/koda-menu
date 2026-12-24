@@ -6,7 +6,7 @@ export async function readMenuPdf(file: File) {
   if (await file.slice(0, 5).text() !== "%PDF-") throw new Error("Selecciona un archivo PDF válido.")
 
   const data = (await readDataUrl(file)).split(",")[1]
-  const { openMenuPdf } = await import("./pdf")
+  const { hasSmallText, openMenuPdf } = await import("./pdf")
   const request = openMenuPdf(data)
   try {
     const document = await request.promise.catch(error => {
@@ -27,7 +27,8 @@ export async function readMenuPdf(file: File) {
         throw new Error(`No se pudo leer la página ${pageNumber} del PDF. Guarda una nueva copia e inténtalo de nuevo.`)
       }
     }
-    return { name: file.name.slice(0, 255), data, updatedAt: new Date().toISOString() }
+    const smallText = await hasSmallText(document).catch(() => false)
+    return { pdf: { name: file.name.slice(0, 255), data, updatedAt: new Date().toISOString() }, smallText }
   } finally {
     await request.destroy()
   }
