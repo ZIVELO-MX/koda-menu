@@ -7,7 +7,7 @@ import { publicationPauseKey, readPublicHash } from "@/lib/koda-menu/publication
 import { getCoverVisibility, type PublishedMenu } from "@/lib/koda-menu/model"
 import { getCardIcon } from "@/lib/koda-menu/card-icons"
 import { MenuCoverPattern } from "./menu-cover-pattern"
-import { MenuSkeleton } from "./menu-skeleton"
+import { MenuLoader } from "./menu-loader"
 import { MenuStatus, MenuUnavailable, pageStatusClass } from "./menu-status"
 import { MenuView } from "./menu-view"
 
@@ -64,7 +64,7 @@ export function PublicMenu({ example, name, managed = false }: { example?: Publi
       <MenuCoverPattern logo={patternLogo} icon={patternIcon} accent={visibility?.color ? menu?.accent : undefined} />
       <div className="mx-auto max-w-4xl">
         {state.status === "ready" ? <MenuView menu={state.menu} publicView /> : state.status === "loading"
-          ? <MenuSkeleton />
+          ? <MenuLoader className="rounded-2xl border" />
           : !paused ? <MenuUnavailable />
           : <MenuStatus icon={CirclePause} title="Carta en pausa" className={pageStatusClass}
             description={managed ? `${name || "El establecimiento"} pausó temporalmente esta carta. Vuelve a intentar en unos minutos.`

@@ -29,3 +29,26 @@
     animation: menu-announcement-pop 280ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
   }
 }
+
+/* Espera un instante para no parpadear cuando la carta carga rápido. */
+.menu-loader > div {
+  animation: menu-loader-in 200ms ease-out 150ms both;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu-loader-mark {
+    animation: menu-loader-breathe 1.6s ease-in-out infinite;
+  }
+  .menu-loader-bar {
+    animation: menu-loader-slide 1.6s ease-in-out infinite;
+  }
+}
+@keyframes menu-loader-in {
+  from { opacity: 0; }
+}
+@keyframes menu-loader-breathe {
+  50% { transform: scale(1.06); opacity: .75; }
+}
+@keyframes menu-loader-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}

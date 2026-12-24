@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import Image from "next/image"
 import { ChevronLeft, ChevronRight } from "lucide-react"
@@ -12,12 +12,12 @@ import { PublicAnnouncement } from "./announcement-dialog"
 import { getCardIcon } from "@/lib/koda-menu/card-icons"
 import { MenuCoverPattern } from "./menu-cover-pattern"
 import { coverLogoCorners, resolveCoverIconShape } from "./menu-cover-shape"
-import { MenuSkeleton } from "./menu-skeleton"
+import { MenuLoader, MenuLoaderBrand } from "./menu-loader"
 import { PdfPageImages } from "./pdf-page-images"
 
 const PdfMenu = dynamic(() => import("./pdf-menu"), {
   ssr: false,
-  loading: () => <MenuSkeleton pdf />,
+  loading: () => <MenuLoader />,
 })
 
 export function PhotoCarousel({ photos, name, contain }: { photos: string[]; name: string; contain?: boolean }) {
@@ -181,7 +181,8 @@ export function MenuView({ menu, publicView = false }: {
   const patternMode = menu.coverMarkMode ?? (visibility.icon && !visibility.logo ? "icon" : "logo")
   const patternLogo = menu.coverPattern && patternMode === "logo" ? menu.logoUrl : undefined
   const patternIcon = menu.coverPattern && patternMode === "icon" ? getCardIcon(menu.coverMark)?.Icon : undefined
-
+  const loaderLogo = visibility.logo ? menu.logoUrl : patternLogo
+  const loaderBrand = useMemo(() => ({ logo: loaderLogo, accent }), [loaderLogo, accent])
 
   return (
     <div data-menu-view className={`@container min-w-0 border bg-background text-foreground ${publicView ? "rounded-t-2xl border-b-0" : "rounded-2xl shadow-sm"}`}>
@@ -192,9 +193,9 @@ export function MenuView({ menu, publicView = false }: {
         {menu.format === "digital"
           ? <DigitalMenu products={menu.products} accent={accent ?? "var(--border)"} />
           : <div className={`border-t py-3 @min-[560px]:p-8 ${patternLogo || patternIcon ? "px-3" : "px-1.5"}`}>
-            {pages && menu.format !== "book"
+            <MenuLoaderBrand value={loaderBrand}>{pages && menu.format !== "book"
               ? <PdfPageImages pages={pages} format={menu.format} gap={menu.gap} pageBorder={menu.pageBorder} pageRadius={menu.pageRadius} pageWidth={menu.pageWidth} pageButtons={menu.pageButtons} onReady={showFirstPage} />
-              : <PdfMenu key={menuPdfSource(menu.pdf)} data={menuPdfSource(menu.pdf)} gap={menu.gap} pageBorder={menu.pageBorder} pageRadius={menu.pageRadius} pageWidth={menu.pageWidth} pageButtons={menu.pageButtons} format={menu.format} onReady={showFirstPage} />}
+              : <PdfMenu key={menuPdfSource(menu.pdf)} data={menuPdfSource(menu.pdf)} gap={menu.gap} pageBorder={menu.pageBorder} pageRadius={menu.pageRadius} pageWidth={menu.pageWidth} pageButtons={menu.pageButtons} format={menu.format} onReady={showFirstPage} />}</MenuLoaderBrand>
           </div>}
       </div>
       {publicView ? (

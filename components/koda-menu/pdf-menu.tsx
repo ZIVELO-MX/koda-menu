@@ -7,7 +7,7 @@ import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist"
 import { Button } from "@/components/ui/button"
 import { MAX_PDF_PAGES } from "@/lib/koda-menu/model"
 import { openMenuPdf, readPageText } from "@/lib/koda-menu/pdf"
-import { MenuSkeleton } from "./menu-skeleton"
+import { MenuLoader } from "./menu-loader"
 import { MenuStatus } from "./menu-status"
 import { PageCarousel, PageControls } from "./page-carousel"
 
@@ -15,6 +15,8 @@ function PdfPage({ document, pageNumber, eager, pageBorder = 1, pageRadius = 4, 
   const canvas = useRef<HTMLCanvasElement>(null)
   const [failed, setFailed] = useState(false)
   const [text, setText] = useState("")
+  const [drawn, setDrawn] = useState(false)
+  const waiting = readable && !drawn
 
   useEffect(() => {
     const element = canvas.current
@@ -30,7 +32,7 @@ function PdfPage({ document, pageNumber, eager, pageBorder = 1, pageRadius = 4, 
         canvas.height = viewport.height
         render = page.render({ canvas, viewport })
         void readPageText(page).then(value => { if (!cancelled) setText(value) }, () => {})
-        return render.promise.then(() => { if (!cancelled) onReady?.() })
+        return render.promise.then(() => { if (cancelled) return; setDrawn(true); onReady?.() })
       }).catch(() => { if (!cancelled) setFailed(true) })
     }
     const observer = new IntersectionObserver(entries => {
@@ -51,7 +53,10 @@ function PdfPage({ document, pageNumber, eager, pageBorder = 1, pageRadius = 4, 
     <figure className="relative">
       {failed
         ? <p role="alert" className="rounded-lg border bg-card p-4">No se pudo mostrar la página {pageNumber}.</p>
-        : <canvas ref={canvas} className={`mx-auto block h-auto max-w-full rounded-sm border border-border bg-white shadow-sm ${fillWidth ? "w-full" : ""}`} style={{ borderWidth: pageBorder, borderRadius: pageRadius }} role="img" aria-label={`Página ${pageNumber} del PDF de la carta`} />}
+        : <>
+          {waiting ? <MenuLoader /> : null}
+          <canvas ref={canvas} className={`rounded-sm border border-border bg-white shadow-sm ${waiting ? "absolute inset-0 size-full opacity-0" : `mx-auto block h-auto max-w-full ${fillWidth ? "w-full" : ""}`}`} style={{ borderWidth: pageBorder, borderRadius: pageRadius }} role="img" aria-label={`Página ${pageNumber} del PDF de la carta`} />
+        </>}
       {readable && text ? <figcaption className="sr-only">{text}</figcaption> : null}
     </figure>
   )
@@ -159,7 +164,7 @@ function PdfBook({ pdf, pageButtons = true, onReady }: { pdf: PDFDocumentProxy; 
     <div className="space-y-4">
       {/* Sin la animación del libro, los botones son la única forma de cambiar de página. */}
       <PageControls page={page} count={pdf.numPages} buttons={pageButtons || status === "static"} disabled={status === "loading" || flipping} onTurn={turn} />
-      {status === "loading" ? <MenuSkeleton pdf /> : null}
+      {status === "loading" ? <MenuLoader className="mx-auto max-w-[440px]" /> : null}
       <div ref={host} className="mx-auto w-full max-w-[440px] overflow-hidden" />
       {status === "static" ? <PdfPage key={page} document={pdf} pageNumber={page} eager onReady={onReady} /> : null}
     </div>
@@ -191,7 +196,7 @@ export default function PdfMenu({ data, format, gap, pageBorder = 1, pageRadius 
       <Button variant="outline" onClick={() => { setError(false); setAttempt(current => current + 1) }}>Reintentar</Button>
     </MenuStatus>
   )
-  if (!document) return <MenuSkeleton pdf />
+  if (!document) return <div className="mx-auto max-w-3xl" style={{ width: `${pageWidth}%` }}><MenuLoader className={format === "book" ? "mx-auto max-w-[440px]" : undefined} /></div>
   return (
     <section className="mx-auto max-w-3xl" style={{ width: `${pageWidth}%` }} aria-label="Carta en PDF">
       {format === "book" ? (
