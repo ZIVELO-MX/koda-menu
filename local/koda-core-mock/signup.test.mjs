@@ -21,7 +21,7 @@ test("el simulador responde igual a un correo nuevo y a uno con cuenta", async t
   while (!log.includes("Koda Core simulado")) await new Promise(done => setTimeout(done, 20))
 
   const signup = async headers => {
-    const reply = await fetch(`http://localhost:${port}/v1/session/signup`, {
+    const reply = await fetch(`http://127.0.0.1:${port}/v1/session/signup`, {
       method: "POST", headers: { Origin: origin, ...headers },
       body: JSON.stringify({ email: "ana@example.test", name: "Ana", password: "Clave-Segura1" }),
     })

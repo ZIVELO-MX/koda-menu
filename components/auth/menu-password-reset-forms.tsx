@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import { ArrowLeft, Mail } from "lucide-react"
 import { PasswordRequirements } from "@/components/auth/password-requirements"
 import { Button } from "@/components/ui/button"
@@ -35,7 +35,7 @@ function ResetEmailSent({ email }: { email?: string }) {
           <Mail className="size-10 text-primary" aria-hidden />
         </div>
         <p className="text-sm text-muted-foreground">
-          El enlace sirve una sola vez. Si no llega en unos minutos, revisa el correo no deseado.
+          El enlace vale 15 minutos y sirve una sola vez. Si no llega en unos minutos, revisa el correo no deseado.
         </p>
       </CardContent>
       <CardFooter className="flex-col gap-2 text-sm text-muted-foreground">
@@ -98,6 +98,8 @@ export function MenuForgotPasswordForm({ sent, error: initialError }: { sent?: b
 
 // Aplica el token del correo con la contraseña nueva, con las mismas reglas del registro.
 export function MenuResetPasswordForm({ token }: { token: string }) {
+  // El token queda solo en el formulario: sale de la dirección y del historial.
+  useEffect(() => { window.history.replaceState(null, "", "/reset-password") }, [])
   const [password, setPassword] = useState("")
   const [confirm, setConfirm] = useState("")
   const [pending, setPending] = useState(false)

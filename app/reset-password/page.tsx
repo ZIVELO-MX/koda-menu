@@ -5,10 +5,10 @@ import { MenuAccessLayout } from "@/components/auth/menu-access-layout"
 import { MenuResetPasswordForm } from "@/components/auth/menu-password-reset-forms"
 import { directAuthEnabled } from "@/lib/koda-core/server"
 
-// El enlace del correo trae el token en la URL: no se envía como Referer a otros sitios.
-// Con no-referrer, el navegador mandaría Origin: null y el formulario se rechazaría.
+// El enlace del correo trae el token en la URL: next.config.ts evita que viaje como
+// Referer y el formulario lo quita de la dirección al abrir.
 export const metadata: Metadata = {
-  title: "Cambia tu contraseña | Koda Menu", robots: { index: false, follow: false }, referrer: "same-origin",
+  title: "Cambia tu contraseña | Koda Menu", robots: { index: false, follow: false },
 }
 
 export default async function ResetPasswordPage({ searchParams }: { searchParams: Promise<{ token?: string }> }) {

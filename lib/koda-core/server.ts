@@ -2,10 +2,10 @@ import { cookies, headers as requestHeaders } from "next/headers"
 import { clientIp } from "@/lib/koda-core/client-ip"
 import { coreOrigin, panelOrigin } from "@/lib/koda-menu/origins"
 
-const sessionNames = new Set([
-  "__Host-amplifygen3.session_token", "__Secure-amplifygen3.session_token",
-  "amplifygen3.session_token",
-])
+// La sesión viaja en `__Host-`. Sin prefijo solo se acepta con un Core local: esa
+// variante la puede plantar un subdominio.
+const localSessionName = "amplifygen3.session_token"
+const sessionName = `__Host-${localSessionName}`
 
 export function directAuthEnabled() {
   return process.env.KODA_MENU_DIRECT_AUTH === "true" || Boolean(process.env.KODA_CORE_URL)
@@ -18,8 +18,8 @@ export async function coreFetch(path: string, method = "GET", body?: object) {
   if (!core || !origin) return new Response(null, { status: 503 })
 
   const jar = await cookies()
-  const cookie = jar.getAll().filter(item => sessionNames.has(item.name))
-    .map(item => `${item.name}=${encodeURIComponent(item.value)}`).join("; ")
+  const session = jar.get(sessionName) ?? (core.startsWith("http:") ? jar.get(localSessionName) : undefined)
+  const cookie = session?.value && `${session.name}=${encodeURIComponent(session.value)}`
   const headers = new Headers({ Origin: origin })
   if (cookie && !["/v1/session/login", "/v1/session/signup"].includes(path)) headers.set("Cookie", cookie)
   if (body) headers.set("Content-Type", "application/json")
