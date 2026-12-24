@@ -4,6 +4,8 @@ import { CARD_ICONS } from "./card-icons"
 
 export const MAX_PDF_PAGES = 40
 export const MAX_PDF_SIZE = 10 * 1024 * 1024
+export const MAX_PAGE_IMAGE_SIZE = 4 * 1024 * 1024
+export const MAX_PAGE_TEXT = 6000
 const image = z.string().max(1_000_000).refine(value => (managedAssetPattern.test(value) && !value.endsWith(".pdf")) || /^(?:\/koda-menu\/[\w-]+\.webp|data:image\/(?:webp|png|jpeg);base64,[\w+/=]+)$/.test(value))
 const product = z.object({
   id: z.string().min(1).max(100),
@@ -93,6 +95,15 @@ const menuFields = z.object({
   coverIconShape: z.enum(["square", "rounded", "circle", "rectangle"]).optional(),
   announcement: announcementSchema.optional(),
 })
+const pdfPageImage = z.object({
+  url: z.string().refine(value => managedAssetPattern.test(value) && !value.endsWith(".pdf")),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  text: z.string().max(MAX_PAGE_TEXT),
+})
+
+export type PdfPageImage = z.infer<typeof pdfPageImage>
+
 const pdfDocument = z.union([
   z.object({
     name: z.string().max(255),
@@ -102,6 +113,8 @@ const pdfDocument = z.union([
     name: z.string().max(255),
     url: z.string().refine(value => /^\/koda-menu\/[\w-]+\.pdf$/.test(value) || (managedAssetPattern.test(value) && value.endsWith(".pdf"))),
     bytes: z.number().int().positive().max(MAX_PDF_SIZE),
+    // Las cartas publicadas antes de las imágenes no las tienen y se leen desde el PDF.
+    pages: z.array(pdfPageImage).min(1).max(MAX_PDF_PAGES).optional(),
   }),
 ])
 

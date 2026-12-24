@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useCallback, useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import Image from "next/image"
 import { ChevronLeft, ChevronRight } from "lucide-react"
@@ -13,6 +13,7 @@ import { getCardIcon } from "@/lib/koda-menu/card-icons"
 import { MenuCoverPattern } from "./menu-cover-pattern"
 import { coverLogoCorners, resolveCoverIconShape } from "./menu-cover-shape"
 import { MenuSkeleton } from "./menu-skeleton"
+import { PdfPageImages } from "./pdf-page-images"
 
 const PdfMenu = dynamic(() => import("./pdf-menu"), {
   ssr: false,
@@ -167,13 +168,14 @@ export function MenuCover({ menu, preview = false, compact = false }: {
   )
 }
 
-export type MenuPdfPageImage = { src: string; width: number; height: number }
-
-export function MenuView({ menu, publicView = false, pdfPages }: {
+export function MenuView({ menu, publicView = false }: {
   menu: PublishedMenu
   publicView?: boolean
-  pdfPages?: MenuPdfPageImage[]
 }) {
+  // El anuncio espera a que la primera página sea visible; si la carta falla, no se abre.
+  const [pageReady, setPageReady] = useState(false)
+  const showFirstPage = useCallback(() => setPageReady(true), [])
+  const pages = menu.format !== "digital" && "url" in menu.pdf ? menu.pdf.pages : undefined
   const visibility = getCoverVisibility(menu)
   const accent = visibility.color ? menu.accent : undefined
   const patternMode = menu.coverMarkMode ?? (visibility.icon && !visibility.logo ? "icon" : "logo")
@@ -184,23 +186,15 @@ export function MenuView({ menu, publicView = false, pdfPages }: {
   return (
     <div data-menu-view className={`@container min-w-0 border bg-background text-foreground ${publicView ? "rounded-t-2xl border-b-0" : "rounded-2xl shadow-sm"}`}>
       <MenuCover menu={menu} compact={menu.format !== "digital"} />
-      {publicView && menu.announcement?.enabled ? <PublicAnnouncement key={menu.announcement.id} announcement={menu.announcement} /> : null}
+      {publicView && menu.announcement?.enabled && (menu.format === "digital" || pageReady) ? <PublicAnnouncement key={menu.announcement.id} announcement={menu.announcement} /> : null}
       <div className="relative isolate">
         <MenuCoverPattern logo={patternLogo} icon={patternIcon} accent={accent} />
         {menu.format === "digital"
           ? <DigitalMenu products={menu.products} accent={accent ?? "var(--border)"} />
           : <div className={`border-t py-3 @min-[560px]:p-8 ${patternLogo || patternIcon ? "px-3" : "px-1.5"}`}>
-            {pdfPages?.length && menu.format === "continuous" ? (
-              <section aria-label="Carta en PDF" className="mx-auto grid max-w-3xl" style={{ width: `${menu.pageWidth ?? 100}%`, gap: menu.gap }}>
-                {pdfPages.map(({ src, width, height }, index) => (
-                  <Image key={src} src={src} width={width} height={height} alt={`Página ${index + 1} del PDF de la carta`}
-                    unoptimized loading={index === 0 ? "eager" : "lazy"} className="block h-auto w-full border-border shadow-sm"
-                    style={{ borderWidth: menu.pageBorder ?? 1, borderRadius: menu.pageRadius ?? 4 }} />
-                ))}
-              </section>
-            ) : (
-              <PdfMenu key={menuPdfSource(menu.pdf)} data={menuPdfSource(menu.pdf)} gap={menu.gap} pageBorder={menu.pageBorder} pageRadius={menu.pageRadius} pageWidth={menu.pageWidth} format={menu.format} />
-            )}
+            {pages && menu.format !== "book"
+              ? <PdfPageImages pages={pages} format={menu.format} gap={menu.gap} pageBorder={menu.pageBorder} pageRadius={menu.pageRadius} pageWidth={menu.pageWidth} onReady={showFirstPage} />
+              : <PdfMenu key={menuPdfSource(menu.pdf)} data={menuPdfSource(menu.pdf)} gap={menu.gap} pageBorder={menu.pageBorder} pageRadius={menu.pageRadius} pageWidth={menu.pageWidth} format={menu.format} onReady={showFirstPage} />}
           </div>}
       </div>
       {publicView ? (

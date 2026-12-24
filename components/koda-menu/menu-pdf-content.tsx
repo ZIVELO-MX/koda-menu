@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react"
 import dynamic from "next/dynamic"
-import { Download, Ellipsis, FileUp, Replace, Trash2 } from "lucide-react"
+import { Download, Ellipsis, FileUp, Replace, Smartphone, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -83,18 +83,23 @@ export function MenuPdfContent({ pdf, onChange }: { pdf: MenuDraft["pdf"]; onCha
 
 export function MenuPdfSummary({ pdf }: { pdf: NonNullable<MenuDraft["pdf"]> }) {
   const [pages, setPages] = useState<number>()
+  const [smallText, setSmallText] = useState(false)
   const bytes = "bytes" in pdf ? pdf.bytes : Math.floor(pdf.data.length * 3 / 4) - (pdf.data.match(/=+$/)?.[0].length ?? 0)
   const size = bytes >= 1024 ** 2 ? `${(bytes / 1024 ** 2).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`
 
   return (
     <div className="flex items-start gap-4">
       <div className="w-20 shrink-0 overflow-hidden rounded-md border bg-muted sm:w-24">
-        <PdfThumbnail key={menuPdfSource(pdf)} data={menuPdfSource(pdf)} onPages={setPages} />
+        <PdfThumbnail key={menuPdfSource(pdf)} data={menuPdfSource(pdf)} onPages={setPages} onSmallText={setSmallText} />
       </div>
       <div className="min-w-0 space-y-2">
         <p className="break-all font-medium">{pdf.name}</p>
         <p className="text-sm text-muted-foreground">{pages ? `${pages} ${pages === 1 ? "página" : "páginas"} · ` : ""}{size}</p>
         {pdf.updatedAt ? <p className="text-xs text-muted-foreground">Actualizado el {new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeZone: "America/Mexico_City" }).format(new Date(pdf.updatedAt))}</p> : null}
+        {smallText ? <p role="status" className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+          <Smartphone className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>La letra se verá muy pequeña en un celular. Te conviene subir una versión vertical, de una sola columna y con letra más grande. También puedes subir el tamaño de la carta a 100 % en Diseño.</span>
+        </p> : null}
       </div>
     </div>
   )

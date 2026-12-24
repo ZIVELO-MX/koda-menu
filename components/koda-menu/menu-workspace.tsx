@@ -14,7 +14,8 @@ import type { MenuExample } from "@/lib/koda-menu/examples"
 import { Tabs, TabsContent, TabsList, TabsTrigger, lineTabsClass, lineTabClass } from "@/components/ui/tabs"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Switch } from "@/components/ui/switch"
-import { activeAnnouncement, getPublication, hiddenCover, type MenuBusiness, type MenuDraft, type PublishedMenu } from "@/lib/koda-menu/model"
+import { activeAnnouncement, getPublication, hiddenCover, menuPdfSource, type MenuBusiness, type MenuDraft, type PublishedMenu } from "@/lib/koda-menu/model"
+import { readDataUrl } from "@/lib/koda-menu/files"
 import type { ManagedPublication } from "@/lib/koda-menu/managed-publication"
 import { createPublicPath, publicationPauseKey } from "@/lib/koda-menu/publication"
 import { demoBusinessId, normalizePublicSlug, publicMenuUrl } from "@/lib/koda-menu/urls"
@@ -33,6 +34,7 @@ import { MenuSettings } from "./menu-settings"
 import { MenuQrSection } from "./menu-qr-section"
 import { resolveCoverIconShape } from "./menu-cover-shape"
 
+type Upload = { url: string; fields: Record<string, string>; uploadId: string }
 type Revision = { menu: PublishedMenu; link: string | null; draft: MenuDraft; version?: string }
 const tabs = [
   { value: "content", label: "Contenido", icon: FileText },
@@ -219,22 +221,46 @@ function MenuWorkspaceEditor({ initialDraft, businessId, initialEmail, initialTa
     return result
   }
 
+  async function sendUpload({ url, fields }: Upload, file: Blob, name: string) {
+    const form = new FormData()
+    for (const [key, value] of Object.entries(fields)) form.append(key, value)
+    form.append("file", file, name)
+    const response = await fetch(url, { method: "POST", body: form, credentials: "omit" })
+    if (!response.ok) throw new Error("No se pudo subir la carta. Inténtalo de nuevo.")
+  }
+
+  async function uploadPdf(pdf: { name: string; data: string }) {
+    const upload: Upload | null = await publicationRequest({ action: "upload-pdf" })
+    if (!upload) return pdf
+    const bytes = Uint8Array.from(atob(pdf.data), character => character.charCodeAt(0))
+    await sendUpload(upload, new Blob([bytes], { type: "application/pdf" }), pdf.name)
+    return { name: pdf.name, uploadId: upload.uploadId }
+  }
+
+  async function uploadPages(source: string) {
+    const { renderPageImages } = await import("@/lib/koda-menu/page-images")
+    const pages = await renderPageImages(source)
+    const uploads: (Upload | null)[] = await publicationRequest({ action: "upload-pages", types: pages.map(({ image }) => image.type) })
+    return await Promise.all(pages.map(async ({ image, text }, index) => {
+      const upload = uploads[index]
+      if (!upload) return { data: (await readDataUrl(image)).split(",")[1], text }
+      await sendUpload(upload, image, `pagina-${index + 1}`)
+      return { uploadId: upload.uploadId, text }
+    }))
+  }
+
   async function savePublication(payload: { action: "publish"; menu: PublishedMenu; publicSlug?: string } | { action: "availability"; paused: boolean }) {
-    let change: object = payload
-    if (payload.action === "publish" && payload.menu.format !== "digital" && "data" in payload.menu.pdf) {
-      const { pdf } = payload.menu
-      const upload: { url: string; fields: Record<string, string>; uploadId: string } | null =
-        await publicationRequest({ action: "upload-pdf" })
-      if (upload) {
-        const form = new FormData()
-        for (const [name, value] of Object.entries(upload.fields)) form.append(name, value)
-        const bytes = Uint8Array.from(atob(pdf.data), character => character.charCodeAt(0))
-        form.append("file", new Blob([bytes], { type: "application/pdf" }), pdf.name)
-        const response = await fetch(upload.url, { method: "POST", body: form, credentials: "omit" })
-        if (!response.ok) throw new Error("No se pudo subir el PDF. Inténtalo de nuevo.")
-        change = { ...payload, menu: { ...payload.menu, pdf: { name: pdf.name, uploadId: upload.uploadId } } }
-      }
-    }
+    if (payload.action !== "publish" || payload.menu.format === "digital") return await saveChange(payload)
+    const { menu } = payload
+    const [pdf, pages] = await Promise.all([
+      "data" in menu.pdf ? uploadPdf(menu.pdf) : menu.pdf,
+      // Libro sigue leyendo el PDF. Las páginas ya publicadas se reutilizan en el servidor.
+      menu.format === "book" || ("pages" in menu.pdf && menu.pdf.pages) ? undefined : uploadPages(menuPdfSource(menu.pdf)),
+    ])
+    return await saveChange({ ...payload, menu: { ...menu, pdf }, pages })
+  }
+
+  async function saveChange(change: object) {
     return await publicationRequest({ ...change, version: revision?.version ?? null }) as ManagedPublication
   }
 

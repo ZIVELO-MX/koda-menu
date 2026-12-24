@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto"
 import { z } from "zod"
 import { coreFetch, directAuthEnabled } from "@/lib/koda-core/server"
 import { panelOrigin } from "@/lib/koda-menu/origins"
-import { pdfPublicationSchema } from "@/lib/koda-menu/model"
+import { MAX_PAGE_IMAGE_SIZE, MAX_PAGE_TEXT, MAX_PDF_PAGES, pdfPublicationSchema } from "@/lib/koda-menu/model"
 import { InvalidPublication, storePublicationMedia } from "@/lib/koda-menu/publication-media"
-import { createPdfUpload, PublicationConflict, PublicSlugConflict, publicationSlug, publicationStore, readPublication, reservePublicSlug, writePublication } from "@/lib/koda-menu/publication-store"
+import { createUpload, PublicationConflict, PublicSlugConflict, publicationSlug, publicationStore, readPublication, reservePublicSlug, writePublication } from "@/lib/koda-menu/publication-store"
 
 import { isPublicSlug } from "@/lib/koda-menu/urls"
 
@@ -13,9 +13,16 @@ const publicationInputSchema = pdfPublicationSchema.extend({
   pdf: z.union([uploadedPdfSchema, pdfPublicationSchema.shape.pdf]),
 })
 
+const pageText = z.string().max(MAX_PAGE_TEXT)
+const pageInputSchema = z.union([
+  z.object({ uploadId: z.uuid(), text: pageText }),
+  z.object({ data: z.string().max(Math.ceil(MAX_PAGE_IMAGE_SIZE / 3) * 4), text: pageText }),
+])
+
 const changeSchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("publish"), version: z.uuid().nullable(), publicSlug: z.string().refine(isPublicSlug).optional(), menu: publicationInputSchema }),
+  z.object({ action: z.literal("publish"), version: z.uuid().nullable(), publicSlug: z.string().refine(isPublicSlug).optional(), menu: publicationInputSchema, pages: z.array(pageInputSchema).min(1).max(MAX_PDF_PAGES).optional() }),
   z.object({ action: z.literal("upload-pdf") }),
+  z.object({ action: z.literal("upload-pages"), types: z.array(z.enum(["image/webp", "image/jpeg"])).min(1).max(MAX_PDF_PAGES) }),
   z.object({ action: z.literal("availability"), version: z.uuid(), paused: z.boolean() }),
 ])
 
@@ -71,7 +78,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ bus
     const change = await readChange(request)
     const slug = publicationSlug(businessId)
     if (change.action === "upload-pdf") {
-      return Response.json(await createPdfUpload(store, slug), { headers: noStore })
+      return Response.json(await createUpload(store, slug, "pdf", "application/pdf"), { headers: noStore })
+    }
+    if (change.action === "upload-pages") {
+      return Response.json(await Promise.all(change.types.map(type => createUpload(store, slug, "page", type))), { headers: noStore })
     }
     const current = await readPublication(store, slug)
     if ((current?.record.version ?? null) !== change.version) throw new PublicationConflict()
@@ -80,7 +90,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ bus
       ? { ...current.record, paused: change.paused, version: randomUUID() }
       : change.action === "publish"
         ? { slug, publicSlug: address, version: randomUUID(), paused: current?.record.paused ?? false,
-            menu: await storePublicationMedia(store, slug, change.menu, current?.record.menu) }
+            menu: await storePublicationMedia(store, slug, change.menu, current?.record.menu, change.pages) }
         : null
     if (!record) return error("Publica la carta antes de cambiar su disponibilidad.", 404)
     if (change.action === "publish" && address && !current?.record.publicSlug) await reservePublicSlug(store, address, slug)
