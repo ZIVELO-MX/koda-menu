@@ -305,4 +305,5 @@ createServer(async (request, response) => {
   business.products = [...new Set([...business.products, product])]
   save()
   return send(response, 200, { businessId, product, active: true })
-}).listen(port, () => console.info(`Koda Core simulado en http://localhost:${port}`))
+// En Docker, local-dev publica el puerto solo en loopback y define HOST.
+}).listen(port, process.env.HOST ?? "127.0.0.1", () => console.info(`Koda Core simulado en http://localhost:${port}`))
