@@ -352,6 +352,30 @@ Con red lenta simulada (1.6 Mbps y procesador reducido) en el servidor de desarr
 - El texto para lectores de pantalla sigue el orden interno del PDF. En algunas cartas los precios quedan separados de su platillo, y una carta escaneada no tiene texto.
 - Falta probar en iPhone (Safari) y Android reales, escanear un QR impreso y publicar contra S3 y CloudFront reales.
 
+## Imagen al compartir la liga
+
+Al compartir `/m/{slug}`, la vista previa muestra título, descripción y una imagen de 1200 × 630. Se genera con los datos ya publicados; el dueño no configura nada.
+
+- **Imagen.** Logo, nombre del negocio y «Ver la carta» en el color de la carta, sobre el patrón de la portada si el dueño lo activó.
+- **Logo.** Sale tal cual se subió, con sus proporciones y sin recorte, también en el patrón. Por ahora ignora la forma elegida en Diseño.
+- **Sin logo visible.** Usa el ícono elegido o, si no hay, unos cubiertos. También se ven los cubiertos si el logo no carga.
+- **Descripción.** La frase de portada. Si no hay, «Consulta la carta de {negocio}».
+- **Carta en pausa o enlace autocontenido.** Imagen genérica de Koda Menu. Un enlace inexistente responde 404, sin vista previa.
+- **Caché.** La dirección de la imagen incluye la versión publicada. Una app puede conservar un tiempo la vista previa de una liga ya compartida.
+- **Buscadores.** La carta conserva `noindex`.
+
+El código está en `lib/koda-menu/share-image.tsx` y `app/m/[slug]/og/route.ts`. La fuente va en TTF, en `assets/fonts`, porque el generador no lee WOFF2. **Pendiente:** comprobar la imagen en Amplify con un logo servido desde CloudFront, y la vista previa en WhatsApp.
+
+### Pendiente en Koda Core: forma del logo
+
+**Estado: propuesto, sin código.** El negocio elegiría una vez cómo se muestra su logo, y Menu y Fidelity lo respetarían.
+
+- **Opciones.** Original (inicial), Cuadrado, Redondeado y Círculo. Original no recorta ni cambia proporciones.
+- **Hoy.** Core guarda `brand_color` y `logo_url`, pero no la forma, y no tiene una operación para editar el perfil después del alta. Menu guarda `coverMarkShape` en cada carta y Fidelity tiene su propio selector.
+- **En Core.** Agregar el dato al negocio, devolverlo en `GET /v1/businesses/{id}` y permitir que un administrador lo cambie.
+- **En Menu.** Mostrar la preferencia en Marca, incluirla en la publicación y usarla en esta imagen y su patrón. Una carta publicada sin el dato se muestra como Original.
+- **Por decidir.** Si la forma elegida en una carta o en un QR prevalece sobre la preferencia del negocio, y si el cambio se aplica a cartas publicadas o espera a la siguiente publicación.
+
 ## Propuesta: dos versiones de un mismo menú
 
 **Estado: en evaluación. No hay código.** Queda fuera de v0.1.0, que admite un PDF activo por establecimiento. Koda Menu es gratuito, así que antes de construirlo hay que comprobar que la función sirve y que su costo se justifica.
