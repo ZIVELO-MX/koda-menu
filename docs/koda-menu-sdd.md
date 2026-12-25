@@ -436,6 +436,18 @@ El código está en `lib/koda-menu/share-image.tsx` y `app/m/[slug]/og/route.ts`
 1. Qué pasa con las cartas ya publicadas que tienen fotos: conservarlas o retirarlas al volver a publicar.
 2. Costo mensual por negocio con cinco fotos, y si justifica incluirlo en Pro.
 
+## Avisos legales genéricos
+
+Koda Menu y Koda Fidelity usan por ahora **textos genéricos, sin revisión legal**. Benji lo decidió el 24 de diciembre de 2026.
+
+| Producto | Texto | Dónde vive |
+| --- | --- | --- |
+| Menu | Aviso de privacidad, `menu.holakoda.com/privacidad/` | `src/privacidad.html` en `koda-menu-landing` |
+| Menu | Términos de uso, `menu.holakoda.com/terminos/` | `src/terminos.html` en `koda-menu-landing` |
+| Fidelity | Aviso de privacidad, `app.fidelity.holakoda.com/privacidad` | `app/privacidad/page.tsx` en `koda-fidelity-module` |
+
+Fidelity no tiene términos de uso. **Falta** que una persona de legal revise los textos y agregar la razón social, el RFC y el domicilio de ZIVELO. Si Menu empieza a guardar otros datos, por ejemplo métricas de visitas, hay que actualizar su aviso.
+
 ## Pendientes para promover v0.1.0
 
 **Responsables y alcance.** Las pruebas y la revisión de seguridad de Menu las lleva Raúl. El reconocimiento de cuentas entre Menu y Fidelity, en ambos sentidos, queda fuera de v0.1.0.
