@@ -1,5 +1,7 @@
 import { demoMenuSlug, publicMenuUrl } from "./urls"
 
+export const defaultPublicOrigin = "https://menu.holakoda.com"
+
 function configuredOrigin(value: string | undefined, allowLocalNetwork = false) {
   if (!value) return null
   const url = new URL(value)
@@ -26,5 +28,5 @@ export function coreOrigin() {
 }
 
 export function demoMenuUrl() {
-  return publicMenuUrl(demoMenuSlug, publicOrigin() ?? "https://menu.holakoda.com")
+  return publicMenuUrl(demoMenuSlug, publicOrigin() ?? defaultPublicOrigin)
 }
